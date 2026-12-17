@@ -17,7 +17,7 @@ $('a-cfg').addEventListener('toggle',e=>{state.cfgOpen=e.target.open},true);
 $('q').addEventListener('input',e=>{state.q=e.target.value;list(curLeaf(),L[curLeaf()])});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-tag]');if(!b)return;state.tag=b.dataset.tag;list(curLeaf(),L[curLeaf()])});
 $('tools').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)TOOLS[curLeaf()][+b.dataset.t][1]()});
-const calcV=v=>{const e=String(v).replace(/\s/g,'').replace(/(\d)\.(?=\d{3}(\D|$))/g,'$1').replace(/,/g,'.');if(/^[\d.+\-*/()]+$/.test(e)&&/\d[+\-*/]/.test(e)){try{const r=Function('"use strict";return('+e+')')();if(isFinite(r))return Math.round(r*100)/100}catch(x){}}return num(v)};
+const calcV=v=>{const e=String(v).replace(/\s/g,'').replace(/(\d)\.(?=\d{3}(\D|$))/g,'$1').replace(/,/g,'.');if(/^[\d.+\-*/()]+$/.test(e)&&/\d[+\-*/]/.test(e)){try{const r=Function('"use strict";return('+e+')')();if(isFinite(r))return Math.round(r*100)/100}catch(x){}}return num(e)};
 function readForm(p,leaf,old){const def=L[leaf];const o={...(old||{}),leaf};
  for(const f of def.f){delete o[f[0]];const el=$(p+f[0]);if(!el)continue;if(f[2]==='c'){if(el.checked)o[f[0]]=true;continue}const v=el.value.trim();if(v!=='')o[f[0]]='nm'.includes(f[2])?calcV(v):v}
  return def.f.every(f=>!has(o[f[0]])||(!def.any&&['s','d','c','h'].includes(f[2])))?null:o}
