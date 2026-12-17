@@ -1857,8 +1857,9 @@ document.addEventListener("click",function(e){var t=e.target,b=t.closest&&t.clos
   if(t.id==="pinOk"){pinConfirm();return}
   if(t.id==="pinSet"){if(!CRY)return perkToast(["Il PIN richiede l'app aperta da Safari o dalla schermata Home."]);pinShow("set");return}
   if(t.id==="pinOff"){pinShow("off");return}
-  if(t.id==="pinForgot"){if(!confirm("Senza PIN non posso aprire i dati. Puoi cancellare i dati di WHOLE su questo telefono e poi ripristinarli da un backup. Vuoi cancellarli?"))return;if(!confirm("Confermi? I dati di questo telefono verranno cancellati definitivamente."))return;
-    try{localStorage.removeItem(KEY);localStorage.removeItem(PINK)}catch(x){}location.reload()}});
+  if(t.id==="pinForgot"){var A=fAsk;A("Senza PIN non posso aprire i dati. Puoi cancellare i dati di WHOLE su questo dispositivo e poi ripristinarli da un backup. Vuoi cancellarli?",{ok:"Cancella i dati",danger:true}).then(function(y){if(!y)return;
+    return A("Confermi? I dati di questo dispositivo verranno cancellati definitivamente.",{ok:"Cancella definitivamente",danger:true}).then(function(y2){if(!y2)return;
+    try{localStorage.removeItem(KEY);localStorage.removeItem(PINK)}catch(x){}location.reload()})})}});
 document.addEventListener("keydown",function(e){if(!pinMode)return;if(/^[0-9]$/.test(e.key)){e.preventDefault();pinKey(e.key)}else if(e.key==="Backspace"){e.preventDefault();pinKey("b")}else if(e.key==="Enter"&&$("pinOk")){e.preventDefault();pinConfirm()}},true);
 document.addEventListener("visibilitychange",function(){if(document.hidden){hidAt=Date.now();return}if(pinRec()&&!pinMode&&hidAt&&Date.now()-hidAt>60000)pinShow("unlock")});
 var _osPin=openSheet;openSheet=function(id){_osPin(id);if(id==="c-bak"){pinUI();ebMsg("")}};
@@ -1869,9 +1870,13 @@ if(pinRec()&&CRY)pinShow("unlock");
   h.style.marginTop="0";h.insertAdjacentHTML("beforeend",' <span class="chbadge" style="background:color-mix(in srgb,var(--pos) 16%,transparent);color:var(--pos)">consigliato</span>');
   t.parentNode.insertBefore(box,t);t.insertAdjacentHTML("beforebegin",'<div class="lbl" style="margin:14px 0 6px">Backup in chiaro (non cifrato): testo o CSV leggibili da chiunque abbia il file</div>')})();
 document.addEventListener("click",function(e){var id=e.target.id;if(id!=="bExp"&&id!=="bFile"&&id!=="bCsv")return;
-  /* nell'artifact di claude.ai confirm() è bloccato: lì un avviso scritto al posto della conferma */
-  if(!(/\.github\.io$/.test(location.hostname)||location.protocol==="file:")){ebMsg("Attenzione: questo backup NON è cifrato, chiunque abbia il testo può leggere i tuoi dati. Per proteggerlo usa «Salva backup cifrato».",1);return}
-  if(!confirm("Questo backup NON è cifrato: chiunque abbia il file o il testo può leggere i tuoi dati.\n\nPer proteggerlo usa «Salva backup cifrato».\n\nVuoi continuare lo stesso?")){e.stopImmediatePropagation();e.preventDefault()}},true);
+  /* avviso scritto al posto di confirm(), che nel visualizzatore di Claude è bloccato */
+  ebMsg("Attenzione: questo backup NON è cifrato, chiunque abbia il testo può leggere i tuoi dati. Per proteggerlo usa «Salva backup cifrato».",1)},true);
+/* conferma: usa il dialogo di WHOLE quando la Finanza è aperta dentro l'app */
+function fAsk(msg,o){try{if(parent!==window&&parent.WHOLE&&parent.WHOLE.ask)return parent.WHOLE.ask(msg,o)}catch(x){}
+  return new Promise(function(res){var d=document.createElement("dialog");d.innerHTML='<form method="dialog" style="display:grid;gap:14px;padding:20px"><p style="margin:0"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button value="1"></button><button value="">Annulla</button></div></form>';
+    d.querySelector("p").textContent=msg;d.querySelector("button").textContent=(o&&o.ok)||"Conferma";document.body.appendChild(d);
+    d.addEventListener("close",function(){res(d.returnValue==="1");d.remove()});d.showModal()})}
 function pwScore(p){var s=0;if(p.length>=12)s++;if(p.length>=16)s++;if(p.length>=20)s++;var k=[/[a-z]/,/[A-Z]/,/[0-9]/,/[^A-Za-z0-9]/].filter(function(r){return r.test(p)}).length;if(k>=3)s++;if(/^(.)\1+$/.test(p)||/^(1234|password|qwerty|kibby)/i.test(p))s=0;return p.length<12?0:Math.min(4,s)}
 document.addEventListener("input",function(e){if(e.target.id!=="ebPw")return;var p=e.target.value;if(!p){ebMsg("");return}var sc=pwScore(p),L=["troppo corta (almeno 12 caratteri)","discreta","buona","ottima","ottima"];
   ebMsg("Robustezza: "+L[sc]+(sc<2&&p.length>=12?". Allunga la password o usa una frase di più parole.":""),sc===0)});

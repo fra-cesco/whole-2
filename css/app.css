@@ -133,8 +133,8 @@ details.cfg summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;
 .rvl button{border:0;background:transparent;color:var(--mut);min-height:44px;min-width:44px;font-size:18px}
 .warn{color:#b4232a;font-weight:700}
 #fab{position:fixed;right:20px;bottom:20px;width:60px;height:60px;border-radius:50%;border:0;background:var(--a,var(--ink));color:#fff;font-size:32px;font-weight:600;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:8}
-#qd{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
-#qd::backdrop{background:rgba(0,0,0,.4)}
+#qd,#ask{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#qd::backdrop,#ask::backdrop{background:rgba(0,0,0,.4)}
 #qd form{border-radius:0}
 .rec{display:flex;flex-wrap:wrap;gap:6px}
 .rec button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:40px;font-weight:600}
@@ -456,3 +456,5 @@ td a{display:inline-flex;align-items:center;min-height:32px;padding-inline:2px}
  .kpis{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin-top:10px;scrollbar-width:none}.kpis div{flex:none;min-width:130px;padding:8px 12px}
  .tabs{margin-top:10px}
 }
+
+#ask{width:min(420px,calc(100% - 32px))}#ask form{display:grid;gap:16px;padding:22px;border:0;box-shadow:none;background:var(--card);color:var(--ink)}#ask p{margin:0;font-size:17px;line-height:1.45}.btn.danger{background:var(--sal);color:#fff}

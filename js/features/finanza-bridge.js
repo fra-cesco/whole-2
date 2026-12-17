@@ -5,7 +5,7 @@ const KB_OLD=new Set(['azioni','etf','obbligazioni','btp','altri','operazioni','
 const KB_IN=['Stipendio/Pensione','Interessi','Cashback','Rimborsi','Regali ricevuti'],KB_OUT=['Casa e utenze','Spesa alimentare','Abbonamenti','Trasporti','Salute','Svago','Commissioni e costi'];
 const KB_CMAP={'Casa':'Casa e utenze','Utenze':'Casa e utenze','Affitto':'Casa e utenze','Stipendio':'Stipendio/Pensione','Spesa':'Spesa alimentare','Alimentari':'Spesa alimentare','Spesa alimentare':'Spesa alimentare','Trasporti':'Trasporti','Auto':'Trasporti','Salute':'Salute','Svago':'Svago','Tempo libero':'Svago','Abbonamenti':'Abbonamenti','Commissioni e costi':'Commissioni e costi','Cashback':'Cashback','Rimborsi':'Rimborsi','Interessi':'Interessi','Dividendi':'Interessi','Regali ricevuti':'Regali ricevuti'};
 const kbDef=()=>({acc:[{id:'a1',name:'Banca',type:'corrente',bal:0,fee:{}},{id:'a2',name:'Portafoglio',type:'contanti',bal:0,fee:{}}],tx:[],rec:[],inv:[]});
-window.WHOLE={dl:(n,t,ty)=>dlFile(n,t,ty)};
+window.WHOLE={dl:(n,t,ty)=>dlFile(n,t,ty),ask:(m,o)=>ask(m,o)};
 let kbFr=null,kbLast='',kbT=null,kbBooted=false,kbPrevLeaf='',KBC={r:null,s:null};
 const kbWin=()=>{try{const w=kbFr?.contentWindow;return w&&w.S&&w.S.acc&&typeof w.save==='function'?w:null}catch(e){return null}};
 const kbLocal=()=>{try{return localStorage.getItem(KBK)||''}catch(e){return''}};
