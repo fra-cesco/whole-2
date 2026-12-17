@@ -1,0 +1,16 @@
+{
+  "name": "whole-2",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "check": "node tools/check.js",
+    "perf": "node tools/perf.js",
+    "test": "node --test test/",
+    "lint": "eslint js tools test"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "eslint": "^9.39.5",
+    "globals": "^15.15.0"
+  }
+}
