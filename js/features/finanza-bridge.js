@@ -1,13 +1,13 @@
 // WHOLE 2.0 · js/features/finanza-bridge.js
-// ===== Finanza (finanza.html): motore completo con l'aspetto di WHOLE
+// ===== Finanza: ponte tra WHOLE e il motore incorporato (js/features/finanza/engine.js)
 const KBK='famiglia-beta-v1';
 const KB_OLD=new Set(['azioni','etf','obbligazioni','btp','altri','operazioni','proventi','versamenti','realizzi','storico','movimenti','conti','budget','ricorrenti','previste','obiettivi','sfide','gruppi','spese-gruppo','liste','desideri']);
 const KB_IN=['Stipendio/Pensione','Interessi','Cashback','Rimborsi','Regali ricevuti'],KB_OUT=['Casa e utenze','Spesa alimentare','Abbonamenti','Trasporti','Salute','Svago','Commissioni e costi'];
 const KB_CMAP={'Casa':'Casa e utenze','Utenze':'Casa e utenze','Affitto':'Casa e utenze','Stipendio':'Stipendio/Pensione','Spesa':'Spesa alimentare','Alimentari':'Spesa alimentare','Spesa alimentare':'Spesa alimentare','Trasporti':'Trasporti','Auto':'Trasporti','Salute':'Salute','Svago':'Svago','Tempo libero':'Svago','Abbonamenti':'Abbonamenti','Commissioni e costi':'Commissioni e costi','Cashback':'Cashback','Rimborsi':'Rimborsi','Interessi':'Interessi','Dividendi':'Interessi','Regali ricevuti':'Regali ricevuti'};
 const kbDef=()=>({acc:[{id:'a1',name:'Banca',type:'corrente',bal:0,fee:{}},{id:'a2',name:'Portafoglio',type:'contanti',bal:0,fee:{}}],tx:[],rec:[],inv:[]});
 window.WHOLE={dl:(n,t,ty)=>dlFile(n,t,ty),ask:(m,o)=>ask(m,o)};
-let kbFr=null,kbLast='',kbT=null,kbBooted=false,kbPrevLeaf='',KBC={r:null,s:null};
-const kbWin=()=>{try{const w=kbFr?.contentWindow;return w&&w.S&&w.S.acc&&typeof w.save==='function'?w:null}catch(e){return null}};
+let kbApi=null,kbLast='',kbT=null,kbBooted=false,kbPrevLeaf='',KBC={r:null,s:null};
+const kbWin=()=>kbApi&&kbApi.S&&kbApi.S.acc?kbApi:null;
 const kbLocal=()=>{try{return localStorage.getItem(KBK)||''}catch(e){return''}};
 const kbRaw=()=>{const w=kbWin();if(w)return JSON.stringify(w.S);return kbLocal()||items.get('kibby-state')?.json||''};
 const kbS=()=>{const r=kbRaw();if(KBC.r===r)return KBC.s;let s=null;try{s=r?JSON.parse(r):null}catch(e){}KBC={r,s};return s};
@@ -18,7 +18,6 @@ function kbMut(fn){const w=kbWin();if(w){if(fn(w.S)===false)return;w.save();try{
 function kbBoot(){kbBooted=true;const it=items.get('kibby-state'),loc=kbLocal();let lts=0;try{lts=+localStorage.getItem('whole-kb-ts')||0}catch(e){}
  if(it?.json&&it.json!==loc){if(!loc||num(it.ts)>lts){try{localStorage.setItem(KBK,it.json);localStorage.setItem('whole-kb-ts',String(it.ts))}catch(e){}kbLast=it.json}else kbPersist(loc)}else if(loc&&!it)kbPersist(loc);else if(it)kbLast=it.json}
 addEventListener('storage',e=>{if(e.key===KBK&&e.newValue){KBC={r:null,s:null};kbSave()}});
-setInterval(()=>{if(kbWin())kbSave()},5000);
 const kbAccId=(S,n)=>{const a=S.acc.find(a=>a.name===n&&!a.closed)||S.acc.find(a=>!a.closed)||S.acc[0];return a?.id};
 function kbCat(S,c,inc){S.cats=S.cats||[];S.icats=S.icats||[];const k=KB_CMAP[c]||c||(inc?'Rimborsi':'Altro');if(![...KB_IN,...KB_OUT,...S.cats,...S.icats].includes(k))(inc?S.icats:S.cats).push(k);return k}
 const kbTxOf=(S,x,id)=>{const type=x.tipo==='Entrata'?'in':x.tipo==='Giroconto'?'tr':'out';const t={id,date:x.data||today(),type,amt:Math.round(num(x.imp)*100)/100,acc:kbAccId(S,x.conto),note:x.desc||x.cat||''};
@@ -53,30 +52,14 @@ function kbShow(leaf){const on=!!FIN_TAB[leaf];let wrap=$('kb-wrap');
  if(!on){if(wrap)wrap.hidden=true;kbPrevLeaf='';return}
  if(!wrap){wrap=document.createElement('div');wrap.id='kb-wrap';$('a-extra').after(wrap)}
  wrap.hidden=false;
- if(!kbFr){kbFr=document.createElement('iframe');kbFr.title='Finanza';kbFr.src='finanza.html';kbFr.addEventListener('load',()=>{const w=kbWin();if(!w)return;kbFitInit(w);
-   if(!kbLocal()&&items.get('kibby-state')?.json){try{w.S=JSON.parse(items.get('kibby-state').json);w.ensure();w.render()}catch(e){}}
-   kbTheme();const n0=w.nav;w.nav=function(){n0.apply(this,arguments);kbTop();try{kbOnTab(w.tab)}catch(e){}};kbGoTab();kbMirror()});wrap.appendChild(kbFr)}
+ if(!kbApi){wrap.appendChild($('fin-tpl').content.cloneNode(true));kbApi=finBoot($('fin'));
+   if(!kbLocal()&&items.get('kibby-state')?.json){try{kbApi.S=JSON.parse(items.get('kibby-state').json);kbApi.ensure();kbApi.render()}catch(e){}}
+   kbApi.onNav(t=>{kbTop();try{kbOnTab(t)}catch(e){}});kbApi.onSave(kbSave);kbGoTab();kbMirror()}
  if(kbPrevLeaf!==leaf){kbPrevLeaf=leaf;kbGoTab()}}
 
-// ===== Finanza senza scorrimento interno: il riquadro prende l'altezza del contenuto, le schede aperte vanno a schermo intero
-let kbRaf=0;
-function kbTop(){const wr=$('kb-wrap');if(!wr||wr.classList.contains('ov'))return;const t=wr.getBoundingClientRect().top;const off=(document.querySelector('.appbar')?.offsetHeight||0)+8;if(t<off)scrollBy(0,t-off)}
-function kbOv(d){if(d.body.classList.contains('sheet'))return true;const cp=d.querySelector('.calc-pad');if(cp&&cp.getClientRects().length)return true;return[...d.body.children].some(e=>e.tagName==='DIV'&&e.style.position==='fixed'&&e.style.zIndex==='95')}
-function kbFit(){kbRaf=0;const w=kbWin(),wr=$('kb-wrap');if(!w||!wr||wr.hidden||!kbFr)return;const d=w.document;if(!d.body)return;
- const ov=kbOv(d);
- if(ov&&!wr.classList.contains('ov')){wr.style.minHeight=kbFr.offsetHeight+'px';wr.classList.add('ov')}
- if(!ov&&wr.classList.contains('ov')){wr.classList.remove('ov');wr.style.minHeight=''}
- if(!ov){const m=d.querySelector('main');const h=Math.ceil((m?m.getBoundingClientRect().bottom+w.scrollY:d.documentElement.scrollHeight)+24);if(Math.abs(kbFr.offsetHeight-h)>2)kbFr.style.height=h+'px';
-  const r=kbFr.getBoundingClientRect(),nv=document.querySelector('nav'),bn=nv&&nv.getBoundingClientRect().top>innerHeight/2?nv.offsetHeight:0;
-  d.documentElement.style.setProperty('--vbot',Math.max(200,Math.min(h,innerHeight-bn-r.top))+'px')}
- else d.documentElement.style.setProperty('--vbot','100vh')}
-const kbFitSoon=()=>{if(!kbRaf)kbRaf=requestAnimationFrame(kbFit)};
-function kbFitInit(w){const d=w.document;const st=d.createElement('style');st.textContent='html:not(.wsheet){overflow:hidden}#toast,#ptoast{top:calc(var(--vbot,100vh) - 150px)!important;bottom:auto!important}';d.head.appendChild(st);
- const ro=new w.ResizeObserver(kbFitSoon);ro.observe(d.body);const m=d.querySelector('main');if(m)ro.observe(m);
- new w.MutationObserver(()=>{d.documentElement.classList.toggle('wsheet',kbOv(d));kbFitSoon()}).observe(d.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden','open']});
- kbFitSoon()}
-addEventListener('scroll',kbFitSoon,{passive:true});addEventListener('resize',kbFitSoon);
-function kbGoTab(){const w=kbWin();if(!w)return;const want=FIN_TAB[kbPrevLeaf]||'home';if(w.tab!==want&&!(want==='tx'&&w.tab==='rec')){w.tab=want;try{w.render();kbFitSoon()}catch(e){}}}
+// ===== Finanza nel documento: porta la sezione in vista quando cambia scheda
+function kbTop(){const wr=$('kb-wrap');if(!wr||document.body.classList.contains('sheet'))return;const t=wr.getBoundingClientRect().top;const off=(document.querySelector('.appbar')?.offsetHeight||0)+8;if(t<off)scrollBy(0,t-off)}
+function kbGoTab(){const w=kbWin();if(!w)return;const want=FIN_TAB[kbPrevLeaf]||'home';if(w.tab!==want&&!(want==='tx'&&w.tab==='rec')){w.tab=want;try{w.render()}catch(e){}}}
 EXTRA['fin-home']=()=>{const n=kbOldN();return n&&!C('kbImp','')?`<div class="box" style="margin-bottom:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><p style="margin:0">Nella versione precedente della Finanza hai ${n} tra conti, movimenti e ricorrenti: portali qui con un tocco.</p><button type="button" class="btn sm" id="kb-imp">Importa</button></div>`:''};
 document.addEventListener('click',e=>{if(e.target.id==='kb-imp')kbImport()});
 // numeri della Finanza per la ruota, l'hub e l'agenda
@@ -93,7 +76,5 @@ function kbDue(from,to){const S=kbS();if(!S)return[];const out=[];const iso=d=>y
 Object.assign(L,{'fin-home':{n:'Panoramica',custom:true,f:[]},'fin-tx':{n:'Movimenti',custom:true,f:[]},'fin-acc':{n:'Conti',custom:true,f:[]},'fin-cal':{n:'Calendario',custom:true,f:[]},'fin-app':{n:'Altro',custom:true,f:[]},'fin-inv':{n:'Investimenti',custom:true,f:[]}});
 const FIN_TAB={'fin-home':'home','fin-tx':'tx','fin-acc':'acc','fin-cal':'cal','fin-app':'app','fin-inv':'inv'},TAB_FIN={home:'fin-home',tx:'fin-tx',rec:'fin-tx',acc:'fin-acc',cal:'fin-cal',app:'fin-app',inv:'fin-inv'};
 function kbOnTab(t){const lf=TAB_FIN[t];if(!lf||!state.area||state.area.k!=='finanza'||kbPrevLeaf===lf)return;kbPrevLeaf=lf;const sk=lf==='fin-inv'?'asset':'cashflow';state.sub.finanza=sk;state.leaf[sk]=lf;reset();area()}
-function kbTheme(){const w=kbWin();if(!w)return;const t=document.documentElement.dataset.theme;if(t)w.document.documentElement.dataset.theme=t;else delete w.document.documentElement.dataset.theme}
-new MutationObserver(kbTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 const kbCats=()=>{const S=kbS();return S?[...KB_OUT,...(S.cats||[]),...KB_IN,...(S.icats||[])].filter(c=>!(S.hidden||[]).includes(c)):cats()};
 
