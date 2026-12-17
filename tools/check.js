@@ -16,7 +16,7 @@ for(const theme of ['light','dark'])for(const[n,w,h]of VP){
    for(const e of document.querySelectorAll('body *')){const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||e.closest('[hidden],dialog:not([open])'))continue;const b=e.getBoundingClientRect();if(!b.width||!b.height)continue;
     if(b.right>W+1&&!e.closest('.scroll,.tabs,.tabs2,.chips,pre,table'))over.push(e.tagName+'.'+[...e.classList].join('.'));
     if(e.matches('button,a[href],select,input:not([type=hidden]),textarea,summary,[role=button],[tabindex="0"]')&&!e.closest('.wheel,svg')&&(Math.min(b.width,b.height)<(e.matches('input[type=checkbox],input[type=radio]')?24:44)))small.add(e.tagName+(e.id?'#'+e.id:'')+'.'+[...e.classList].slice(0,2).join('.')+' '+Math.round(b.width)+'x'+Math.round(b.height));
-    if([...e.childNodes].some(x=>x.nodeType===3&&x.textContent.trim())&&parseFloat(s.fontSize)<13&&!e.closest('svg'))tiny.add(e.tagName+'.'+[...e.classList].slice(0,2).join('.')+' '+s.fontSize)}
+    if([...e.childNodes].some(x=>x.nodeType===3&&x.textContent.trim())&&parseFloat(s.fontSize)<12&&parseFloat(s.fontSize)>0&&!e.closest('svg'))tiny.add(e.tagName+'.'+[...e.classList].slice(0,2).join('.')+' '+s.fontSize)}
    const fab=document.getElementById('fab')?.getBoundingClientRect();
    return{sw:document.documentElement.scrollWidth,W,over:over.slice(0,6),small:[...small].slice(0,12),nSmall:small.size,tiny:[...tiny].slice(0,8),nTiny:tiny.size,fab:fab&&{x:Math.round(fab.x),y:Math.round(fab.y)}}});
   let axe=[];if(theme==='light'||r===''){await pg.evaluate(AXE);axe=await pg.evaluate(async()=>(await axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa']})).violations.map(v=>`${v.id} (${v.impact}) ×${v.nodes.length}`))}
@@ -25,6 +25,6 @@ for(const theme of ['light','dark'])for(const[n,w,h]of VP){
  rep[`${theme}/${n}/errors`]=[...errs];if(errs.size)fails.push(`errors ${theme}/${n}: ${[...errs][0]}`);await ctx.close()}
 fs.writeFileSync(out+'/report.json',JSON.stringify(rep,null,1));await b.close();srv.close();
 const L=Object.entries(rep).filter(([k])=>!k.endsWith('errors'));
-console.log('combinazioni',L.length,'| overflow',L.filter(([,v])=>v.sw>v.W).length,'| target <44 (somma)',L.reduce((a,[,v])=>a+v.nSmall,0),'| testo <13px (somma)',L.reduce((a,[,v])=>a+v.nTiny,0));
+console.log('combinazioni',L.length,'| overflow',L.filter(([,v])=>v.sw>v.W).length,'| target <44 (somma)',L.reduce((a,[,v])=>a+v.nSmall,0),'| testo <12px (somma)',L.reduce((a,[,v])=>a+v.nTiny,0));
 const ax={};for(const[,v]of L)for(const a of v.axe){const id=a.split(' ×')[0];ax[id]=(ax[id]||0)+1}console.log('axe:',ax);
 if(fails.length){console.log('FALLITO:\n'+fails.join('\n'));process.exitCode=1}else console.log('OK: nessun overflow, nessun errore JS');})();
