@@ -487,3 +487,28 @@ summary{padding-block:10px}
 #v-hub .panel>a[href^="#"]{display:inline-flex;align-items:center;min-height:var(--tap)}
 /* spazio in fondo: l'ultimo contenuto non resta mai sotto il pulsante + né sotto la tab bar */
 main{padding-bottom:calc(var(--bnav,0px) + 96px)}
+/* ===== Vai a… (⌘K / Ctrl+K) e guida alle scorciatoie ===== */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#pal,#kh{border:0;border-radius:var(--r-lg);padding:0;width:min(560px,calc(100% - 24px));box-shadow:0 24px 70px rgba(0,0,0,.4);background:var(--card);color:var(--ink)}
+#pal{margin-top:min(12vh,96px)}#pal::backdrop,#kh::backdrop{background:rgba(10,8,20,.42)}
+#pal form,#kh form{display:grid;gap:var(--s2);padding:var(--s3);border:0;box-shadow:none;background:none}
+#pal-q{font-size:18px;min-height:52px;border-radius:var(--r-md)}
+#pal-l{list-style:none;margin:0;padding:0;max-height:min(52vh,440px);overflow:auto}
+#pal-l li{display:flex;justify-content:space-between;gap:var(--s3);align-items:center;min-height:var(--tap);padding:var(--s2) var(--s3);border-radius:var(--r-sm);cursor:pointer}
+#pal-l li span{color:var(--mut);font-size:var(--t-xs);text-align:end}
+#pal-l li[aria-selected=true],#pal-l li:hover{background:var(--pan)}
+#pal p{margin:0 var(--s1);font-size:var(--t-xs)}
+#kh form{padding:var(--s5)}#kh h3{margin:0}
+#kh dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s2) var(--s4);margin:0;align-items:center}#kh dd{margin:0}
+kbd{font:600 var(--t-xs)/1 'Plus Jakarta Sans',system-ui,sans-serif;padding:4px 7px;border-radius:6px;border:1px solid var(--line);background:var(--pan);color:var(--mut);white-space:nowrap}
+nav .ngo{display:none}
+.ab-go{flex:none;display:inline-grid;place-items:center;width:var(--tap);height:var(--tap);border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-inline-start:auto}
+.ab-go svg,nav .ngo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#appbar{gap:var(--s2)}
+@media(min-width:1024px){
+ nav .ngo{display:flex;align-items:center;gap:12px;width:100%;min-height:var(--tap);margin-top:var(--s2);padding:8px 14px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--card);color:var(--mut);font:inherit;font-weight:600;cursor:pointer}
+ nav .ngo kbd{margin-inline-start:auto}nav .ngo:hover{color:var(--ink)}
+ /* Hub: il pannello dei voti resta visibile mentre scorri, con scorrimento proprio */
+ #sliders{position:sticky;top:var(--s4);max-height:calc(100dvh - 2*var(--s4));overflow:auto;overscroll-behavior:contain;align-self:start}
+}
+@media(pointer:coarse){#pal p{display:none}}
