@@ -12,6 +12,9 @@ function putMeta(key,obj){if(mode==='db'){clearTimeout(timers[key]);timers[key]=
 const putScores=()=>putMeta('_scores',{leaf:'_scores',s:scores});
 const putCfg=()=>putMeta('_cfg',{leaf:'_cfg',c:cfg});
 function fail(){$('status').textContent='Non sono riuscito a salvare l’ultima modifica. Ricarica la pagina e riprova.'}
-const of=leaf=>[...items.entries()].filter(([,v])=>v.leaf===leaf).map(([id,v])=>({id,...v}));
+// voci di una sezione: indice per sezione ricostruito solo quando i dati cambiano (IV), copie fresche a ogni chiamata
+let ofIdx=null,ofIV=-1;
+const of=leaf=>{if(ofIV!==IV){ofIdx=new Map();for(const[id,v]of items){let a=ofIdx.get(v.leaf);if(!a)ofIdx.set(v.leaf,a=[]);a.push([id,v])}ofIV=IV}
+ return(ofIdx.get(leaf)||[]).map(([id,v])=>({id,...v}))};
 const C=(k,d)=>has(cfg[k])?cfg[k]:d;
 

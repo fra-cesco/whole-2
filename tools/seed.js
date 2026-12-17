@@ -1,7 +1,7 @@
 // Genera dati di prova per WHOLE (formato del backup / localStorage 'wol-v1').
 // Uso: node tools/seed.js N > seed.json
 const fs=require('fs'),path=require('path');
-const src=fs.readFileSync(path.join(__dirname,'..',process.env.SRC||'index.html'),'utf8');
+const src=fs.readFileSync(path.join(__dirname,'..',process.env.SRC||'js/domain/schema.js'),'utf8');
 const N=+process.argv[2]||5000;
 const leaves=[...src.matchAll(/^ '([a-z0-9-]+)':\{[^\n]*?f:\[\[\s*'([a-z0-9]+)','[^']*','([a-z])'/gm)].map(m=>({leaf:m[1],k:m[2],t:m[3]}));
 const items={};let s=1;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;

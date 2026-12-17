@@ -47,12 +47,18 @@ function kbImport(){let na=0,nt=0,nr=0;
   for(const r of of('ricorrenti')){const id='wr-'+r.id;if(S.rec.some(x=>x.id===id))continue;let st;try{st=recDue(r)}catch(e){st=null}const gd=num(r.giorno);if(gd&&(!st||st<=today())){const t=today();const mk=m=>{const b=addM(t.slice(0,7)+'-01',m);const last=new Date(+b.slice(0,4),+b.slice(5,7),0).getDate();return b.slice(0,8)+p2(Math.min(gd,last))};st=mk(0);if(st<=t)st=mk(1)}if(!st||st<=today())st=addD(today(),1);
    const dir=r.tipo==='Entrata'?'in':'out';S.rec.push({id,name:r.desc||r.cat||'Ricorrente',kind:'',dir,amt:num(r.imp),acc:kbAccId(S,r.conto),cat:kbCat(S,r.cat,dir==='in'),freq:FQ[r.freq]||'m',start:st,n:0});nr++}});
  cfg={...cfg,kbImp:today()};putCfg();render();toast(`Importati in Finanza: ${na} conti, ${nt} movimenti e ${nr} ricorrenti`,false)}
-// riquadro con l'app
+// riquadro con l'app: il motore (≈270 KB) si scarica solo la prima volta che si apre la Finanza
+let kbLoading=null;
+function kbLoad(cb){const wrap=$('kb-wrap');if(wrap&&!wrap.firstChild)wrap.innerHTML='<p class="note" role="status">Carico la Finanza…</p>';
+ const get=(tag,attrs)=>new Promise((res,rej)=>{const el=Object.assign(document.createElement(tag),attrs,{onload:res,onerror:rej});document.head.appendChild(el)});
+ if(!kbLoading)kbLoading=Promise.all([get('link',{rel:'stylesheet',href:'css/finanza.css'}),get('script',{src:'js/features/finanza/engine.js'})]);
+ kbLoading.then(()=>{if(wrap)wrap.querySelector('.note')?.remove();cb()},()=>{kbLoading=null;if(wrap)wrap.innerHTML='<p class="note" role="alert">Non riesco a caricare la Finanza. Controlla la connessione e riapri la sezione.</p>'})}
 function kbShow(leaf){const on=!!FIN_TAB[leaf];let wrap=$('kb-wrap');
  if(!on){if(wrap)wrap.hidden=true;kbPrevLeaf='';return}
  if(!wrap){wrap=document.createElement('div');wrap.id='kb-wrap';$('a-extra').after(wrap)}
  wrap.hidden=false;
- if(!kbApi){wrap.appendChild($('fin-tpl').content.cloneNode(true));kbApi=finBoot($('fin'));
+ if(!kbApi){if(typeof finBoot!=='function'){kbLoad(()=>{const cur=state.area?.k==='finanza'&&!$('v-area').hidden&&curLeaf();if(cur&&FIN_TAB[cur])kbShow(cur)});return}
+   kbApi=finBoot(wrap);
    if(!kbLocal()&&items.get('kibby-state')?.json){try{kbApi.S=JSON.parse(items.get('kibby-state').json);kbApi.ensure();kbApi.render()}catch(e){}}
    kbApi.onNav(t=>{kbTop();try{kbOnTab(t)}catch(e){}});kbApi.onSave(kbSave);kbGoTab();kbMirror()}
  if(kbPrevLeaf!==leaf){kbPrevLeaf=leaf;kbGoTab()}}
