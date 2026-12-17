@@ -10,7 +10,7 @@ Data: 17 dicembre 2026 · Oggetto: artifact **WHOLE 2.0**, copia di WHOLE. L'ori
 | File | `index.html` (2.472 righe, 427 KB, 139 KB gzip) · `finanza.html` (2.097 righe, 311 KB, 95 KB gzip) |
 | Stack | HTML + CSS + JavaScript vanilla, tutto inline. Nessun build, nessun TypeScript, nessun test, nessun lint |
 | Dipendenze esterne | Solo Google Fonts (Unbounded + Plus Jakarta Sans) |
-| Persistenza | `index.html`: database dell'artifact (`claude.use('db')`, sincronizzato tra dispositivi) con ripiego su `localStorage`. `finanza.html`: **solo `localStorage`** (il db viene letto una volta sola, mai scritto) |
+| Persistenza | `index.html`: database dell'artifact (`claude.use('db')`, sincronizzato tra dispositivi) con ripiego su `localStorage`. `finanza.html`: `localStorage`, copiato dal ponte di `index.html` nel database come blob unico (`kibby-state`) |
 | Funzioni runtime | `db`, `user`, `downloads`, `ui` |
 | Entry point | `index.html` → router su `location.hash` (`#carriera`, `#finanza`, `#salute`, `#persona`, `#abitudini`, …). `finanza.html` è caricata in un `<iframe>` dentro l'area Finanza → Cash flow, con uno script che ne sincronizza l'altezza |
 
@@ -43,7 +43,7 @@ Chromium headless, 5 viewport (320×640, 375×812, 768×1024, 1024×768, 1440×9
 
 ### Alto
 1. **`confirm()` usato 11 volte** (7 in index, 4 in finanza), anche su azioni distruttive (scartare un allenamento, cancellare tutti i dati finanziari). Nel visualizzatore Claude `confirm` è bloccato: la conferma restituisce subito `false` (azione impossibile) oppure non compare. Va sostituito con un dialogo interno.
-2. **Finanza non si sincronizza**. I dati di `finanza.html` restano solo nel browser in cui sono stati inseriti: niente sync tra telefono, tablet e computer, e si perdono se si svuota il browser. Il resto dell'app invece è sincronizzato. Incoerente con l'obiettivo multipiattaforma.
+2. **Sincronizzazione di Finanza fragile** *(corretto dopo l'audit iniziale)*. `finanza.html` salva solo nel `localStorage`, ma il ponte in `index.html` copia l'intero stato come un unico blob JSON nella voce `kibby-state` del database e lo ripristina sugli altri dispositivi: vince l'ultimo salvataggio (per timestamp), con un controllo ogni 5 s. Due dispositivi che modificano Finanza nello stesso periodo possono sovrascriversi a vicenda senza avviso.
 3. **Due motori in due documenti**: stile, token, icone e utilità duplicati, in più un iframe con sincronizzazione manuale dell'altezza e un ponte `postMessage`/accesso diretto alla finestra. C'è anche una sezione "finanza (vecchia versione)" ancora referenziata accanto al motore nuovo. Fonte di bug e di peso (+95 KB gzip).
 4. **Codice non manutenibile**: righe fino a 2.000 caratteri, nomi di 1–3 lettere, stato globale mutabile, 160 assegnazioni `innerHTML` (escape fatto a mano con `esc()`, 270 usi: va verificato che ogni dato importato da backup o CSV passi da lì).
 
@@ -95,7 +95,7 @@ Legenda: ✅ ok · ⚠️ da migliorare · ❌ problema
 |---|---|---|---|---|
 | Hub | ⚠️ FAB copre, target 40 px | ✅ | ⚠️ colonne sbilanciate | ⚠️ idem |
 | Area (es. Carriera, Salute) | ⚠️ target 42 px | ✅ | ⚠️ niente master-detail | ⚠️ idem |
-| Finanza | ⚠️ iframe, niente sync | ⚠️ idem | ⚠️ idem | ⚠️ idem |
+| Finanza | ⚠️ iframe, sync a blob unico | ⚠️ idem | ⚠️ idem | ⚠️ idem |
 | Abitudini | ✅ | ✅ | ✅ | ✅ |
 | Conferme distruttive | ❌ `confirm()` | ❌ | ❌ | ❌ |
 | Tastiera | n/a | ⚠️ | ⚠️ solo N | ⚠️ solo N |
