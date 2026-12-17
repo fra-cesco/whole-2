@@ -54,7 +54,7 @@ Chromium headless, 5 viewport (320×640, 375×812, 768×1024, 1024×768, 1440×9
 8. **FAB sopra il contenuto** su telefono: copre campi e pulsanti a fondo schermata (visto sull'Hub a 375 px).
 9. **Desktop**: la colonna degli slider dell'Hub è molto lunga (14 ambiti, uno sotto l'altro) mentre la ruota resta a metà altezza; le schermate di area non usano la larghezza in più per un vero master-detail.
 10. **Tastiera**: c'è solo `N` (nuovo). Mancano Cmd/Ctrl+F (cerca), Cmd/Ctrl+K (vai a), Esc coerente, frecce nelle tab (`role="toolbar"` senza gestione roving focus).
-11. **Tema**: il cambio manuale chiaro/scuro del visualizzatore (`data-theme`) non è applicato in modo completo in `index.html`.
+11. ~~**Tema**: `data-theme` non applicato in modo completo~~ *(corretto dopo l'audit)*: `index.html` usa `light-dark()` con `color-scheme` impostato da `data-theme`, quindi il cambio manuale funziona già.
 
 ### Basso
 12. Font da Google Fonts con 8 pesi: si possono ridurre a 4–5.
@@ -101,3 +101,6 @@ Legenda: ✅ ok · ⚠️ da migliorare · ❌ problema
 | Tastiera | n/a | ⚠️ | ⚠️ solo N | ⚠️ solo N |
 
 \* Verificato in Chromium. Safari (WebKit) e Firefox non sono ancora stati provati.
+
+
+> Stato dopo l'intervento: vedi `docs/REPORT.md`.
