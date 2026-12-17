@@ -3,12 +3,14 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
+    "verify": "npm run lint && npm test && npm run check",
     "check": "node tools/check.js",
     "perf": "node tools/perf.js",
     "test": "node --test test/*.test.js",
-    "lint": "eslint js tools test"
+    "lint": "eslint js tools test eslint.config.js"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "axe-core": "^4.14.1",
     "eslint": "^9.39.5",
     "globals": "^15.15.0"

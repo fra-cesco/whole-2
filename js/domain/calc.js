@@ -66,8 +66,6 @@ function agenda(){const out=[];const t=today(),from=addD(t,-30),to=addD(t,45);
  const latest={};for(const l of['spese-veicolo','spese-casa'])for(const x of of(l)){if(!x.scad&&!x.kmScad)continue;const k=l+(x.veicolo||x.imm||'')+x.tipo;if(!latest[k]||(x.data||'')>(latest[k].data||''))latest[k]=x}
  for(const x of Object.values(latest)){if(x.scad)out.push([x.scad,(x.tipo||'Scadenza')+': '+(x.veicolo||x.imm||''),x.leaf]);if(num(x.kmScad)&&x.veicolo){const k=vKm(x.veicolo),r=num(x.kmScad)-k;if(r<=1500)out.push([t,`${x.tipo||'Scadenza'}: ${x.veicolo} — ${r>0?'mancano '+r.toLocaleString('it-IT')+' km':'superati i '+num(x.kmScad).toLocaleString('it-IT')+' km'}`,x.leaf])}}
  {const cy=cyc();if(cy&&cy.next&&C('ciclo','No')==='Sì')out.push([cy.next,'Ciclo previsto (stima)','ciclo'])}
- if(0){const z=zainetto(),ce=z.byExp[+yr()];if(ce>0)out.push([yr()+'-12-01','Scadono il 31/12 '+eur.format(ce)+' di minusvalenze','realizzi'])}
- if(0){const ic=incomeCal(),nm=new Date().getMonth()+1;for(const k of[nm,nm%12+1]){const v=ic.m[k-1];if(v>=1){const y=k<nm?+yr()+1:+yr();out.push([k===nm?t:y+'-'+p2(k)+'-01','Attesi circa '+eur.format(v)+' di dividendi e cedole nel mese','proventi'])}}}
  try{out.push(...kbDue(from,to))}catch(e){}
  for(const[l,d]of Object.entries(L))if(d.due&&!KB_OLD.has(l))for(const x of of(l))for(const[dd,tx]of d.due(x))if(dd)out.push([dd,tx,l]);
  const iv=num(C('rvInt','90'));if(iv){const ls=snaps()[0];const sc=SUBS.some(s=>num(scores[s.k])>0);if(ls){const dd=addD(ls.data,iv);out.push([dd>t?dd:t,'Rivaluta la ruota della vita','_ruota'])}else if(sc)out.push([t,'Salva la prima valutazione della ruota','_ruota'])}

@@ -12,7 +12,7 @@ for(const theme of ['light','dark'])for(const[n,w,h]of VP){
  if(SEED)await ctx.addInitScript(s=>{if(!sessionStorage.getItem('seeded')){localStorage.setItem('wol-v1',s);sessionStorage.setItem('seeded','1')}},SEED);
  const pg=await ctx.newPage();const errs=new Set();pg.on('pageerror',e=>errs.add(e.message.slice(0,200)));pg.on('console',m=>m.type()==='error'&&!/fonts\.g/.test(m.text())&&errs.add('console: '+m.text().slice(0,200)));
  for(const r of ROUTES){const[h,leaf]=r.split(':');await pg.goto('http://localhost:8765/index.html'+h,{waitUntil:'networkidle'}).catch(()=>{});await pg.waitForTimeout(600);if(leaf){await pg.evaluate(l=>go(l),leaf);await pg.waitForTimeout(500)}
-  const m=await pg.evaluate(()=>{const W=innerWidth,H=innerHeight,over=[],small=new Set(),tiny=new Set();
+  const m=await pg.evaluate(()=>{const W=innerWidth,over=[],small=new Set(),tiny=new Set();
    for(const e of document.querySelectorAll('body *')){const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||e.closest('[hidden],dialog:not([open])'))continue;const b=e.getBoundingClientRect();if(!b.width||!b.height)continue;
     if(b.right>W+1&&!e.closest('.scroll,.tabs,.tabs2,.chips,pre,table'))over.push(e.tagName+'.'+[...e.classList].join('.'));
     if(e.matches('button,a[href],select,input:not([type=hidden]),textarea,summary,[role=button],[tabindex="0"]')&&!e.closest('.wheel,svg')&&(Math.min(b.width,b.height)<(e.matches('input[type=checkbox],input[type=radio]')?24:44)))small.add(e.tagName+(e.id?'#'+e.id:'')+'.'+[...e.classList].slice(0,2).join('.')+' '+Math.round(b.width)+'x'+Math.round(b.height));
