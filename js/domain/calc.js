@@ -30,7 +30,7 @@ const yearR=()=>[yr()+'-01-01',yr()+'-12-31'];
 const weekR=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));const e=new Date(d);e.setDate(e.getDate()+6);return[ymd(d),ymd(e)]};
 const ASSET=['azioni','etf','obbligazioni','btp','altri'];
 const sumVal=ls=>ls.reduce((t,l)=>t+of(l).reduce((s,x)=>s+num(x.val),0),0);
-const debTot=()=>of('debiti').reduce((s,x)=>s+num(x.residuo),0);
+const debTot=()=>of('debiti').reduce((s,x)=>s+debRes(x),0);
 const patrimonio=()=>sumVal(['immobili','veicoli',...ASSET])-debTot()+contiTot();
 // ===== finanza: funzioni di calcolo
 function xirr(cf){if(cf.length<2||!cf.some(c=>c[1]<0)||!cf.some(c=>c[1]>0))return NaN;const t0=pd(cf[0][0]);const f=r=>cf.reduce((s,[d,v])=>s+v/Math.pow(1+r,(pd(d)-t0)/864e5/365),0);let lo=-.99,hi=10,flo=f(lo),fhi=f(hi);if(flo*fhi>0)return NaN;for(let i=0;i<200;i++){const m=(lo+hi)/2,fm=f(m);if(Math.abs(fm)<1e-7)return m;if(flo*fm<0){hi=m}else{lo=m;flo=fm}}return(lo+hi)/2}

@@ -1,25 +1,63 @@
 // WHOLE 2.0 · js/features/debiti.js
-// Debiti e mutui: rata mensile calcolata da debito residuo, tasso annuo e data dell'ultima rata
-// (ammortamento alla francese: rata costante). Si compila mentre scrivi; se la correggi a mano resta la tua.
-// numero di rate mensili ancora da pagare fino all'ultima rata compresa
+// Debiti e mutui. Imposti capitale iniziale, tasso annuo, data di inizio (erogazione) e data dell'ultima rata:
+// rata mensile (ammortamento alla francese, rata costante) e debito residuo di oggi si calcolano da soli.
+// Spese di istruttoria (una tantum) e di incasso rata (ogni mese) entrano nel costo totale e nel TAEG.
+// I debiti inseriti prima, senza piano (solo residuo + ultima rata), continuano a funzionare come prima.
+
+// mesi tra due date AAAA-MM-GG (rate mensili dalla data di inizio all'ultima rata)
+function mesiTra(a,b){if(!a||!b)return 0;const[ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return Math.max(0,(by-ay)*12+(bm-am))}
+// numero di rate mensili ancora da pagare fino all'ultima rata compresa (debiti senza piano)
 function rateRestanti(fine,da=today()){if(!fine)return 0;const[fy,fm,fd]=fine.split('-').map(Number),[ty,tm,td]=da.split('-').map(Number);
  return Math.max(0,(fy-ty)*12+(fm-tm)+(fd>=td?1:0))}
 // rata costante: P·i / (1 − (1+i)^−n), con i tasso mensile; senza interessi P / n
 function rataFrancese(P,tasso,n){if(!(P>0)||!(n>0))return null;const i=num(tasso)/1200;const r=i?P*i/(1-(1+i)**-n):P/n;return Math.round(r*100)/100}
+// capitale ancora da restituire dopo k rate da R
+function residuoDopo(P,tasso,R,k){const i=num(tasso)/1200;const b=i?P*(1+i)**k-R*((1+i)**k-1)/i:P-R*k;return Math.max(0,Math.round(b*100)/100)}
+// TAEG: tasso annuo effettivo che eguaglia quanto ricevi (capitale − istruttoria) a quanto paghi (rata + incasso, n volte)
+function taeg(P,R,n,istr=0,inc=0){const net=P-num(istr),pay=R+num(inc);if(!(net>0)||!(pay>0)||!(n>0)||pay*n<net)return null;
+ const vp=x=>x?pay*(1-(1+x)**-n)/x:pay*n;let lo=0,hi=1;for(let k=0;k<100;k++){const m=(lo+hi)/2;if(vp(m)>net)lo=m;else hi=m}
+ return Math.round(((1+lo)**12-1)*10000)/100}
+// il piano completo di un debito: null se mancano capitale, inizio o fine
+function pianoDebito(o,da=today()){const P=num(o.cap),n=mesiTra(o.ini,o.fine);if(!(P>0)||!(n>0))return null;
+ const auto=rataFrancese(P,o.tasso,n),R=num(o.rata)>0?num(o.rata):auto;
+ let k=0;while(k<n&&addM(o.ini,k+1)<=da)k++;
+ const istr=num(o.istr),inc=num(o.inc),interessi=Math.max(0,Math.round((R*n-P)*100)/100);
+ return{P,n,R,auto,k,rest:n-k,res:k>=n?0:residuoDopo(P,o.tasso,R,k),prima:addM(o.ini,1),istr,inc,interessi,
+  costo:Math.round((interessi+istr+inc*n)*100)/100,taeg:taeg(P,R,n,istr,inc)}}
+// debito residuo oggi: dal piano se c'è, altrimenti quello scritto
+const debRes=x=>{const p=pianoDebito(x);return p?p.res:num(x.residuo)};
+// quanto esce dal conto ogni mese (rata + incasso), solo per i debiti non ancora estinti
+const debUscita=x=>debRes(x)>0?num(x.rata)+num(x.inc):0;
 function rataDebito(o){const n=rateRestanti(o.fine);const r=rataFrancese(num(o.residuo),o.tasso,n);return r?{r,n}:null}
 const fmtImp=v=>v.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false});
-// al salvataggio: rata vuota → calcolata
-HOOK.debiti=o=>{if(!has(o.rata)){const c=rataDebito(o);if(c)o.rata=c.r}};
+// al salvataggio: rata vuota → calcolata; residuo → quello di oggi secondo il piano
+HOOK.debiti=o=>{const p=pianoDebito(o);
+ if(p){if(!has(o.rata))o.rata=p.auto;o.residuo=pianoDebito(o).res;return}
+ if(!has(o.rata)){const c=rataDebito(o);if(c)o.rata=c.r}};
 // nel modulo (anche nell'inserimento veloce): calcolo dal vivo
-document.addEventListener('input',e=>{const t=e.target;const m=/^(f|qi)-(residuo|tasso|fine|rata)$/.exec(t.id||'');if(!m)return;
+document.addEventListener('input',e=>{const t=e.target;const m=/^(f|qi)-(cap|tasso|ini|fine|istr|inc|residuo|rata)$/.exec(t.id||'');if(!m)return;
  const p=m[1]+'-',form=t.closest('form');const leaf=form?.id==='qf'?$('qf-leaf').value:curLeaf();if(leaf!=='debiti')return;
- const R=$(p+'rata');if(!R)return;
- if(m[2]==='rata'){R.dataset.auto=R.value.trim()?'':'1';debHint(p,null);return}
- if(R.value.trim()&&R.dataset.auto!=='1')return;
- const c=rataDebito({residuo:calcV($(p+'residuo')?.value||''),tasso:calcV($(p+'tasso')?.value||''),fine:$(p+'fine')?.value||''});
- R.value=c?fmtImp(c.r):'';R.dataset.auto='1';debHint(p,c)});
-function debHint(p,c){const R=$(p+'rata');let h=$(p+'rata-h');
+ const R=$(p+'rata');if(!R)return;const v=k=>$(p+k)?.value||'';
+ if(m[2]==='rata')R.dataset.auto=R.value.trim()?'':'1';
+ // a mano = scritta in questo modulo; aprendo un debito con piano la rata salvata si ricalcola se cambi i dati
+ const piano=num(calcV(v('cap')))>0||!!v('ini');
+ const manual=!!R.value.trim()&&(R.dataset.auto===''||(R.dataset.auto===undefined&&!piano));
+ const o={cap:calcV(v('cap')),tasso:calcV(v('tasso')),ini:v('ini'),fine:v('fine'),istr:calcV(v('istr')),inc:calcV(v('inc')),rata:manual?calcV(R.value):''};
+ const pl=pianoDebito(o);
+ if(pl){if(!manual){R.value=fmtImp(pl.auto);R.dataset.auto='1'}const Rs=$(p+'residuo');if(Rs)Rs.value=fmtImp(pl.res);debHint(p,pl,o);return}
+ if(num(o.cap)>0||o.ini){debHint(p,null);return}   // piano a metà: aspetto gli altri dati
+ if(manual||m[2]==='rata'){debHint(p,null);return}
+ const c=rataDebito({residuo:calcV(v('residuo')),tasso:o.tasso,fine:o.fine});
+ R.value=c?fmtImp(c.r):'';R.dataset.auto='1';debHint(p,c?{legacy:1,n:c.n,R:c.r}:null,o)});
+const pctIt=x=>String(Math.round(x*100)/100).replace('.',',');
+function debHint(p,c,o){const R=$(p+'rata');let h=$(p+'rata-h');
  if(!c){h?.remove();return}
  if(!h){h=document.createElement('p');h.id=p+'rata-h';h.className='mutd';h.setAttribute('aria-live','polite');h.style.margin='4px 0 0';R.closest('label').after(h)}
- const tas=num($(p+'tasso')?.value?.replace(',','.'));
- h.textContent=`Calcolata: ${c.n} ${c.n===1?'rata':'rate'} mensili${tas?` al ${String(tas).replace('.',',')}% annuo`:' senza interessi'}, totale ${eur2.format(c.r*c.n)}. Puoi correggerla.`}
+ const tas=num(o.tasso),al=tas?` al ${pctIt(tas)}% annuo`:' senza interessi';
+ if(c.legacy){h.textContent=`Calcolata: ${c.n} ${c.n===1?'rata':'rate'} mensili${al}, totale ${eur2.format(c.R*c.n)}. Puoi correggerla.`;return}
+ const s=[`${c.n} rate mensili${al}, la prima il ${fdate(c.prima)}.`];
+ if(c.inc)s.push(`Addebito mensile ${eur2.format(c.R+c.inc)} (rata + ${eur2.format(c.inc)} di incasso).`);
+ s.push(`Pagate ${c.k}, ne restano ${c.rest}: residuo oggi ${eur2.format(c.res)}.`);
+ s.push(`Interessi ${eur2.format(c.interessi)}${c.istr?`, istruttoria ${eur2.format(c.istr)}`:''}${c.inc?`, incasso rate ${eur2.format(c.inc*c.n)}`:''}: costo totale ${eur2.format(c.costo)}${c.taeg!=null?`, TAEG circa ${pctIt(c.taeg)}%`:''}.`);
+ if(num(o.rata)>0&&Math.abs(num(o.rata)-c.auto)>=0.01)s.push(`Rata scritta da te (calcolata: ${eur2.format(c.auto)}).`);else s.push('Puoi correggere la rata.');
+ h.textContent=s.join(' ')}
