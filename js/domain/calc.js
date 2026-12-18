@@ -49,7 +49,7 @@ const vKm=v=>Math.max(num((of('veicoli').find(x=>x.nome===v)||{}).km),...of('spe
 const splitOf=m=>{const out=[];let rest=num(m.imp);for(const p of String(m.split||'').split(/[,;]/)){const r=p.trim().match(/^(.*?)[\s:=]+(-?[\d.,]+)\s*€?$/);if(!r||!r[1].trim())continue;const v=Math.min(rest,Math.abs(dnum(r[2])));if(!v)continue;out.push([r[1].trim(),v]);rest-=v}if(rest>0.004)out.push([m.cat||'Altro',rest]);return out};
 const normD=s=>String(s||'').toLowerCase().replace(/[\d\W_]+/g,' ').trim().slice(0,32);
 const sumY=(y,det)=>of('movimenti').filter(x=>x.tipo!=='Entrata'&&x.det===det&&(x.data||'').startsWith(y));
-function d730(y){const san=sumY(y,'Spesa sanitaria'),alt=sumY(y,'Altra spesa detraibile al 19%');const S=san.reduce((s,x)=>s+num(x.imp),0),A=alt.reduce((s,x)=>s+num(x.imp),0);return{san,alt,S,A,det:Math.max(0,S-129.11)*.19+A*.19,cash:san.filter(x=>x.pagam==='Contanti')}}
+// d730 / det730: vedi js/features/detrazioni.js
 function budgetAvail(b){const lim=num(b.lim);if(b.per==='Annuale'||!b.roll)return{lim,carry:0};const st=(b.dal||ymd(new Date(b.ts||Date.now()))).slice(0,7);let carry=0;for(let o=-1;o>=-60;o--){const r=monthR(o);if(r[0].slice(0,7)<st)break;carry+=lim-(flows(...r).byCat[b.cat]||0)}return{lim:lim+carry,carry}}
 function forecast(){const mv=of('movimenti');if(!mv.length)return null;const t=today();const all=flows('0000',t);let bal=of('conti').length?liquidita():num(C('saldoIni',0))+all.i-all.o;
  const R=of('ricorrenti').filter(x=>!x.off);const fi=R.filter(x=>x.tipo==='Entrata').reduce((s,x)=>s+num(x.imp)*recPerY(x)/12,0),fo=R.filter(x=>x.tipo!=='Entrata').reduce((s,x)=>s+num(x.imp)*recPerY(x)/12,0);

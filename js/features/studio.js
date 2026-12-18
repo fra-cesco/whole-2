@@ -160,7 +160,7 @@ const EXTRA={
   if(leaf==='valori'){const by={};for(const v of of('valori').sort((a,b)=>(a.data||'').localeCompare(b.data||'')))(by[v.esame]=by[v.esame]||[]).push(v);const ks=Object.keys(by);
    return`<div class="sum">${ks.length?ks.map(k=>{const r=by[k],l=r[r.length-1];return`<div class="box"><h3>${esc(k)}</h3><p class="big">${esc(l.val)} <small>${esc(l.unita||'')}</small></p>${r.length>1?colsChart(r.map(x=>[num(x.val),fdate(x.data)+': '+x.val,(has(x.max)&&num(x.val)>num(x.max))||(has(x.min)&&num(x.val)<num(x.min))]),{lab:[fshort(r[0].data),fshort(l.data)]}):''}<p class="mutd">${has(l.min)||has(l.max)?`Riferimento ${esc(l.min??'')}–${esc(l.max??'')}`:''}</p></div>`}).join(''):''}</div>`}
   if(leaf==='sintomi'){const s=of('sintomi').filter(x=>x.data>=addD(today(),-30));if(!s.length)return'';const t={};for(const x of s)t[x.sint]=(t[x.sint]||0)+1;return`<div class="sum"><div class="box"><h3>Ultimi 30 giorni</h3>${bars(Object.entries(t).sort((a,b)=>b[1]-a[1]),v=>v+' volte')}</div></div>`}
-  return`<div class="sum">${dose}${card}</div>`},
+  return`<div class="sum">${dose}${card}${det730Box()}</div>`},
  allenamento:leaf=>{const ss=of('allenamento'),se=of('serie').filter(x=>x.tipo!=='Riscaldamento');const goal=num(C('minSett',150));
   const wk=[...Array(8)].map((_,i)=>{const[s,e]=weekR();const a=addD(s,-7*(7-i)),b=addD(e,-7*(7-i));return[a,ss.filter(x=>x.data>=a&&x.data<=b).reduce((t,x)=>t+num(x.min),0),se.filter(x=>x.data>=a&&x.data<=b).reduce((t,x)=>t+num(x.set)*num(x.rep)*num(x.kg),0)]});
   const pr={};for(const x of se){const k=(x.es||'').trim();if(!k||!num(x.kg))continue;const o=orm(x);if(!pr[k]||o>pr[k].o)pr[k]={o,kg:num(x.kg),rep:x.rep,d:x.data};}
