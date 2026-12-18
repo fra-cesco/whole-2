@@ -1,6 +1,6 @@
 // WHOLE 2.0 · js/app.js
 // ===== render
-function render(){if(ready){lockCheck();if(!kbBooted)kbBoot();kbMirrorSoon()}if(state.hab)habs();else if(state.area)area();else hub();
+function render(){if(ready){lockCheck();if(!kbBooted)kbBoot();debMigra();kbMirrorSoon()}if(state.hab)habs();else if(state.area)area();else hub();
  $('status').textContent=mode==='db'?'I dati sono salvati nel tuo account e li vedi solo tu.':mode==='local'?'I dati sono salvati solo in questo browser: usa il backup nell’hub per conservarli.':ready?'':'Caricamento dei tuoi dati…'}
 
 // ===== eventi

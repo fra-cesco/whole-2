@@ -34,6 +34,33 @@ const fmtImp=v=>v.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractio
 HOOK.debiti=o=>{const p=pianoDebito(o);
  if(p){if(!has(o.rata))o.rata=p.auto;o.residuo=pianoDebito(o).res;return}
  if(!has(o.rata)){const c=rataDebito(o);if(c)o.rata=c.r}};
+// ===== rata del mese: una sola per mese, registrata come uscita e riportata in Finanza → Movimenti
+// la rata che scade nel mese di «da»: con il piano è la j-esima dalla data di inizio, senza piano quella del mese
+function rataDelMese(x,da=today()){const m=da.slice(0,7),mid='mv-'+x.id+'-'+m,imp=Math.round((num(x.rata)+num(x.inc))*100)/100;
+ const p=pianoDebito(x,da);let j=0,n=0,scad;
+ if(p){j=mesiTra(x.ini,m+'-01');n=p.n;if(j<1||j>n)return null;scad=addM(x.ini,j)}
+ else{if(!(num(x.rata)>0&&num(x.residuo)>0))return null;const g=x.fine?+x.fine.slice(8):+da.slice(8),last=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();scad=m+'-'+p2(Math.min(g,last))}
+ if(!(imp>0))return null;
+ return{m,mid,j,n,scad,data:scad<=da?scad:da,imp}}
+// già pagata? la registrazione di WHOLE, una vecchia registrata a mano dai Debiti, o una spesa uguale messa in Finanza
+function rataPagata(x,r){if(items.has(r.mid))return true;
+ if(of('movimenti').some(y=>(y.src===x.id||y.ref===x.id)&&(y.data||'').slice(0,7)===r.m))return true;
+ const S=kbS(),R=num(x.rata);return!!(S?.tx||[]).some(t=>t.type==='out'&&!String(t.id).startsWith('w-')&&(t.date||'').slice(0,7)===r.m&&(Math.abs(t.amt-r.imp)<0.01||Math.abs(t.amt-R)<0.01))}
+const meseIt=m=>new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString('it-IT',{month:'long'});
+function pagaRata(x){const r=rataDelMese(x);if(!r||rataPagata(x,r))return null;
+ put(r.mid,{leaf:'movimenti',data:r.data,tipo:'Uscita',imp:r.imp,conto:x.conto||conti()[0],cat:pickCat('Mutuo e prestiti'),desc:'Rata '+(r.j?r.j+'/'+r.n+' ':'')+x.nome,src:x.id,ts:Date.now()},1);
+ toast(`Rata di ${meseIt(r.m)} registrata: la trovi in Finanza → Movimenti`,false);
+ if(pianoDebito(x))return{residuo:debRes(x)};
+ return{residuo:Math.max(0,Math.round((num(x.residuo)-(num(x.rata)-num(x.residuo)*num(x.tasso)/1200))*100)/100)}}
+// prossima rata non ancora pagata, per l'agenda
+function prossimaRata(x){const t=today();let r=rataDelMese(x,t);if(r&&!rataPagata(x,r))return r;const nx=addM(t.slice(0,7)+'-01',1);return rataDelMese(x,nx)}
+// una volta: le rate registrate prima (senza collegamento) diventano una per mese e vanno in Finanza; i doppioni si tolgono
+let debMigrato=false;
+function debMigra(){if(debMigrato)return;debMigrato=true;const seen=new Set();let tolti=0;
+ const old=of('movimenti').filter(y=>y.ref&&!y.src&&items.get(y.ref)?.leaf==='debiti').sort((a,b)=>(a.ts||0)-(b.ts||0));
+ for(const y of old){const m=(y.data||'').slice(0,7),mid='mv-'+y.ref+'-'+m;const{id,...o}=y;
+  if(seen.has(mid)||items.has(mid)){del(id);tolti++;continue}seen.add(mid);delete o.ref;put(mid,{...o,src:y.ref},1);del(id)}
+ if(tolti)toast(`Tolte ${tolti} rate registrate più volte nello stesso mese`,false)}
 // nel modulo (anche nell'inserimento veloce): calcolo dal vivo
 const debLive=e=>{const t=e.target;const m=/^(f|qi)-(cap|tasso|ini|fine|istr|inc|residuo|rata)$/.exec(t.id||'');if(!m)return;
  const p=m[1]+'-',form=t.closest('form');const leaf=form?.id==='qf'?$('qf-leaf').value:curLeaf();if(leaf!=='debiti')return;

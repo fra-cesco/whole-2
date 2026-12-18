@@ -59,3 +59,28 @@ test('piano nel modulo: rata e residuo si compilano, il totale debiti usa il res
  const s=await ev(()=>of('debiti').find(x=>x.nome==='Casa'));assert.strictEqual(s.rata,554.6);assert.strictEqual(s.inc,2.5);assert.strictEqual(s.residuo,exp.res);
  assert.ok(Math.abs(await ev(()=>debTot())-before-exp.res)<0.01);
  assert.deepStrictEqual(errors,[])});
+// Rata del mese: una sola volta, e compare in Finanza → Movimenti
+test('rata del mese: si registra una volta sola e arriva in Finanza',async()=>{
+ const {pg,errors}=app;
+ const id=await ev(()=>{const id=uid();put(id,{leaf:'debiti',nome:'Auto rata',cap:12000,tasso:0,ini:addM(today(),-3),fine:addM(today(),9),rata:1000,inc:1.5,conto:conti()[0],ts:Date.now()});state.edit=null;go('debiti');return id});
+ const btn=pg.locator(`#list button.do[data-id="${id}"]`);await btn.waitFor();
+ assert.match(await btn.textContent(),/^Rata di \w+ pagata$/);
+ await btn.click();await pg.waitForTimeout(400);
+ const mv=await ev(id=>of('movimenti').filter(y=>y.src===id),id);
+ assert.strictEqual(mv.length,1);assert.strictEqual(mv[0].imp,1001.5);assert.match(mv[0].desc,/^Rata 3\/12 Auto rata$/);
+ assert.strictEqual(await btn.count(),0,'il pulsante sparisce dopo il pagamento');
+ assert.strictEqual(await ev(id=>pagaRata({id,...items.get(id)}),id),null,'una seconda volta non registra niente');
+ await ev(()=>kbMirror());
+ const tx=await ev(id=>(kbS().tx||[]).filter(t=>t.id==='w-mv-'+id+'-'+today().slice(0,7)),id);
+ assert.strictEqual(tx.length,1,'in Finanza → Movimenti');assert.strictEqual(tx[0].amt,1001.5);assert.strictEqual(tx[0].type,'out');
+ assert.deepStrictEqual(errors,[])});
+test('rata già messa a mano in Finanza: niente doppione',async()=>{
+ const r=await ev(()=>{const id=uid();const x={leaf:'debiti',nome:'Prestito',residuo:5000,rata:250,tasso:4,fine:addM(today(),20)};put(id,x);
+  kbMut(S=>{S.tx.push({id:'man1',date:today(),type:'out',amt:250,acc:S.acc[0].id,cat:'Altro',note:'rata prestito'})});
+  const o={id,...items.get(id)};return{r:rataDelMese(o),paid:rataPagata(o,rataDelMese(o))}});
+ assert.ok(r.r);assert.strictEqual(r.paid,true)});
+test('rate registrate più volte con la versione precedente: ne resta una per mese, collegata',async()=>{
+ const n=await ev(()=>{const id=uid();put(id,{leaf:'debiti',nome:'Vecchio',residuo:3000,rata:100,fine:addM(today(),30)});
+  for(let k=0;k<4;k++)put(uid(),{leaf:'movimenti',data:today(),tipo:'Uscita',imp:100,desc:'Rata Vecchio',ref:id,ts:Date.now()+k},1);
+  debMigrato=false;debMigra();return{mv:of('movimenti').filter(y=>y.ref===id||y.src===id).length,linked:of('movimenti').filter(y=>y.src===id).length}});
+ assert.deepStrictEqual(n,{mv:1,linked:1})});
