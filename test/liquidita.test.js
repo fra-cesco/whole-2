@@ -33,3 +33,22 @@ test('gruppo di spesa escluso dalla liquidità',async()=>{
  await ev(()=>kbSave());await pg.waitForTimeout(900);
  const K=await ev(()=>kbNums());assert.strictEqual(K.liq,1000);assert.strictEqual(K.ex,300);
  assert.deepStrictEqual(errors,[])});
+test('quota già compresa nel saldo del conto: non contata due volte',async()=>{
+ const {pg,errors}=app;
+ await ev(()=>kbMut(S=>{S.acc=[{id:'a1',name:'Banca',type:'corrente',bal:1000,fee:{}},{id:'a3',name:'Conto deposito',type:'deposito',bal:10000,fee:{}}];S.grp=[];S.tx=[];
+  S.inv=[{id:'q1',name:'Polizza',type:'Polizze e gestioni',qty:1,px:4000,cost:4000,acc:'a3',ops:[{id:'o1',date:'2026-01-01',type:'buy',q:1,p:4000,fee:0,init:1}]}]}));
+ await ev(()=>{go('fin-inv');kbWin().render()});
+ assert.strictEqual(await pg.textContent('#nw'),await ev(()=>eur2.format(15000)),'prima: contata due volte');
+ await ev(()=>document.querySelector('[data-pos="q1"]').click());
+ const cb=pg.locator('[data-pf="q1|inSaldo"]');await cb.waitFor();
+ await ev(()=>{const c=document.querySelector('[data-pf="q1|inSaldo"]');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))});
+ assert.strictEqual(await ev(()=>kbWin().S.inv[0].inSaldo),true);
+ assert.strictEqual(await pg.textContent('#liq'),await ev(()=>eur2.format(7000)),'liquidità: 1000 + (10000 − 4000)');
+ assert.strictEqual(await pg.textContent('#invt'),await ev(()=>eur2.format(4000)));
+ assert.strictEqual(await pg.textContent('#nw'),await ev(()=>eur2.format(11000)),'patrimonio: niente doppio conteggio');
+ await ev(()=>kbSave());await pg.waitForTimeout(900);
+ const K=await ev(()=>kbNums());assert.strictEqual(K.liq,7000);assert.strictEqual(K.inv,4000);
+ // il valore sale oltre il saldo: la liquidità di quel conto si ferma a zero
+ await ev(()=>{kbWin().S.inv[0].px=12000;kbWin().render()});
+ assert.strictEqual(await pg.textContent('#liq'),await ev(()=>eur2.format(1000)));
+ assert.deepStrictEqual(errors,[])});
