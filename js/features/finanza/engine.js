@@ -412,7 +412,7 @@ function invSum(a){return S.inv.filter(function(i){return i.acc===a.id}).reduce(
 function ownTxt(a){return [a.own].concat(a.co||[]).filter(Boolean).map(function(x){return esc(x)}).join(" + ")}
 function accSub(a){var s=accSub0(a),o=ownTxt(a);if(!liqOk(a))s=(s?s+" · ":"")+"fuori dalla liquidità";return o?o+(s?" · "+s:""):s}
 /* conti esclusi dalla liquidità (es. fondo emergenze, conto vincolato): restano nel patrimonio netto */
-function liqOk(a){return !(a.fee&&a.fee.noliq)}
+function liqOk(a){if(a.fee&&a.fee.noliq)return false;if(a.gid){var g=G(a.gid);if(g&&g.noliq)return false}return true}
 /* i conti del gruppo contanti (tipo "contanti" o gruppo "Contanti") non possono avere un fido */
 function noFido(a){return atype(a)==="contanti"||nz(a.grp)==="contanti"}
 function dropFido(a){if(noFido(a)&&a.fee&&a.fee.fido!=null)delete a.fee.fido}
@@ -912,7 +912,8 @@ function grpHtml(){var g=G(gCur);if(!g)return"";var n=gNet(g),me=gMe(g),mn=me?n[
       '<h2 style="margin-top:18px">Partecipanti</h2>'+g.mem.map(function(m){return '<div class="row"><span class="ent" style="flex:1">'+av(m.me?"Io":m.name,1)+(m.me?'<span>Io</span>':'<input data-gmr="'+m.id+'" maxlength="20" value="'+esc(m.name)+'" style="flex:1;min-width:0">')+'</span>'+(m.me||gUsed(g,m.id)?'':'<button type="button" class="x" data-gmd="'+m.id+'" aria-label="Rimuovi">✕</button>')+'</div>'}).join("")+
       '<div style="display:flex;gap:6px;margin:8px 0 4px"><input id="gmAdd" maxlength="20" placeholder="Aggiungi una persona"><button type="button" data-gmadd="1">Aggiungi</button></div><p class="hint">Chi compare in una spesa o in un pagamento non si può rimuovere.</p>'+
       '<h2 style="margin-top:18px">Collegamento ai miei conti</h2><label style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" data-glink="1"'+(g.link?" checked":"")+'> <span style="color:var(--ink);font-size:15px">Registra le mie quote nei miei conti</span></label>'+
-      (g.link?'<label style="margin-top:8px">Conto con cui pago di solito<select data-gacc="1">'+accOptsG(g.acc)+'</select></label><p class="hint">Le tue quote compaiono tra i movimenti nella loro categoria. Quello che ti devono, o che devi, è nel conto «👥 '+esc(g.name)+'» tra le Persone.</p>':'<p class="hint">Il gruppo tiene i conti solo al suo interno: nessun movimento nei tuoi conti.</p>')+
+      (g.link?'<label style="margin-top:8px">Conto con cui pago di solito<select data-gacc="1">'+accOptsG(g.acc)+'</select></label><p class="hint">Le tue quote compaiono tra i movimenti nella loro categoria. Quello che ti devono, o che devi, è nel conto «👥 '+esc(g.name)+'» tra le Persone.</p>'+
+        '<label style="flex-direction:row;align-items:center;gap:10px;margin-top:10px"><input type="checkbox" data-gnoliq="1"'+(g.noliq?" checked":"")+'> <span style="color:var(--ink);font-size:15px">Escludi dalla liquidità <small class="sbt">Quello che ti devono (o che devi) nel gruppo resta nel patrimonio netto ma non nella liquidità</small></span></label>':'<p class="hint">Il gruppo tiene i conti solo al suo interno: nessun movimento nei tuoi conti.</p>')+
       '<div class="acts" style="margin-top:18px"><button type="button" data-garch="1">'+(g.arch?"Riattiva il gruppo":"Archivia il gruppo")+'</button><button type="button" data-gdel="1" style="color:var(--out)">Elimina il gruppo</button></div>'}
   return h}
 function openGrp(id,tab){if(id)gCur=id;if(tab)gTab=tab;if(!G(gCur))return;$("grpBody").innerHTML=grpHtml();openSheet("c-grp")}
@@ -991,6 +992,7 @@ document.addEventListener("change",function(e){var t=e.target,g=G(gCur);if(t.id=
   if(t.hasAttribute("data-gren")){var v=t.value.trim();if(v){g.name=v;var a=gAccOf(g);if(a)a.name="👥 "+v;save();render();openGrp(g.id,"opt")}return}
   if(t.hasAttribute("data-gmr")){var m=g.mem.filter(function(x){return x.id===t.getAttribute("data-gmr")})[0],nv=t.value.trim();if(m&&nv){m.name=nv;gResync(g);save();render();openGrp(g.id,"opt")}return}
   if(t.hasAttribute("data-glink")){g.link=t.checked;if(g.link&&!accById(g.acc))g.acc=(myAccs()[0]||{}).id;gResync(g);save();render();openGrp(g.id,"opt");return}
+  if(t.hasAttribute("data-gnoliq")){g.noliq=t.checked;save();render();openGrp(g.id,"opt");return}
   if(t.hasAttribute("data-gacc")){g.acc=t.value;save();return}});
 $("fGnew").onsubmit=function(e){e.preventDefault();var n=$("gnName").value.trim();if($("gnAdd").value.trim())gnAddName();if(!n)return;
   if(!gnMem.length){$("gnHint").textContent="⚠︎ Aggiungi almeno una persona oltre a te.";subFlag=false;return}
