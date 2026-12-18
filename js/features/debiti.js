@@ -35,7 +35,7 @@ HOOK.debiti=o=>{const p=pianoDebito(o);
  if(p){if(!has(o.rata))o.rata=p.auto;o.residuo=pianoDebito(o).res;return}
  if(!has(o.rata)){const c=rataDebito(o);if(c)o.rata=c.r}};
 // nel modulo (anche nell'inserimento veloce): calcolo dal vivo
-document.addEventListener('input',e=>{const t=e.target;const m=/^(f|qi)-(cap|tasso|ini|fine|istr|inc|residuo|rata)$/.exec(t.id||'');if(!m)return;
+const debLive=e=>{const t=e.target;const m=/^(f|qi)-(cap|tasso|ini|fine|istr|inc|residuo|rata)$/.exec(t.id||'');if(!m)return;
  const p=m[1]+'-',form=t.closest('form');const leaf=form?.id==='qf'?$('qf-leaf').value:curLeaf();if(leaf!=='debiti')return;
  const R=$(p+'rata');if(!R)return;const v=k=>$(p+k)?.value||'';
  if(m[2]==='rata')R.dataset.auto=R.value.trim()?'':'1';
@@ -48,7 +48,9 @@ document.addEventListener('input',e=>{const t=e.target;const m=/^(f|qi)-(cap|tas
  if(num(o.cap)>0||o.ini){debHint(p,null);return}   // piano a metà: aspetto gli altri dati
  if(manual||m[2]==='rata'){debHint(p,null);return}
  const c=rataDebito({residuo:calcV(v('residuo')),tasso:o.tasso,fine:o.fine});
- R.value=c?fmtImp(c.r):'';R.dataset.auto='1';debHint(p,c?{legacy:1,n:c.n,R:c.r}:null,o)});
+ R.value=c?fmtImp(c.r):'';R.dataset.auto='1';debHint(p,c?{legacy:1,n:c.n,R:c.r}:null,o)};
+// 'change' oltre a 'input': su alcuni telefoni il selettore della data notifica solo alla chiusura
+document.addEventListener('input',debLive);document.addEventListener('change',debLive);
 const pctIt=x=>String(Math.round(x*100)/100).replace('.',',');
 function debHint(p,c,o){const R=$(p+'rata');let h=$(p+'rata-h');
  if(!c){h?.remove();return}
