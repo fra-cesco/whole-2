@@ -19,7 +19,7 @@ var S={acc:defAcc(),tx:[],rec:[],inv:[]};
 var $=function(i){return document.getElementById(i)};
 var eur=new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"});
 var kind="out",tab="home",ref=null,first=true,editRec=null,openAcc={},shareSel=[],payer="me",shVals={},editTx=null,settleId=null,settleP=null;
-function resetRec(){editRec=null;$("fRec").reset();$("rStart").value=today;$("rCat").innerHTML=catOpts("in");$("rCat").value="Stipendio/Pensione";$("wTax").hidden=true;$("rStartL").textContent="Prima scadenza";$("rSub").textContent="Aggiungi regola";$("rCancel").hidden=true;$("rHint").textContent=""}
+function resetRec(){editRec=null;$("fRec").reset();$("rStart").value=today;$("rCat").innerHTML=catOpts("in");$("rCat").value="Stipendio/Pensione";$("wTax").hidden=true;$("rStartL").textContent="Prima scadenza";$("rSub").textContent="Aggiungi regola";$("rCancel").hidden=true;$("rHint").textContent="";$("c-rec").querySelector("h2").textContent="Nuovo movimento ricorrente"}
 function pad(n){return String(n).padStart(2,"0")}
 function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 var today=iso(new Date());
@@ -512,7 +512,7 @@ document.addEventListener("click",function(e){var el=e.target.closest?(e.target.
   if(g("data-e")){var er=S.rec.filter(function(x){return x.id===g("data-e")})[0];if(!er)return;editRec=er.id;
     $("rName").value=er.name;$("rKind").value=er.kind;$("rAmt").value=er.amt;$("rAcc").value=er.acc;$("rFreq").value=er.freq;$("rStart").value=recDate(er,er.n||0);$("rTax").value=er.tax==null?26:er.tax;$("rCat").innerHTML=catOpts(er.dir);$("rCat").value=er.cat;
     $("wTax").hidden=er.kind!=="interessi";$("rStartL").textContent="Prossima scadenza";$("rSub").textContent="Salva modifiche";$("rCancel").hidden=false;
-    $("rHint").textContent="Stai modificando la regola: i movimenti già registrati non cambiano. Una data passata genera subito le scadenze arretrate.";$("rName").scrollIntoView({behavior:"smooth",block:"center"});return}
+    $("rHint").textContent="Stai modificando la regola: i movimenti già registrati non cambiano. Una data passata genera subito le scadenze arretrate.";$("c-rec").querySelector("h2").textContent="Modifica movimento ricorrente";openSheet("c-rec");setTimeout(function(){$("rName").focus()},60);return}
   if(g("data-mv")){var pr=g("data-mv").split("|"),i0=S.acc.findIndex(function(x){return x.id===pr[0]}),t0=atype(S.acc[i0]),dr=+pr[1],j=i0+dr;while(j>=0&&j<S.acc.length&&atype(S.acc[j])!==t0)j+=dr;if(j>=0&&j<S.acc.length){var tmp=S.acc[i0];S.acc[i0]=S.acc[j];S.acc[j]=tmp;save();render()}return}
   if(g("data-plus")){render();openSheet("c-tx");return}
   if(g("data-et")){var et=S.tx.filter(function(x){return x.id===g("data-et")})[0];if(!et)return;editTx=et.id;$("c-edit").setAttribute("data-k",et.type);
@@ -526,7 +526,7 @@ document.addEventListener("click",function(e){var el=e.target.closest?(e.target.
   if(g("data-ao")){var oa=accById(g("data-ao"));if(oa){oa.closed="";save();render()}return}
   if(g("data-ad")){var did=g("data-ad");if(S.acc.length<2)return;S.acc=S.acc.filter(function(x){return x.id!==did});S.tx=S.tx.filter(function(t){return t.acc!==did&&t.to!==did});S.rec=S.rec.filter(function(r){return r.acc!==did});S.inv.forEach(function(i){if(i.acc===did)i.acc=""});save();render();return}
   if(g("data-fd")){S.members=mem().filter(function(x,i){return String(i)!==g("data-fd")});save();render();return}
-  if(g("data-open")){openSheet(g("data-open"));return}
+  if(g("data-open")){if(g("data-open")==="c-rec"&&editRec)resetRec();openSheet(g("data-open"));return}
   if(el.id==="undo"){if(undoS){S=JSON.parse(undoS);undoS=null;save();render()}$("ftoast").hidden=true;return}
   if(el.id==="bExp"){$("bTxt").value=JSON.stringify(S);$("bTxt").select();return}
   if(el.id==="bCsv"){$("bTxt").value=["data;tipo;importo;conto;categoria;sottocategoria;chi;nota"].concat(S.tx.slice().sort(function(a,b){return a.date.localeCompare(b.date)}).map(function(t){return [t.date,t.type,String(t.amt).replace(".",","),accName(t.acc)+(t.type==="tr"?" > "+accName(t.to):""),t.cat,t.sub||"",t.who||"",(t.note||"").replace(/;/g,",")].join(";")})).join("\n");$("bTxt").select();return}
@@ -587,10 +587,10 @@ $("fTx").onsubmit=function(e){e.preventDefault();var a=parseFloat($("mAmt").valu
   $("mAmt").value="";$("mNote").value="";save();render()};
 $("fRec").onsubmit=function(e){e.preventDefault();var k=KIND[$("rKind").value];var nr={id:editRec||uid(),name:$("rName").value.trim(),kind:$("rKind").value,dir:k[0],amt:parseFloat($("rAmt").value),acc:$("rAcc").value,cat:$("rCat").value,freq:$("rFreq").value,start:$("rStart").value,tax:parseFloat($("rTax").value),n:0};
   if(editRec){var ix=S.rec.findIndex(function(x){return x.id===editRec});if(ix>=0)S.rec[ix]=nr}else S.rec.push(nr);
-  resetRec();run();save();render()};
+  var wasEdit=!!editRec;resetRec();run();save();render();if(wasEdit)closeSheet()};
 $("aType").addEventListener("change",function(){$("wAFido").hidden=this.value==="contanti";if(this.value==="contanti")$("aFido").value=""});
 $("fAcc").onsubmit=function(e){e.preventDefault();var at=$("aType").value,af=at==="contanti"?0:parseFloat($("aFido").value)||0,afee={};if(af){if(at==="corrente")afee.fido=af;if(at==="credito")afee.limite=af}S.acc.push({id:uid(),name:$("aName").value.trim(),own:$("aOwn").value,type:at,bal:parseFloat($("aBal").value)||0,fee:afee});$("aFido").value="";$("aName").value="";save();render()};
-$("mDate").value=today;$("rStart").value=today;$("rCancel").onclick=resetRec;
+$("mDate").value=today;$("rStart").value=today;$("rCancel").onclick=function(){resetRec();closeSheet()};
 /* tastierino calcolatrice per l'importo */
 var calcExpr="";
 function calcShow(s){return s.replace(/\./g,",").replace(/\//g,"÷").replace(/\*/g,"×").replace(/-/g,"−")}

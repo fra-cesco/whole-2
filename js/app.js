@@ -29,7 +29,8 @@ $('f').addEventListener('submit',e=>{e.preventDefault();if(!ready)return;const l
 $('f').addEventListener('click',e=>{if(e.target.id==='f-cancel'){state.edit=null;area()}});
 $('v-area').addEventListener('input',e=>{if(e.target.id==='gt-kg'||e.target.id==='gt-1rm')gymCalc();if(e.target.id==='af-p'){const v=calcV(e.target.value);$('af-r').textContent=v>0?'Potrai permettertelo: '+affordShort(v)+'.':''}});
 $('v-area').addEventListener('change',e=>{if(e.target.id==='gt-ex'){const o=e.target.selectedOptions[0];if(o&&o.dataset.orm){$('gt-1rm').value=Math.round(num(o.dataset.orm)*2)/2;gymCalc()}}});
-$('v-area').addEventListener('click',e=>{const t=e.target;
+$('v-area').addEventListener('click',e=>{const t=e.target;if(t.closest?.('#fin'))return; // la Finanza ha i suoi pulsanti (data-e, data-d, data-a…): non vanno letti come quelli di WHOLE
+
  if(t.id==='rt-go'){const c=$('rt-c').value,v=calcV($('rt-v').value),d=v-(bals()[c]||0);if(!$('rt-v').value.trim())return;if(Math.abs(d)<0.005)return toast('Il saldo è già corretto',false);put(uid(),{leaf:'movimenti',data:today(),tipo:d>0?'Entrata':'Uscita',imp:Math.round(Math.abs(d)*100)/100,conto:c,cat:'Rettifica saldo',desc:'Rettifica del saldo',ts:Date.now()});toast('Saldo di «'+c+'» rettificato',false);return}
  if(t.dataset.gsx){const[g,f,to,v]=t.dataset.gsx.split('|');const o={leaf:'spese-gruppo',gruppo:g,tipo:'Rimborso',data:today(),desc:'Pareggio',imp:+v,pag:f,tra:to,ts:Date.now()};const id=uid();syncMv(id,o);put(id,o);toast('Pagamento registrato: '+f+' → '+to,false);return}
  if(t.dataset.rest!==undefined){startRest(+t.dataset.rest);return}
