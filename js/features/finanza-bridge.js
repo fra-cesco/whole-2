@@ -58,11 +58,22 @@ function kbShow(leaf){const on=!!FIN_TAB[leaf];let wrap=$('kb-wrap');
  if(!wrap){wrap=document.createElement('div');wrap.id='kb-wrap';$('a-extra').after(wrap)}
  wrap.hidden=false;
  if(!kbApi){if(typeof finBoot!=='function'){kbLoad(()=>{const cur=state.area?.k==='finanza'&&!$('v-area').hidden&&curLeaf();if(cur&&FIN_TAB[cur])kbShow(cur)});return}
-   kbApi=finBoot(wrap);
+   kbApi=finBoot(wrap);kbNumWatch(wrap);
    if(!kbLocal()&&items.get('kibby-state')?.json){try{kbApi.S=JSON.parse(items.get('kibby-state').json);kbApi.ensure();kbApi.render()}catch(e){}}
    kbApi.onNav(t=>{kbTop();try{kbOnTab(t)}catch(e){}});kbApi.onSave(kbSave);kbGoTab();kbMirror()}
  if(kbPrevLeaf!==leaf){kbPrevLeaf=leaf;kbGoTab()}}
 
+// ===== campi numerici della Finanza: su Android un <input type=number> perde la virgola («3,5» → vuoto o 35).
+// Li trasformo in campi di testo con tastiera decimale; il motore continua a leggere il valore con il punto.
+const KB_VAL=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+const kbNorm=v=>{v=String(v??'').replace(/[\s€%]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');return v};
+const kbShow2=v=>{v=String(v??'');return/^-?\d+(\.\d+)?$/.test(v)?v.replace('.',','):v};
+function kbNumFix(el){if(el.dataset.kbnum||el.id==='mAmt')return;el.dataset.kbnum='1';const cur=KB_VAL.get.call(el);
+ el.type='text';if(!el.inputMode||el.inputMode==='numeric')el.inputMode='decimal';el.autocomplete='off';
+ Object.defineProperty(el,'value',{configurable:true,get(){return kbNorm(KB_VAL.get.call(this))},set(x){KB_VAL.set.call(this,kbShow2(x))}});
+ if(cur!=='')el.value=cur}
+function kbNumWatch(root){const fix=n=>{if(n.nodeType!==1)return;if(n.matches('input[type=number]'))kbNumFix(n);n.querySelectorAll?.('input[type=number]').forEach(kbNumFix)};
+ fix(root);new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)fix(n)}).observe(root,{childList:true,subtree:true})}
 // ===== Finanza nel documento: porta la sezione in vista quando cambia scheda
 function kbTop(){const wr=$('kb-wrap');if(!wr||document.body.classList.contains('sheet'))return;const t=wr.getBoundingClientRect().top;const off=(document.querySelector('.appbar')?.offsetHeight||0)+8;if(t<off)scrollBy(0,t-off)}
 function kbGoTab(){const w=kbWin();if(!w)return;const want=FIN_TAB[kbPrevLeaf]||'home';if(w.tab!==want&&!(want==='tx'&&w.tab==='rec')){w.tab=want;try{w.render()}catch(e){}}}

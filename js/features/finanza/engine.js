@@ -224,13 +224,20 @@ IP.chev='<path d="M9 6l6 6-6 6"/>';
 var posI=null;
 var FQ={w:["Settimanale",52],b:["Ogni 2 settimane",26],bm:["Bimensile (2 volte al mese)",24],m:["Mensile",12],b2:["Bimestrale",6],q:["Trimestrale",4],qd:["Quadrimestrale",3],s:["Semestrale",2],a:["Annuale",1]};
 function addF(d,k){if(k==="w"||k==="b"||k==="bm"){var x=new Date(d+"T00:00");x.setDate(x.getDate()+({w:7,b:14,bm:15}[k]));return iso(x)}return addM(d,12/FQ[k][1])}
+/* rendita annua stimata: cedole e dividendi delle posizioni a distribuzione + interessi dei conti remunerati, al netto delle ritenute */
+function rendite(){var dG=0,dN=0,it=0;S.inv.forEach(function(i){var e=i.dv?divEst(i):null;if(e){dG+=e.an;dN+=e.an*(1-(i.dt==null?26:+i.dt)/100)}});
+  S.acc.forEach(function(a){var f=a.fee||{},r=+f.rate||0,b=bal(a);if(a.closed||!(r>0)||!(b>0))return;it+=b*r/100*(1-(f.itax==null?26:+f.itax)/100)});
+  return{divG:dG,divN:dN,div:dG,int:it,net:dN+it}}
 function divEst(i){var dy=+i.dy||0,k=i.df&&FQ[i.df]?i.df:"q";if(!(dy>0)||!(i.qty>0))return null;var an=i.qty*i.px*dy/100,tx=i.dt==null?26:+i.dt,per=an/FQ[k][1];return{an:an,per:per,net:per*(1-tx/100),k:k}}
 function invHtml(){if(!S.inv.length)return '<p class="empty">Nessun investimento. Aggiungi la prima posizione con il pulsante +.</p>';
   var tv=0,tu=0,tr=0,td=0;
   var L=S.inv.map(function(i){ops(i);var v=i.qty*i.px,inv=i.qty*i.cost,pl=v-inv,pc=inv?pl/inv*100:0;tv+=v;tu+=pl;tr+=i.real||0;td+=(i.div||0)-(i.divTax||0);
     var ic=posIcon(i);
     return '<button type="button" class="ivrow" data-pos="'+i.id+'"><span class="ent">'+ic+'<span><b class="nm">'+esc(i.name)+'</b><small class="sbt">'+esc(i.type)+' \u00b7 '+String(i.qty).replace(".",",")+' \u00d7 '+eur.format(i.px)+'</small></span></span><span class="ivr"><span style="text-align:right"><b class="bl">'+eur.format(v)+'</b><small class="sbt '+(pl<0?"out":"inc")+'">'+sgn(pl)+' ('+pct(pc)+')</small></span>'+I("chev",18)+'</span></button>'}).join("");
-  return '<div class="g2 ivt">'+cell("Valore",eur.format(tv))+cell("Non realizzato",sgn(tu),tu<0?"out":"inc")+cell("Realizzato",sgn(tr),tr<0?"out":"inc")+cell("Dividendi netti",eur.format(td),"inc")+'</div>'+histHtml()+L+allocHtml()+'<p class="hint">Tocca una posizione per vederla nel dettaglio. Tasse stimate con le aliquote ordinarie sulla plusvalenza: indicative, verifica con un commercialista.</p>'}
+  var R=rendite(),nd=S.inv.filter(function(i){return i.dv&&!divEst(i)}).length;
+  return '<div class="g2 ivt">'+cell("Valore",eur.format(tv))+cell("Non realizzato",sgn(tu),tu<0?"out":"inc")+cell("Realizzato",sgn(tr),tr<0?"out":"inc")+cell("Dividendi netti incassati",eur.format(td),"inc")+
+    cell("Rendita annua stimata (netta)",eur.format(R.net)+(R.net?'<small class="sbt"> \u00b7 '+eur.format(R.net/12)+' al mese</small>':''),"inc")+cell("Rendimento da cedole e dividendi",tv&&R.div?pct(R.divG/tv*100)+' lordo':'\u2013')+'</div>'+
+    '<p class="hint">'+(R.net?'Rendita: '+eur.format(R.divN)+' da cedole e dividendi'+(R.int?' + '+eur.format(R.int)+' di interessi dei conti':'')+', dopo le ritenute. ':'')+(nd?nd+(nd===1?' posizione distribuisce':' posizioni distribuiscono')+' ma senza aliquota: aprila e indica aliquota annua e frequenza per includerla.':(R.net?'':'Per vedere la rendita apri una posizione, attiva «Distribuisce dividendi» e indica aliquota annua e frequenza; per i conti deposito imposta il tasso nei Conti.'))+'</p>'+histHtml()+L+allocHtml()+'<p class="hint">Tocca una posizione per vederla nel dettaglio. Tasse stimate con le aliquote ordinarie sulla plusvalenza: indicative, verifica con un commercialista.</p>'}
 var chartKey="";
 function isinOk(x){return /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(x||"")}
 function normTv(v){v=(v||"").trim();if(!v)return"";var m=v.match(/tradingview\.com\/symbols\/([^\/?#]+)/i);if(m){var t=decodeURIComponent(m[1]),k=t.indexOf("-");return(k>0?t.slice(0,k)+":"+t.slice(k+1):t).toUpperCase()}
