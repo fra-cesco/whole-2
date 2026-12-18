@@ -20,7 +20,9 @@ function input(f,v){const[k,l,t,o]=f;const id='f-'+k;
  if(t==='s'){const opts=(typeof o==='function'?o():o).map(x=>Array.isArray(x)?x:[x,x]);if(k==='stato'&&v==='Da vedere')v='Watchlist';if(has(v)&&!opts.some(([x])=>String(x)===String(v)))opts.push([v,v]);return`<label for="${id}">${l}<select id="${id}">${opts.map(([x,y])=>`<option value="${esc(x)}"${String(x)===String(v??'')?' selected':''}>${esc(y||'—')}</option>`).join('')}</select></label>`}
  if(t==='c')return`<label class="chk" for="${id}"><input type="checkbox" id="${id}"${v?' checked':''}>${l}</label>`;
  if(t==='x')return`<label for="${id}">${l}<textarea id="${id}" rows="4">${esc(v)}</textarea></label>`;
- const type={d:'date',h:'time',n:'number',m:'text',u:'url'}[t]||'text';const step=t==='m'?' inputmode="decimal" autocomplete="off"':t==='n'?' step="any" inputmode="decimal"':'';
+ // numeri e importi: campo di testo con tastiera decimale, così la virgola funziona su ogni tastiera (type=number la scarta su Android)
+ const type={d:'date',h:'time',u:'url'}[t]||'text';const step='nm'.includes(t)&&t?' inputmode="decimal" autocomplete="off"':'';
+ if('nm'.includes(t)&&t&&/^-?\d+\.\d+$/.test(String(v??'')))v=String(v).replace('.',',');
  const dl=o==='ex'?' list="dl-ex"':'';
  return`<label for="${id}">${l}${t==='m'?' (€)':''}<input id="${id}" type="${type}"${step}${dl} value="${esc(v)}"${t==='g'?' placeholder="es. preferiti, estate"':''}></label>`}
 function form(leaf,def){

@@ -24,6 +24,11 @@ test('modulo: la rata si compila mentre scrivi, resta se la correggi, si salva',
  await pg.locator('#f [type=submit]').first().click();
  const saved=await ev(()=>of('debiti').find(x=>x.nome==='Auto'));assert.strictEqual(saved.rata,exp);
  assert.deepStrictEqual(errors,[])});
+test('tastiera italiana: il tasso con la virgola resta un decimale',async()=>{
+ const {pg}=app;await ev(()=>{state.edit=null;go('debiti')});await pg.waitForSelector('#f-tasso');
+ await pg.fill('#f-tasso','3,5');assert.strictEqual(await pg.inputValue('#f-tasso'),'3,5');
+ await pg.fill('#f-residuo','15000');await pg.fill('#f-fine',await ev(()=>addM(today(),12)));
+ assert.match(await pg.textContent('#f-rata-h'),/al 3,5% annuo/)});
 test('salvataggio senza rata: la calcola comunque',async()=>{
  const o={residuo:5000,tasso:0,fine:await ev(()=>addM(today(),10))};await ev(o=>HOOK.debiti(o),o);
  const r=await ev(o=>{HOOK.debiti(o);return o.rata},o);assert.ok(r>0)});
