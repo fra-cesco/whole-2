@@ -321,8 +321,8 @@ function tplHtml(){return RT.map(function(t,i){var b=BR(t[0]);return '<button ty
 /* --- home --- */
 function donut(L,tot,lab){var r=15.9155,off=0,sg=L.map(function(it){var p=it.v/tot*100,d=Math.max(p-.8,.01);var s='<circle r="'+r+'" cx="21" cy="21" fill="none" stroke="'+it.c+'" stroke-width="6" stroke-dasharray="'+d.toFixed(2)+' '+(100-d).toFixed(2)+'" stroke-dashoffset="'+(25-off).toFixed(2)+'"/>';off+=p;return s}).join("");
   return '<svg viewBox="0 0 42 42" role="img" aria-label="Spese per categoria"><circle r="'+r+'" cx="21" cy="21" fill="none" stroke="var(--chip)" stroke-width="6"/>'+sg+'<text x="21" y="21" text-anchor="middle" style="font:700 4.2px var(--ff);fill:var(--ink)">'+eur.format(tot)+'</text><text x="21" y="26" text-anchor="middle" style="font:600 2.6px var(--ff);fill:var(--mute)">'+(lab||"questo mese")+'</text></svg>'}
-function homeX(){var liq=S.acc.reduce(function(s,a){return s+bal(a)},0),iv=S.inv.reduce(function(s,i){return s+invVal(i)},0),L=Math.max(liq,0),V=Math.max(iv,0),T=L+V;
-  $("nwBar").innerHTML=T>0?'<i style="width:'+(L/T*100).toFixed(1)+'%;background:#FAF8F5" title="Liquidità"></i><i style="width:'+(V/T*100).toFixed(1)+'%;background:#3DDC84" title="Investito"></i>':'';
+function homeX(){var liq=S.acc.reduce(function(s,a){return s+(liqOk(a)?bal(a):0)},0),ex=S.acc.reduce(function(s,a){return s+(liqOk(a)?0:bal(a))},0),iv=S.inv.reduce(function(s,i){return s+invVal(i)},0),L=Math.max(liq,0),X=Math.max(ex,0),V=Math.max(iv,0),T=L+X+V;
+  $("nwBar").innerHTML=T>0?'<i style="width:'+(L/T*100).toFixed(1)+'%;background:#FAF8F5" title="Liquidità"></i>'+(X>0?'<i style="width:'+(X/T*100).toFixed(1)+'%;background:#C9BFB2" title="Conti esclusi dalla liquidità"></i>':'')+'<i style="width:'+(V/T*100).toFixed(1)+'%;background:#3DDC84" title="Investito"></i>':'';
   var m=today.slice(0,7),bc={},tot=0;S.tx.forEach(function(t){if(t.type==="out"&&!isInv(t.cat)&&t.date.slice(0,7)===m&&t.date<=today){bc[t.cat]=(bc[t.cat]||0)+t.amt;tot+=t.amt}});
   var ks=Object.keys(bc).sort(function(a,b){return bc[b]-bc[a]});if(!ks.length){$("hCat").innerHTML='<p class="empty">Nessuna spesa questo mese.</p>';return}
   var top=ks.slice(0,6),rest=ks.slice(6).reduce(function(s,k){return s+bc[k]},0),it=top.map(function(k){return{k:k,v:bc[k],c:ccol(k)}});if(rest>0)it.push({k:"Altre",v:rest,c:"#9AA3AE"});
@@ -410,7 +410,9 @@ function tname(t){return TYPES.filter(function(x){return x[0]===t})[0][1]}
 function invVal(i){return i.qty*i.px}
 function invSum(a){return S.inv.filter(function(i){return i.acc===a.id}).reduce(function(s,i){return s+invVal(i)},0)}
 function ownTxt(a){return [a.own].concat(a.co||[]).filter(Boolean).map(function(x){return esc(x)}).join(" + ")}
-function accSub(a){var s=accSub0(a),o=ownTxt(a);return o?o+(s?" · "+s:""):s}
+function accSub(a){var s=accSub0(a),o=ownTxt(a);if(!liqOk(a))s=(s?s+" · ":"")+"fuori dalla liquidità";return o?o+(s?" · "+s:""):s}
+/* conti esclusi dalla liquidità (es. fondo emergenze, conto vincolato): restano nel patrimonio netto */
+function liqOk(a){return !(a.fee&&a.fee.noliq)}
 /* i conti del gruppo contanti (tipo "contanti" o gruppo "Contanti") non possono avere un fido */
 function noFido(a){return atype(a)==="contanti"||nz(a.grp)==="contanti"}
 function dropFido(a){if(noFido(a)&&a.fee&&a.fee.fido!=null)delete a.fee.fido}
@@ -465,8 +467,8 @@ function invAccOpts(sel){return '<option value="">Nessun conto</option>'+S.acc.f
 function invTax(i){var g=i.qty*(i.px-i.cost);return g>0?g*ITYPES[i.type]/100:0}
 function render(skipAcc){balC=null;today=iso(new Date());if(subFlag)closeSheet();
   fillSel();nav();$("lCat").innerHTML=catList();$("lFam").innerHTML=mem().map(function(m,i){return '<div class="row"><span>'+esc(m)+'</span>'+(mem().length>1?'<button class="x" data-fd="'+i+'" aria-label="Elimina">✕</button>':'')+'</div>'}).join("");
-  var liq=S.acc.reduce(function(s,a){return s+bal(a)},0),iv=S.inv.reduce(function(s,i){return s+invVal(i)},0);
-  $("nw").textContent=eur.format(liq+iv);$("liq").textContent=eur.format(liq);$("invt").textContent=eur.format(iv);
+  var liq=S.acc.reduce(function(s,a){return s+(liqOk(a)?bal(a):0)},0),exl=S.acc.reduce(function(s,a){return s+(liqOk(a)?0:bal(a))},0),iv=S.inv.reduce(function(s,i){return s+invVal(i)},0);
+  $("nw").textContent=eur.format(liq+exl+iv);$("liq").textContent=eur.format(liq);$("invt").textContent=eur.format(iv);
   var m=today.slice(0,7),mi=0,mo=0;S.tx.forEach(function(t){if(t.date.slice(0,7)!==m||t.date>today||isInv(t.cat))return;if(t.type==="in")mi+=t.amt;else if(t.type==="out")mo+=t.amt});
   $("min").textContent=eur.format(mi);var bw={};S.tx.forEach(function(t){if(t.type==="out"&&!isInv(t.cat)&&t.date.slice(0,7)===m&&t.date<=today){var w=t.who||mem()[0];bw[w]=(bw[w]||0)+t.amt}});var bc={};S.tx.forEach(function(t){if(t.type==="out"&&!isInv(t.cat)&&t.date.slice(0,7)===m&&t.date<=today)bc[t.cat]=(bc[t.cat]||0)+t.amt});var kc=Object.keys(bc).sort(function(a,b){return bc[b]-bc[a]}).slice(0,8),mx=kc.length?bc[kc[0]]:1;
   $("hCat").innerHTML=kc.length?kc.map(function(k){return '<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="ent">'+ci(k)+'<span>'+esc(k)+'</span></span><b class="out">'+eur.format(bc[k])+'</b></div><div style="height:8px;border-radius:6px;background:var(--chip)"><div style="height:8px;border-radius:6px;background:'+ccol(k)+';width:'+Math.round(bc[k]/mx*100)+'%"></div></div></div>'}).join(""):'<p class="empty">Nessuna spesa questo mese.</p>';
@@ -538,7 +540,7 @@ document.addEventListener("click",function(e){var el=e.target.closest?(e.target.
   if(g("data-ri")){S.inv=S.inv.filter(function(i){return i.id!==g("data-ri")});save();render()}
 });
 document.addEventListener("change",function(e){var el=e.target,a=el.getAttribute("data-a"),f=el.getAttribute("data-f"),ii=el.getAttribute("data-i");
-  if(a){var ac=accById(a);if(f==="type"||f==="grp"||f==="name"||f==="own"){ac[f]=f==="type"?el.value:(el.value.trim()||(f==="name"?ac.name:""));dropFido(ac);save();render();return}ac.fee=ac.fee||{};run();var isel=f==="cfreq"||f==="ifreq"||f==="rstep"||f==="ipos"||f==="cbper"||f==="rdest"||f==="cbdest"||f==="rmul";ac.fee[f]=f==="rup"?(el.checked?1:0):isel?el.value:(f==="itax"&&el.value===""?26:parseFloat(el.value)||0);
+  if(a){var ac=accById(a);if(f==="type"||f==="grp"||f==="name"||f==="own"){ac[f]=f==="type"?el.value:(el.value.trim()||(f==="name"?ac.name:""));dropFido(ac);save();render();return}ac.fee=ac.fee||{};run();var isel=f==="cfreq"||f==="ifreq"||f==="rstep"||f==="ipos"||f==="cbper"||f==="rdest"||f==="cbdest"||f==="rmul";ac.fee[f]=f==="rup"||f==="noliq"?(el.checked?1:0):isel?el.value:(f==="itax"&&el.value===""?26:parseFloat(el.value)||0);
     if(f==="ifreq"||(f==="rate"&&!ac.istart)){ac.istart=today;ac.ni=0}
     syncFees(ac);save();render(true)}
   if(el.getAttribute("data-ia")!==null){var ida=el.getAttribute("data-ia");S.inv.forEach(function(i){if(i.id===ida)i.acc=el.value});save();render();return}
@@ -625,7 +627,8 @@ function accCard(a){if(atype(a)==="persona")return personRow(a);var f=a.fee||{},
   function inp(k,l){return '<label>'+l+'<input type="number" min="0" step="0.01" data-a="'+a.id+'" data-f="'+k+'" value="'+(f[k]||"")+'"></label>'}
   function sel(k,l,L,cur){return '<label>'+l+'<select data-a="'+a.id+'" data-f="'+k+'">'+L.map(function(o){return '<option value="'+o[0]+'"'+(cur===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></label>'}
   function sec(n,h){return '<details class="sec"><summary>'+n+'</summary><div class="g2">'+h+'</div></details>'}
-  var gen=sel("type","Tipo di conto",TYPES.filter(function(x){return x[0]!=="persona"}),t)+'<label>Intestatario<select data-a="'+a.id+'" data-f="own">'+ownOpts(a.own)+'</select></label><div class="full"><div class="lbl">Cointestato con</div><div class="chips">'+(mem().filter(function(x){return x!==a.own}).map(function(x){return '<button type="button" data-co="'+a.id+'|'+esc(x)+'" aria-pressed="'+((a.co||[]).indexOf(x)>=0)+'">'+esc(x)+'</button>'}).join("")||'<small class="lbl">Aggiungi altri componenti da Famiglia</small>')+'</div></div><label>Nome<input type="text" maxlength="30" data-a="'+a.id+'" data-f="name" value="'+esc(a.name)+'"></label><label>Gruppo<input type="text" maxlength="30" placeholder="Es. Contanti" data-a="'+a.id+'" data-f="grp" value="'+esc(a.grp||"")+'"></label>';
+  var gen=sel("type","Tipo di conto",TYPES.filter(function(x){return x[0]!=="persona"}),t)+'<label>Intestatario<select data-a="'+a.id+'" data-f="own">'+ownOpts(a.own)+'</select></label><div class="full"><div class="lbl">Cointestato con</div><div class="chips">'+(mem().filter(function(x){return x!==a.own}).map(function(x){return '<button type="button" data-co="'+a.id+'|'+esc(x)+'" aria-pressed="'+((a.co||[]).indexOf(x)>=0)+'">'+esc(x)+'</button>'}).join("")||'<small class="lbl">Aggiungi altri componenti da Famiglia</small>')+'</div></div><label>Nome<input type="text" maxlength="30" data-a="'+a.id+'" data-f="name" value="'+esc(a.name)+'"></label><label>Gruppo<input type="text" maxlength="30" placeholder="Es. Contanti" data-a="'+a.id+'" data-f="grp" value="'+esc(a.grp||"")+'"></label>'+
+    '<label class="full" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" data-a="'+a.id+'" data-f="noliq"'+(liqOk(a)?'':' checked')+'><span>Escludi dalla liquidità <small class="sbt">Es. fondo emergenze o conto vincolato: resta nel patrimonio netto ma non nella liquidità, nel saldo previsto e in «posso permettermelo?»</small></span></label>';
   var cost=inp("ord","Bonifico ordinario (€)")+inp("ist","Bonifico istantaneo (€)")+inp("est","Bonifico estero (€)")+inp("canone","Canone (€)")+sel("cfreq","Frequenza canone",[["m","Mensile"],["q","Trimestrale"],["a","Annuale"]],f.cfreq||"m")+inp("bollo","Bollo annuo (€)")+(t==="corrente"&&!noFido(a)?inp("fido","Fido bancario (€)"):"")+(t==="credito"?inp("limite","Limite della carta (€)"):"");
   var it=inp("rate","Tasso annuo lordo (%)")+sel("ifreq","Calcolo interessi",[["d","Ogni giorno"],["w","Ogni settimana"],["m","Ogni mese"],["y","Ogni anno"]],f.ifreq||"m")+'<label>Ritenuta (%)<input type="number" min="0" max="100" data-a="'+a.id+'" data-f="itax" value="'+(f.itax==null?26:f.itax)+'"></label>';
   var pk=spicUI(a,f),cbk=cbUI(a,f);
@@ -1261,7 +1264,7 @@ function fcEvents(days){var end=new Date(today+"T00:00");end.setDate(end.getDate
     else if(t.type==="tr"){var a=own(t.acc),b=own(t.to);if(a&&!b)E.push({d:t.date,v:-t.amt,l:t.note||"Giroconto"});else if(b&&!a)E.push({d:t.date,v:t.amt,l:t.note||"Giroconto"})}});
   (S.plan||[]).forEach(function(p){if(p.due>today&&p.due<=end)E.push({d:p.due,v:-p.amt,l:"Spesa prevista: "+p.name})});
   return E.sort(function(a,b){return a.d.localeCompare(b.d)})}
-function fcHtml(){var start=S.acc.filter(function(a){return own(a.id)}).reduce(function(s,a){return s+bal(a)},0),E=fcEvents(fcDays),pts=[[today,start]],cur=start,mn=start,mnd=today;
+function fcHtml(){var start=S.acc.filter(function(a){return own(a.id)&&liqOk(a)}).reduce(function(s,a){return s+bal(a)},0),E=fcEvents(fcDays),pts=[[today,start]],cur=start,mn=start,mnd=today;
   E.forEach(function(e){cur+=e.v;pts.push([e.d,cur]);if(cur<mn){mn=cur;mnd=e.d}});var endv=cur,W=320,H=110,P=6,t0=+new Date(today+"T00:00"),t1=t0+fcDays*864e5,vs=pts.map(function(p){return p[1]}).concat([0]),lo=Math.min.apply(null,vs),hi=Math.max.apply(null,vs);if(hi-lo<1){hi+=1;lo-=1}
   function X(d){return P+(new Date(d+"T00:00")-t0)/(t1-t0)*(W-2*P)}function Y(v){return P+(1-(v-lo)/(hi-lo))*(H-2*P)}
   var path="M"+X(today).toFixed(1)+" "+Y(start).toFixed(1);pts.slice(1).forEach(function(p,i){path+="H"+X(p[0]).toFixed(1)+"V"+Y(p[1]).toFixed(1)});path+="H"+(W-P);
@@ -1479,7 +1482,7 @@ function lsRefresh(){if($("c-list").classList.contains("open"))$("lsBody").inner
 function lsAddItem(n,q,p){var l=LS(lsCur);if(!l||!n)return;var ex=l.items.filter(function(i){return lkey(i.n)===lkey(n)&&!i.done})[0];
   if(ex&&l.k==="spesa"){ex.q=(+ex.q||1)+(q||1);if(p>0)ex.p=p}else{var mem=pmemAll(n),last=mem[mem.length-1];l.items.push({id:uid(),n:n,q:q||1,p:p>0?p:(last?last.p:0),add:today,pr:0,w30:l.k!=="spesa"&&false})}save();lsRefresh()}
 /* Voce */
-function affordTxt(price){if(!(price>0))return"";var liq=S.acc.filter(function(a){return own(a.id)}).reduce(function(s,a){return s+bal(a)},0),sv=0;for(var k=1;k<=3;k++){var f=mflow(addM(today.slice(0,7)+"-01",-k).slice(0,7));sv+=f.i-f.o}sv/=3;
+function affordTxt(price){if(!(price>0))return"";var liq=S.acc.filter(function(a){return own(a.id)&&liqOk(a)}).reduce(function(s,a){return s+bal(a)},0),sv=0;for(var k=1;k<=3;k++){var f=mflow(addM(today.slice(0,7)+"-01",-k).slice(0,7));sv+=f.i-f.o}sv/=3;
   var fc=fcEvents(30).reduce(function(s,e){return s+e.v},liq);
   if(fc-price>=0)return "Puoi già permettertelo: tra 30 giorni, dopo l'acquisto, ti resterebbero circa "+eur.format(fc-price)+" di liquidità.";
   if(sv<=0)return "Negli ultimi 3 mesi le uscite hanno superato le entrate: per arrivarci serve prima un margine di risparmio. Puoi trasformarlo in spesa prevista e accantonare un po' ogni mese.";

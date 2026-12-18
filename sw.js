@@ -1,6 +1,6 @@
 // WHOLE 2.0 · service worker (generato da tools/build-sw.js: non modificare a mano)
 // Funziona offline dopo la prima apertura. Ogni nuova versione dei file cambia VER e aggiorna la cache.
-const VER='whole-8eff8647899d';
+const VER='whole-1aee4c3e7e6d';
 const APP=["./","css/app.css","css/finanza.css","icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","index.html","js/app.js","js/core/bp.js","js/core/pwa.js","js/core/stack.js","js/core/store.js","js/core/util.js","js/domain/calc.js","js/domain/schema.js","js/features/abitudini.js","js/features/allenamento.js","js/features/debiti.js","js/features/detrazioni.js","js/features/finanza-bridge.js","js/features/finanza/engine.js","js/features/salute.js","js/features/sezioni.js","js/features/studio.js","js/ui/area.js","js/ui/ask.js","js/ui/hub.js","js/ui/keys.js","js/ui/nav.js","js/ui/tools.js","manifest.webmanifest"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VER).then(c=>c.addAll(APP.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VER).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

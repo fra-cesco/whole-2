@@ -80,10 +80,10 @@ function kbGoTab(){const w=kbWin();if(!w)return;const want=FIN_TAB[kbPrevLeaf]||
 EXTRA['fin-home']=()=>{const n=kbOldN();return(n&&!C('kbImp','')?`<div class="box" style="margin-bottom:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><p style="margin:0">Nella versione precedente della Finanza hai ${n} tra conti, movimenti e ricorrenti: portali qui con un tocco.</p><button type="button" class="btn sm" id="kb-imp">Importa</button></div>`:'')+`<div class="sum" style="margin-bottom:12px">${det730Box()}</div>`};
 document.addEventListener('click',e=>{if(e.target.id==='kb-imp')kbImport()});
 // numeri della Finanza per la ruota, l'hub e l'agenda
-function kbNums(){const S=kbS();if(!S||!S.acc)return null;const t=today(),m=t.slice(0,7);const liq=S.acc.reduce((s,a)=>{let b=+a.bal||0;for(const x of S.tx||[]){if(x.date>t)continue;if(x.type==='in'&&x.acc===a.id)b+=x.amt;else if(x.type==='out'&&x.acc===a.id)b-=x.amt;else if(x.type==='tr'){if(x.acc===a.id)b-=x.amt;if(x.to===a.id)b+=x.amt}}return s+b},0);
+function kbNums(){const S=kbS();if(!S||!S.acc)return null;const t=today(),m=t.slice(0,7);const bOf=a=>{let b=+a.bal||0;for(const x of S.tx||[]){if(x.date>t)continue;if(x.type==='in'&&x.acc===a.id)b+=x.amt;else if(x.type==='out'&&x.acc===a.id)b-=x.amt;else if(x.type==='tr'){if(x.acc===a.id)b-=x.amt;if(x.to===a.id)b+=x.amt}}return b};const liq=S.acc.reduce((s,a)=>s+(a.fee?.noliq?0:bOf(a)),0),ex=S.acc.reduce((s,a)=>s+(a.fee?.noliq?bOf(a):0),0);
  const inv=(S.inv||[]).reduce((s,i)=>s+(+i.qty||0)*(+i.px||0),0);const isI=c=>c==='Investimenti'||c==='Spiccioli investiti';
  const fl=p=>{let i=0,o=0;for(const x of S.tx||[]){if(x.date.slice(0,7)!==p||x.date>t||isI(x.cat))continue;if(x.type==='in')i+=x.amt;else if(x.type==='out')o+=x.amt}return{i,o}};
- const pm=addM(t.slice(0,7)+'-01',-1).slice(0,7);return{liq,inv,m:fl(m),p:fl(pm)}}
+ const pm=addM(t.slice(0,7)+'-01',-1).slice(0,7);return{liq,ex,inv,m:fl(m),p:fl(pm)}}
 function kbDue(from,to){const S=kbS();if(!S)return[];const out=[];const iso=d=>ymd(d);
  for(const r of S.rec||[]){let n=r.n||0,g=0,d;const at=k=>{if(r.freq==='w'){const x=pd(r.start);x.setDate(x.getDate()+7*k);return iso(x)}return addM(r.start,k*({m:1,q:3,a:12}[r.freq]||1))};while((d=at(n))<=to&&g++<400){if(d>=from&&d>today())out.push([d,(r.dir==='in'?'Entrata: ':'Pagamento: ')+r.name+' '+eur2.format(+r.amt||0),'fin-cal']);n++}}
  for(const p of S.plan||[])if(p.due>=from&&p.due<=to)out.push([p.due,'Spesa prevista: '+p.name,'fin-cal']);
