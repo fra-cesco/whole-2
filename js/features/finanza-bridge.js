@@ -60,7 +60,7 @@ function kbShow(leaf){const on=!!FIN_TAB[leaf];let wrap=$('kb-wrap');
  if(!kbApi){if(typeof finBoot!=='function'){kbLoad(()=>{const cur=state.area?.k==='finanza'&&!$('v-area').hidden&&curLeaf();if(cur&&FIN_TAB[cur])kbShow(cur)});return}
    kbApi=finBoot(wrap);kbNumWatch(wrap);
    if(!kbLocal()&&items.get('kibby-state')?.json){try{kbApi.S=JSON.parse(items.get('kibby-state').json);kbApi.ensure();kbApi.render()}catch(e){}}
-   kbApi.onNav(t=>{kbTop();try{kbOnTab(t)}catch(e){}});kbApi.onSave(kbSave);kbGoTab();kbMirror()}
+   kbApi.onNav(t=>{kbTop();try{kbOnTab(t)}catch(e){}});kbApi.onSave(()=>{kbSave();kbRefreshSoon()});kbGoTab();kbMirror()}
  if(kbPrevLeaf!==leaf){kbPrevLeaf=leaf;kbGoTab()}}
 
 // ===== campi numerici della Finanza: su Android un <input type=number> perde la virgola («3,5» → vuoto o 35).
@@ -74,19 +74,44 @@ function kbNumFix(el){if(el.dataset.kbnum||el.id==='mAmt')return;el.dataset.kbnu
  if(cur!=='')el.value=cur}
 function kbNumWatch(root){const fix=n=>{if(n.nodeType!==1)return;if(n.matches('input[type=number]'))kbNumFix(n);n.querySelectorAll?.('input[type=number]').forEach(kbNumFix)};
  fix(root);new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)fix(n)}).observe(root,{childList:true,subtree:true})}
+// ===== quando la Finanza salva: aggiorna subito i numeri di WHOLE intorno (intestazione e riepilogo sopra la Finanza)
+let kbRT=null;const kbRefreshSoon=()=>{clearTimeout(kbRT);kbRT=setTimeout(kbRefresh,120)};
+function kbRefresh(){if(!state.area||state.area.k!=='finanza'||$('v-area').hidden)return;KBC={r:null,s:null};const leaf=curLeaf();
+ $('a-kpis').innerHTML=kpis('finanza').map(([l,v])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+ const ex=$('a-extra'),f=EXTRA[leaf]||EXTRA[curSub().k];if(ex&&f&&!ex.contains(document.activeElement))ex.innerHTML=f(leaf)}
 // ===== Finanza nel documento: porta la sezione in vista quando cambia scheda
 function kbTop(){const wr=$('kb-wrap');if(!wr||document.body.classList.contains('sheet'))return;const t=wr.getBoundingClientRect().top;const off=(document.querySelector('.appbar')?.offsetHeight||0)+8;if(t<off)scrollBy(0,t-off)}
 function kbGoTab(){const w=kbWin();if(!w)return;const want=FIN_TAB[kbPrevLeaf]||'home';if(w.tab!==want&&!(want==='tx'&&w.tab==='rec')){w.tab=want;try{w.render()}catch(e){}}}
 EXTRA['fin-home']=()=>{const n=kbOldN();return(n&&!C('kbImp','')?`<div class="box" style="margin-bottom:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><p style="margin:0">Nella versione precedente della Finanza hai ${n} tra conti, movimenti e ricorrenti: portali qui con un tocco.</p><button type="button" class="btn sm" id="kb-imp">Importa</button></div>`:'')+`<div class="sum" style="margin-bottom:12px">${det730Box()}</div>`};
 document.addEventListener('click',e=>{if(e.target.id==='kb-imp')kbImport()});
+// ===== Asset: riepilogo dal portafoglio della Finanza (non dai vecchi elenchi azioni/ETF/obbligazioni)
+const KB_OLDINV={azioni:'Azioni',etf:'ETF e fondi',obbligazioni:'Obbligazioni',btp:'Titoli di Stato',altri:'Altro'};
+const kbOldInv=()=>Object.keys(KB_OLDINV).flatMap(l=>of(l)).filter(x=>num(x.val)>0);
+function kbImportInv(){let n=0;kbMut(S=>{S.inv=S.inv||[];
+ for(const x of kbOldInv()){const id='wi-'+x.id;if(S.inv.some(i=>i.id===id))continue;const val=num(x.val),q=num(x.qty)>0?num(x.qty):1;
+  const cost=num(x.pmc)>0?num(x.pmc):num(x.inv)>0?num(x.inv)/q:val/q,px=val/q,dy=num(x.div)>0?num(x.div)/val*100:num(x.ced);
+  const type=x.leaf==='altri'&&ITY_OK(x.tipo)?x.tipo:KB_OLDINV[x.leaf];
+  const p={id,name:x.nome||'Investimento',type,px,qty:0,cost:0,isin:x.isin||'',ops:[{id:'wio-'+x.id,date:x.agg||today(),type:'buy',q,p:cost,fee:0,init:1}]};
+  if(dy>0){p.dv=true;p.dy=Math.round(dy*100)/100;p.df=x.leaf==='btp'||x.leaf==='obbligazioni'?'s':'a'}
+  p.qty=q;p.cost=cost;S.inv.push(p);n++}});
+ cfg={...cfg,kbInvImp:today()};putCfg();render();toast(n?`Portati nel portafoglio della Finanza: ${n} investimenti`:'Erano già tutti nel portafoglio',false)}
+const ITY_OK=t=>['ETF e fondi','Azioni','Obbligazioni','Titoli di Stato','Fondo pensione','Criptovalute','Forex','Valute (FIAT)','Peer to peer lending','Crowdfunding','Oro e materie prime','Immobiliare (REIT)','Private equity','Polizze e gestioni','Altro'].includes(t);
+EXTRA['fin-inv']=()=>{const K=kbNums()||{liq:0,ex:0,inv:0,cost:0,ren:0,npos:0};const g=K.inv-K.cost,imm=sumVal(['immobili']),vei=sumVal(['veicoli']),deb=debTot();
+ const old=kbOldInv(),oldTot=old.reduce((s,x)=>s+num(x.val),0);
+ const imp=old.length&&!C('kbInvImp','')?`<div class="box" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><p style="margin:0">Nella versione precedente avevi ${old.length} investimenti per ${eur.format(oldTot)} che non sono nel portafoglio: portali qui con un tocco.</p><button type="button" class="btn sm" id="kb-impinv">Importa</button></div>`:'';
+ return`<div class="sum" style="margin-bottom:12px">${imp}<div class="box"><h3>Portafoglio</h3><p class="big">${eur.format(K.inv)}</p>${K.cost?`<p>${pl(g)} <span class="mutd">${pct(g/K.cost*100)} su ${eur.format(K.cost)} investiti</span></p>`:''}<p class="mutd">${K.npos?`${K.npos} ${K.npos===1?'posizione':'posizioni'}`:'Nessuna posizione: aggiungila con «+ Nuovo» qui sotto'}${K.ren?` · rendita stimata ${eur.format(K.ren)} l’anno netti`:''}</p></div>
+ <div class="box"><h3>Patrimonio netto</h3><p class="big">${eur.format(patrimonio())}</p><dl><div><dt>Liquidità</dt><dd>${eur.format(K.liq)}</dd></div>${K.ex?`<div><dt>Conti fuori dalla liquidità</dt><dd>${eur.format(K.ex)}</dd></div>`:''}<div><dt>Investimenti</dt><dd>${eur.format(K.inv)}</dd></div>${imm?`<div><dt>Immobili</dt><dd>${eur.format(imm)}</dd></div>`:''}${vei?`<div><dt>Veicoli</dt><dd>${eur.format(vei)}</dd></div>`:''}${deb?`<div><dt>Debiti</dt><dd class="neg">−${eur.format(deb)}</dd></div>`:''}</dl></div></div>`};
+document.addEventListener('click',e=>{if(e.target.id==='kb-impinv')kbImportInv()});
 // numeri della Finanza per la ruota, l'hub e l'agenda
 function kbNums(){const S=kbS();if(!S||!S.acc)return null;const t=today(),m=t.slice(0,7);const bOf=a=>{let b=+a.bal||0;for(const x of S.tx||[]){if(x.date>t)continue;if(x.type==='in'&&x.acc===a.id)b+=x.amt;else if(x.type==='out'&&x.acc===a.id)b-=x.amt;else if(x.type==='tr'){if(x.acc===a.id)b-=x.amt;if(x.to===a.id)b+=x.amt}}return b};const out=a=>!!(a.fee?.noliq||(a.gid&&(S.grp||[]).some(g=>g.id===a.gid&&g.noliq)));
  // quote già comprese nel saldo del conto: tolte dalla sua liquidità, contano tra gli investimenti
  const lb=a=>{const b=bOf(a),v=(S.inv||[]).filter(i=>i.acc===a.id&&i.inSaldo).reduce((s,i)=>s+(+i.qty||0)*(+i.px||0),0);return v&&b>0?Math.max(0,b-v):b};
  const liq=S.acc.reduce((s,a)=>s+(out(a)?0:lb(a)),0),ex=S.acc.reduce((s,a)=>s+(out(a)?lb(a):0),0);
- const inv=(S.inv||[]).reduce((s,i)=>s+(+i.qty||0)*(+i.px||0),0);const isI=c=>c==='Investimenti'||c==='Spiccioli investiti';
+ const inv=(S.inv||[]).reduce((s,i)=>s+(+i.qty||0)*(+i.px||0),0),cost=(S.inv||[]).reduce((s,i)=>s+(+i.qty||0)*(+i.cost||0),0);
+ // rendita annua netta stimata: cedole e dividendi delle posizioni a distribuzione (aliquota × valore, meno la ritenuta)
+ const ren=(S.inv||[]).reduce((s,i)=>i.dv&&+i.dy>0?s+(+i.qty||0)*(+i.px||0)*(+i.dy)/100*(1-(i.dt==null?26:+i.dt)/100):s,0);const isI=c=>c==='Investimenti'||c==='Spiccioli investiti';
  const fl=p=>{let i=0,o=0;for(const x of S.tx||[]){if(x.date.slice(0,7)!==p||x.date>t||isI(x.cat))continue;if(x.type==='in')i+=x.amt;else if(x.type==='out')o+=x.amt}return{i,o}};
- const pm=addM(t.slice(0,7)+'-01',-1).slice(0,7);return{liq,ex,inv,m:fl(m),p:fl(pm)}}
+ const pm=addM(t.slice(0,7)+'-01',-1).slice(0,7);return{liq,ex,inv,cost,ren,npos:(S.inv||[]).filter(i=>(+i.qty||0)>0).length,m:fl(m),p:fl(pm)}}
 function kbDue(from,to){const S=kbS();if(!S)return[];const out=[];const iso=d=>ymd(d);
  for(const r of S.rec||[]){let n=r.n||0,g=0,d;const at=k=>{if(r.freq==='w'){const x=pd(r.start);x.setDate(x.getDate()+7*k);return iso(x)}return addM(r.start,k*({m:1,q:3,a:12}[r.freq]||1))};while((d=at(n))<=to&&g++<400){if(d>=from&&d>today())out.push([d,(r.dir==='in'?'Entrata: ':'Pagamento: ')+r.name+' '+eur2.format(+r.amt||0),'fin-cal']);n++}}
  for(const p of S.plan||[])if(p.due>=from&&p.due<=to)out.push([p.due,'Spesa prevista: '+p.name,'fin-cal']);
