@@ -1,5 +1,5 @@
 // WHOLE 3.0 · js/domain/legale.js
-// Testi legali: unica fonte sia per la finestra dentro l'app (js/ui/legale.js) sia per le pagine pubbliche (tools/build-legal.js → privacy.html, termini.html).
+// Testi legali: unica fonte sia per la finestra dentro l'app (js/ui/legale.js) sia per le pagine pubbliche (tools/build-legal.js → privacy.html, termini.html, recesso.html).
 // I dati del titolare si scrivono UNA volta qui sotto; finché un valore è tra parentesi quadre viene evidenziato e il controllo di rilascio lo segnala.
 // Se cambia il testo: aggiorna `ver` e `data`, poi `npm run legal`.
 const TITOLARE={
@@ -73,14 +73,15 @@ ${tab('Dati ricevuti, scopo e base giuridica',['Quando','Quali dati','Perché e 
 ${sy?`<h3>Sincronizzazione e condivisione</h3>
 <p>Sono funzioni facoltative, <b>spente finché non le accendi tu</b>. Servono a tenere aggiornati i tuoi dispositivi e a usare un gruppo di spesa o un conto insieme ad altre persone. I dati vengono cifrati sul tuo dispositivo prima di partire e la chiave non arriva mai al server.</p>
 ${tab('Che cosa c’è sul server',['Che cosa','In quale forma','Per quanto tempo'],[
- ['Voci, importi, foto, nomi di persone, gruppi, conti e dispositivi','Solo cifrati: né il titolare né il fornitore possono leggerli','Finché tieni accesa la funzione'],
+ ['Voci, importi, foto, nomi di persone, gruppi, conti e dispositivi; rubrica e inviti','Solo cifrati: né il titolare né il fornitore possono leggerli','Finché tieni accesa la funzione'],
  ['Codici casuali di archivi, voci e dispositivi; ora dell’ultima modifica; numero e dimensione delle voci','Leggibili, ma senza nomi o contenuti','Come sopra. Delle voci eliminate resta un segnaposto senza contenuto'],
  ['Accessi: ruolo di chi partecipa, data di ingresso, ultimo uso','Leggibili, collegati a un codice e non a un nome','Fino alla revoca o alla cancellazione'],
  ['Codici di invito','Validi una volta sola','30 minuti per un dispositivo, 7 giorni per gruppi e conti'],
  ['Indirizzo IP','Usato al momento per limitare gli abusi','WHOLE non lo salva. Il fornitore di rete lo tratta per far funzionare e proteggere il servizio']])}
-<p><b>Basi giuridiche.</b> La sincronizzazione parte solo con il tuo consenso (art. 6, par. 1, lett. a, e art. 9, par. 2, lett. a). Per l’area Salute il consenso è separato e facoltativo. Per i gruppi e i conti condivisi la base è fornirti la funzione che hai chiesto (art. 6, par. 1, lett. b). La protezione dagli abusi si basa sul legittimo interesse (lett. f).</p>
+<p><b>Basi giuridiche.</b> La sincronizzazione parte solo con il tuo consenso (art. 6, par. 1, lett. a, e art. 9, par. 2, lett. a). Per l’area Salute il consenso è separato e facoltativo. Per i gruppi, i conti condivisi e la rubrica la base è fornirti la funzione che hai chiesto (art. 6, par. 1, lett. b). La protezione dagli abusi si basa sul legittimo interesse (lett. f).</p>
 <p><b>Attenzione alle altre sezioni.</b> Anche spese mediche, note, abitudini e impegni possono rivelare qualcosa sulla tua salute. Si sincronizzano con il primo consenso: se non vuoi, non accendere la funzione o non scrivere lì quelle informazioni.</p>
 <p><b>Come ci ripensi.</b> Puoi ritirare i consensi quando vuoi da «Account e backup». Con «Ritira il consenso sulla salute» l’area Salute viene tolta dal server appena c’è rete e il resto continua. Con «Su tutti, e cancella dal server» si cancella tutta la copia. Ciò che è avvenuto prima resta lecito. Il consenso viene salvato con testo, versione e data.</p>
+<p><b>Rubrica delle persone.</b> Quando una persona usa un tuo codice, o tu usi il suo, i due account aprono un canale cifrato, così gli inviti successivi arrivano senza un nuovo codice. Contiene i due nomi, un codice casuale per ciascuno, gli inviti e le risposte. Il server non può leggerli, ma può vedere che gli stessi accessi usano lo stesso canale. Ogni invito va accettato: nessuno viene aggiunto da solo. «Togli dalla rubrica» cancella il canale dal server per entrambi; i gruppi e i conti già condivisi restano. Se il codice non viene usato, l’app cancella il canale vuoto dopo 7 giorni, alla prima apertura con la rete.</p>
 <p><b>Se condividi.</b> Chi inviti in un gruppo vede e modifica nomi, spese e pagamenti del gruppo. Chi inviti in un conto ne vede nome, saldo e movimenti, e può modificarli solo se glielo permetti. Se togli l’accesso, quella persona non riceve più niente ma può conservare ciò che ha già ricevuto.</p>
 `:''}<h2>4. Chi altro può trattare i dati</h2>
 ${ul([`<b>Apple e Google</b>, che gestiscono App Store e Google Play. Trattano i dati del tuo account e dei download come titolari autonomi: ${x('https://www.apple.com/it/legal/privacy/','privacy di Apple')}, ${x('https://policies.google.com/privacy?hl=it','privacy di Google')}.`,
@@ -101,7 +102,7 @@ ${ul([...(sy?['<b>Sincronizzazione e condivisione:</b> una copia cifrata passa d
 <h2>6. Trasferimenti fuori dall’Unione europea</h2>
 <p>${sy?`Gli archivi della sincronizzazione sono creati nell’Unione europea. Cloudflare è però un’azienda statunitense: la rete può ricevere la richiesta in un altro Paese e il codice dell’archivio può essere registrato fuori dall’Unione per fatturazione e assistenza.`:`Il titolare non trasferisce all’estero i dati che scrivi nell’app, perché non li riceve.`} I fornitori della sezione 4 possono trattare i propri dati anche fuori dallo Spazio economico europeo, per esempio negli Stati Uniti. In questi casi il trasferimento si basa su una decisione di adeguatezza o sulle clausole contrattuali standard della Commissione europea (artt. 45 e 46 del GDPR). Puoi chiedere al titolare quali garanzie si applicano.</p>
 <h2>7. Per quanto tempo restano e come si cancellano</h2>
-${ul([...(sy?['<b>Copia sul server:</b> si cancella con «Su tutti, e cancella dal server» o eliminando l’account. Se manca la rete, l’app riprova quando la riapri su quel dispositivo. Le copie tecniche del fornitore per il ripristino durano fino a 30 giorni. Un archivio che nessuno apre da circa un anno si cancella da solo.','«Solo su questo dispositivo» ferma gli aggiornamenti ma non cancella la copia sul server.']:[]),'I dati nell’app restano finché non li cancelli tu. Una voce eliminata può restare nelle copie interne, sempre cifrate, finché non viene sostituita: l’app tiene le ultime 7, al massimo una al giorno.',
+${ul([...(sy?['<b>Copia sul server:</b> si cancella con «Su tutti, e cancella dal server», oppure scegliendo «Cancella anche dal server» quando elimini l’account. Se manca la rete, l’app riprova quando la riapri su quel dispositivo. Le copie tecniche del fornitore per il ripristino durano fino a 30 giorni. Un archivio che nessuno apre da circa un anno si cancella da solo.','«Solo su questo dispositivo» ferma gli aggiornamenti ma non cancella la copia sul server.']:[]),'I dati nell’app restano finché non li cancelli tu. Una voce eliminata può restare nelle copie interne, sempre cifrate, finché non viene sostituita: l’app tiene le ultime 7, al massimo una al giorno.',
  'Con <b>Account e backup → Elimina l’account</b> cancelli subito dal dispositivo account, voci, immagini e copie interne.',
  'I file che hai salvato o condiviso fuori dall’app vanno cancellati da te, dove li hai messi.',
  'Disinstallare l’app o cancellare i dati del browser elimina i dati: senza un backup non si possono recuperare. Su iPhone si cancella anche la cartella Backup dell’app; su Android i file in Documenti → WHOLE restano, finché non li elimini tu.',
@@ -122,7 +123,7 @@ ${sy?`<p><b>Per la copia sul server</b> puoi fare tutto dall’app. Il titolare 
 <h2>11. Modifiche</h2>
 <p>Se questa informativa cambia, qui troverai la nuova versione con la data. Se i cambiamenti sono importanti, per esempio se un giorno alcuni dati dovessero uscire dal dispositivo, l’app ti avviserà prima e, dove serve, ti chiederà il consenso.</p>`};
  // `avviso`: aumentalo solo quando una modifica è importante (e pubblicala almeno 30 giorni prima che valga). Chi ha già un account vede una striscia che invita a rileggere i termini.
- const termini={titolo:'Termini e condizioni',ver:'0.1',data:'27 dicembre 2026',avviso:1,sync:{ver:'0.2',data:'29 dicembre 2026',avviso:2},html:(store,sy)=>`
+ const termini={titolo:'Termini e condizioni',ver:'0.2',data:'29 dicembre 2026',avviso:1,sync:{ver:'0.3',data:'29 dicembre 2026',avviso:2},html:(store,sy)=>`
 <p>Queste sono le regole per usare WHOLE. Creando un account le accetti. Se non sei d’accordo, non creare l’account.</p>
 <h2>In breve</h2>
 ${ul(['WHOLE è <b>gratuita</b>: oggi non ci sono pagamenti, abbonamenti o acquisti nell’app.',
@@ -147,13 +148,13 @@ ${ul([(sy?'L’account esiste solo sui dispositivi in cui lo crei o lo colleghi.
 ${sy?`<h3>Sincronizzazione e condivisione</h3>
 ${ul(['<b>Non è un backup.</b> Se cancelli o modifichi qualcosa, succede su tutti i dispositivi. Continua a fare i backup.',
  'Se due dispositivi cambiano la stessa voce, resta la modifica più recente.',
- 'Chi ha un tuo codice di invito può entrare: mandalo solo alla persona giusta.',
+ 'Chi ha un tuo codice di invito può entrare: mandalo solo alla persona giusta. Chi lo usa entra anche nella tua rubrica e può mandarti altri inviti: decidi tu se accettarli.',
  'In un gruppo di spesa tutti possono modificare. In un conto condiviso decidi tu chi vede e chi modifica, e puoi togliere l’accesso quando vuoi.',
  'Quello che una persona ha già ricevuto resta sul suo dispositivo anche dopo la revoca. Condividi solo ciò che hai il diritto di condividere.',
  'La funzione può avere limiti di spazio e interruzioni. Se venisse chiusa, un avviso nell’app te lo dirà almeno 30 giorni prima, salvo urgenze di legge o di sicurezza. I dati sui tuoi dispositivi restano.'])}
 `:''}<h2>5. Prezzo e pagamenti</h2>
 <p>Questa versione di WHOLE è gratuita. Non contiene pubblicità, acquisti nell’app o abbonamenti, e non ti chiede dati di pagamento. Restano a tuo carico solo i costi della connessione, se il tuo operatore li applica.</p>
-<p>Se in futuro ci saranno funzioni a pagamento, prima dell’acquisto vedrai il prezzo finale, la durata, l’eventuale rinnovo e come disdire. <b>Non ti verrà addebitato nulla senza un acquisto confermato da te</b>, e questi termini verranno aggiornati prima.</p>
+<p>Se in futuro ci saranno funzioni a pagamento, prima dell’acquisto vedrai il prezzo finale, la durata, l’eventuale rinnovo e come disdire. <b>Non ti verrà addebitato nulla senza un acquisto confermato da te</b>, e questi termini verranno aggiornati prima. Avrai anche 14 giorni per ripensarci, nei casi previsti dalla legge: vedi <a href="recesso.html" data-legale="recesso">Diritto di recesso</a>.</p>
 <h2>6. Che cosa puoi fare con l’app</h2>
 <p>Lo sviluppatore ti concede una licenza personale, gratuita, non esclusiva e non trasferibile per usare WHOLE sui tuoi dispositivi. Il codice, la grafica, il nome e il marchio WHOLE restano dello sviluppatore o di chi gliene ha concesso l’uso.</p>
 <p><b>Quello che scrivi resta tuo.</b> Lo sviluppatore non acquista alcun diritto sui tuoi contenuti.</p>
@@ -199,10 +200,54 @@ ${ul(['puoi usare l’app sui dispositivi Apple che possiedi o controlli, second
 <p>Se c’è un problema, scrivi prima allo sviluppatore: spesso si risolve così. Se sei un consumatore, per le controversie è competente il <b>giudice del luogo in cui hai la residenza o il domicilio</b> (art. 66-bis del Codice del consumo). Puoi anche rivolgerti a un organismo di risoluzione alternativa delle controversie. Se non sei un consumatore valgono le regole ordinarie.</p>
 <h2>13. Altre regole</h2>
 <p>Se una parte di questi termini non fosse valida, il resto resta in vigore. Il modo in cui vengono trattati i dati è spiegato nella <a href="privacy.html" data-legale="privacy">Privacy policy</a>.</p>`};
+ // Diritto di recesso (artt. 49-59 Codice del consumo). Finché l'app è gratuita spiega solo come smettere; le altre parti valgono dal primo acquisto.
+ // Prima di attivare i pagamenti va riletto: chi vende (store o sviluppatore), tipo di prodotto e, se si vende dal sito, pulsante «Recedere dal contratto qui» (art. 54-bis).
+ const recesso={titolo:'Diritto di recesso',ver:'0.1',data:'29 dicembre 2026',html:()=>`
+<p>Il diritto di recesso ti permette di ripensarci dopo un acquisto a distanza, senza dare spiegazioni. Qui trovi quando si applica a WHOLE e come usarlo.</p>
+<h2>In breve</h2>
+${ul(['<b>Oggi WHOLE è gratuita</b>: non c’è nulla da pagare né da farsi rimborsare. Puoi smettere quando vuoi.',
+ 'Se un giorno comprerai qualcosa in WHOLE, avrai <b>14 giorni</b> per ripensarci, salvo le eccezioni della sezione 4.',
+ 'Disdire un abbonamento e recedere sono due cose diverse: vedi la sezione 5.'])}
+<h2>1. Finché WHOLE è gratuita</h2>
+<p>Puoi smettere in qualsiasi momento, senza motivo, senza costi e senza comunicarlo. Per cancellare i dati usa «Account e backup» → «Elimina l’account». Disinstallare l’app non basta sempre a cancellare i backup che hai salvato altrove.</p>
+<p>Le sezioni da 2 a 6 varranno dal giorno in cui ci saranno acquisti. Questa pagina verrà aggiornata prima.</p>
+<h2>2. I 14 giorni</h2>
+<p>Se compri come consumatore puoi recedere entro 14 giorni dal giorno in cui concludi il contratto (art. 52 del Codice del consumo). Non devi spiegare perché e non ci sono penali. Basta inviare la comunicazione prima che il termine scada.</p>
+<p>Se non ti fosse stato detto che hai questo diritto, il termine si allungherebbe di 12 mesi (art. 53).</p>
+<h2>3. Come recedere</h2>
+${ul(['<b>Acquisti su App Store:</b> dal tuo Apple Account apri la cronologia acquisti, scegli l’ordine e usa l’opzione per recedere. Trovi tutto nelle '+x('https://www.apple.com/legal/internet-services/itunes/it/terms.html','condizioni di Apple')+'.',
+ '<b>Acquisti su Google Play:</b> usa il modulo o i contatti indicati nei '+x('https://play.google.com/intl/it_it/about/play-terms/','termini di Google Play')+'.',
+ `<b>Acquisti fatti direttamente dallo sviluppatore:</b> oggi non sono possibili. Se lo diventassero, troveresti anche un pulsante per recedere online. Potrai comunque scrivere a ${mail}, con il modulo qui sotto o con parole tue, e riceverai una conferma con data e ora.`])}
+<p>Negli store il pagamento e il rimborso sono gestiti da Apple o da Google. Se hai difficoltà, scrivi a ${mail}.</p>
+<h2>4. Quando il recesso non vale o vale in parte</h2>
+${ul(['<b>Contenuti digitali disponibili subito.</b> Perdi il diritto di recesso solo se hai dato il consenso espresso a iniziare subito, hai riconosciuto che così lo perdi e hai ricevuto la conferma dell’acquisto (art. 59, comma 1, lett. o).',
+ '<b>Servizi già iniziati su tua richiesta.</b> Puoi ancora recedere, ma può esserti chiesta la parte di prezzo per i giorni già usati (art. 57, comma 3). Se il servizio è stato completato, il recesso può non valere più (art. 59, comma 1, lett. a).',
+ '<b>Acquisti per lavoro o per la tua attività.</b> Il diritto di recesso di legge riguarda solo i consumatori.'])}
+<p>Se un acquisto rientra in uno di questi casi, dovrà esserti detto prima di pagare. Se qualcosa non funziona restano sempre valide le garanzie di legge, anche dopo i 14 giorni.</p>
+<h2>5. Disdire non è recedere</h2>
+${ul(['<b>Recedere</b>, entro 14 giorni, scioglie il contratto e dà diritto al rimborso, tolto quanto previsto dalla sezione 4.',
+ '<b>Disdire</b> un abbonamento, quando vuoi, ferma i rinnovi successivi. Di solito resta attivo fino alla fine del periodo già pagato. Si fa dalle impostazioni degli abbonamenti dello store.'])}
+<p>Eliminare l’account o disinstallare WHOLE non disdice un abbonamento comprato in uno store.</p>
+<h2>6. Rimborso</h2>
+<p>Il rimborso arriva entro 14 giorni da quando comunichi il recesso, con lo stesso metodo di pagamento e senza spese per te (art. 56). Dopo il recesso le funzioni a pagamento si disattivano. I dati che hai scritto restano tuoi.</p>
+<h2>7. Modulo di recesso tipo</h2>
+<p>È il modulo previsto dalla legge (allegato I, parte B, del Codice del consumo). Non è obbligatorio usarlo. Serve per gli acquisti fatti direttamente dallo sviluppatore: per gli store segui la sezione 3.</p>
+<div class="modulo">
+<p>(Compilare e restituire il presente modulo solo se si desidera recedere dal contratto)</p>
+<p>Destinatario: ${T.nome}, ${T.indirizzo}, ${mail}</p>
+<p>Con la presente io/noi (*) notifichiamo il recesso dal mio/nostro (*) contratto di vendita dei seguenti beni/servizi (*): ……………………</p>
+<p>Ordinato il (*)/ricevuto il (*): ……………………</p>
+<p>Nome del/dei consumatore(i): ……………………</p>
+<p>Indirizzo del/dei consumatore(i): ……………………</p>
+<p>Firma del/dei consumatore(i) (solo se il presente modulo è notificato in versione cartacea): ……………………</p>
+<p>Data: ……………………</p>
+<p>(*) Cancellare la dicitura inutile.</p>
+</div>
+<p>Le altre regole sono nei <a href="termini.html" data-legale="termini">Termini e condizioni</a>. Come vengono usati i dati che invii è spiegato nella <a href="privacy.html" data-legale="privacy">Privacy policy</a>.</p>`};
  // evidenzia i segnaposto ancora da compilare
  const segna=h=>h.replace(/\[[A-ZÀ-Ù][A-ZÀ-Ù0-9’' /]{4,}\]/g,m=>`<mark class="ph">${m}</mark>`);
  const BOZZA='<p class="bozza"><b>Bozza da far rivedere a un professionista.</b> Non è ancora il testo definitivo: le parti evidenziate sono da compilare.</p>';
- const doc={privacy,termini};
+ const doc={privacy,termini,recesso};
  // con l'indirizzo del server (js/core/sync-url.js) i testi parlano anche di sincronizzazione e cambiano versione da soli
  const conSync=()=>typeof SYNC_URL!=='undefined'&&!!SYNC_URL;
  const info=(k,sy=conSync())=>({...doc[k],...(sy?doc[k].sync:{})});

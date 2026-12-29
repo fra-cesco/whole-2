@@ -39,3 +39,5 @@ a.glink{display:inline-flex;align-items:center}
 .pub footer a{color:var(--ink);font-weight:700;display:inline-flex;align-items:center;min-height:44px}
 .pub footer{border-top:1px solid var(--line);margin-top:32px;padding-top:14px;color:var(--mut);font-size:14px}
 @media print{#leg::backdrop{background:none}.pub{padding:0}}
+/* modulo di recesso tipo */
+.modulo{border:1px solid var(--line);border-radius:14px;padding:4px 16px;margin:12px 0;break-inside:avoid}

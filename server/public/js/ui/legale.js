@@ -1,6 +1,6 @@
 // WHOLE 3.0 · js/ui/legale.js
 // Apre i testi legali in una finestra dentro l'app: funzionano offline e non si perde quello che si stava scrivendo.
-// I link portano comunque alle pagine pubbliche (privacy.html, termini.html) (Ctrl/Cmd+clic le apre in un'altra scheda).
+// I link portano comunque alle pagine pubbliche (privacy.html, termini.html, recesso.html) (Ctrl/Cmd+clic le apre in un'altra scheda).
 const PRIVT=SYNC_URL?'I dati sono cifrati. Escono da questo dispositivo solo se lo scegli tu.':'I dati restano su questo dispositivo.';
 const PRIVN=`<p class="fpriv">${PRIVT} <a href="privacy.html" data-legale="privacy">Privacy policy</a></p>`;
 // con la sincronizzazione disponibile cambiano anche le frasi scritte in index.html
