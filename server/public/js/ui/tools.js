@@ -103,7 +103,7 @@ function medBackfill(o){if(o.prn||!o.dal)return;const y=addD(today(),-1);let d=o
 // «Non ricordo quando…»: vale solo per le voci finite e toglie la data
 const NOD={libri:['al',['Letto','Abbandonato']],film:['data',['Visto','Non finito']],musica:['data',['Ascoltato']],serietv:['data',['Vista']]};
 function nodHook(o){const n=NOD[o.leaf];if(!n)return;const[k,done]=n;if(!done.includes(o.stato||done[0])){delete o.nod;if(k==='data')delete o[k]}else if(o.nod)delete o[k]}
-function nodFx(leaf,p='f-'){const n=NOD[leaf];if(!n||!$(p+'nod'))return;const done=n[1].includes($(p+'stato').value);$(p+'nod').closest('label').hidden=!done;$(p+n[0]).closest('label').hidden=!done||$(p+'nod').checked}
+function nodFx(leaf,p='f-'){if(leaf==='regali')return regFx(p);const n=NOD[leaf];if(!n||!$(p+'nod'))return;const done=n[1].includes($(p+'stato').value);$(p+'nod').closest('label').hidden=!done;$(p+n[0]).closest('label').hidden=!done||$(p+'nod').checked}
 $('f').addEventListener('change',e=>{if(e.target.id==='f-stato'||e.target.id==='f-nod')nodFx(curLeaf())});
 $('qf-fields').addEventListener('change',e=>{if(e.target.id==='qi-stato'||e.target.id==='qi-nod')nodFx($('qf-leaf').value,'qi-')});
 const HOOK={farmaci:(o,old)=>{if(o.pregresse){medBackfill(o);delete o.pregresse}},
