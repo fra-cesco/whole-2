@@ -83,6 +83,7 @@
     <label for="qa-desc">Descrizione<input id="qa-desc" type="text"></label></div>
     <label for="qa-conto">Dal conto<select id="qa-conto"></select></label>
     <div class="row"><button class="btn" type="submit">Registra</button><span class="mutd" id="qa-ok"></span></div>
+    <a class="glink" id="qa-auto" href="#account" hidden>Ricordamelo dopo ogni pagamento</a>
     <p class="fpriv">I dati restano su questo dispositivo. <a href="privacy.html" data-legale="privacy">Privacy policy</a></p>
    </form>
    <div class="panel" data-h="backup">
@@ -164,6 +165,16 @@
    <p id="pr-msg" role="status"></p>
    <p class="mutd" id="pr-nota"></p>
   </div>
+  <div class="panel" id="p-auto">
+   <h2>Automazioni iPhone</h2>
+   <p>L’iPhone può avvisarti al momento giusto, per esempio due minuti dopo un pagamento. Scegli un’automazione e segui i passaggi: si fa una volta sola.</p>
+   <p class="mutd" id="au-dove"></p>
+   <button class="btn ghost sm" type="button" id="au-tel" hidden>Prima di tutto, consenti le notifiche</button>
+   <label for="au-v">Versione del tuo iPhone<select id="au-v"><option value="27">iOS 27 o successivo</option><option value="26">iOS 26 o precedente</option></select></label>
+   <div id="au-list"></div>
+   <p id="au-msg" role="status"></p>
+   <p class="mutd" id="au-nota"></p>
+  </div>
   <div class="panel" id="p-syn" hidden></div>
   <div class="panel">
    <h2>Account e sicurezza</h2>
@@ -182,12 +193,13 @@
    <p class="mutd" id="ac-space"></p>
    <p><a class="glink" href="privacy.html" data-legale="privacy">Leggi la privacy policy</a></p>
    <p><a class="glink" href="termini.html" data-legale="termini">Leggi i termini e condizioni</a></p>
+   <p><a class="glink" href="recesso.html" data-legale="recesso">Come funziona il diritto di recesso</a></p>
    <p class="mutd" id="leg-acc"></p>
   </div>
  </div></div>
 </section>
 <p class="note band" id="status"></p>
-<footer class="band foot" id="foot"><div class="wrap"><span>WHOLE 3.0</span><a href="privacy.html" data-legale="privacy">Privacy policy</a><a href="termini.html" data-legale="termini">Termini e condizioni</a></div></footer>
+<footer class="band foot" id="foot"><div class="wrap"><span>WHOLE 3.0</span><a href="privacy.html" data-legale="privacy">Privacy policy</a><a href="termini.html" data-legale="termini">Termini e condizioni</a><a href="recesso.html" data-legale="recesso">Diritto di recesso</a></div></footer>
 </main>
 <button id="fab" type="button" aria-label="Aggiungi velocemente (tasto N)" title="Aggiungi velocemente (tasto N)">+</button>
 <dialog id="qd" aria-labelledby="qd-t"><form id="qf" autocomplete="off"><div class="qdh"><h3 id="qd-t">Aggiungi velocemente</h3><button class="btn ghost sm" type="button" id="qf-close">Chiudi</button></div><div class="rec" id="qd-rec"></div><label for="qf-leaf">Dove<select id="qf-leaf"></select></label><div id="qf-fields" style="display:grid;gap:12px"></div><div class="row"><button class="btn" type="submit">Salva</button></div><p class="mutd" id="qf-msg" style="margin:0"></p><p class="fpriv">I dati restano su questo dispositivo. <a href="privacy.html" data-legale="privacy">Privacy policy</a></p></form></dialog>
@@ -232,6 +244,7 @@
 <script src="js/ui/backup.js"></script>
 <script src="js/ui/sync.js"></script>
 <script src="js/ui/promemoria.js"></script>
+<script src="js/ui/automazioni.js"></script>
 <script src="js/ui/keys.js"></script>
 <script src="js/ui/glass.js"></script>
 <script src="js/boot.js"></script>

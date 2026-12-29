@@ -3,7 +3,8 @@
 //  · Ogni «stanza» ha una chiave casuale che non arriva mai al server: là ci sono solo contenuti cifrati (vedi server/README.md).
 //  · I dati sono divisi in voci piccole (una spesa, un movimento, un’abitudine): per ognuna vale l'ultima modifica, da qualunque dispositivo.
 //  · Non serve segnalare le modifiche: si confronta lo stato con l'impronta dell'ultima volta (l'«ombra»), quindi vale per ogni sezione, anche nuova.
-// Stanze: self = i miei dispositivi · grp = gruppo di spesa · acc = un mio conto condiviso · ext = un conto di un'altra persona.
+// Stanze: self = i miei dispositivi · grp = gruppo di spesa · acc = un mio conto condiviso · ext = un conto di un'altra persona
+//         ct = una persona della rubrica: canale tra me e lei, dove passano gli inviti senza più codici.
 const SYV=new Map(); // _sync (stanze) · _syncs:<stanza> (ombra) · _syncx:<stanza> (conto altrui): nel Vault come il resto, mai nei backup
 const Sync=(()=>{
  const te=new TextEncoder(),td=new TextDecoder(),S$=()=>crypto.subtle,rnd=n=>crypto.getRandomValues(new Uint8Array(n));
@@ -25,6 +26,7 @@ const Sync=(()=>{
  const shOf=rid=>{const k='_syncs:'+rid;if(!SYV.has(k))SYV.set(k,{since:0,m:{}});return SYV.get(k)};
  const markSh=rid=>mark('_syncs:'+rid);
  const X=rid=>{const k='_syncx:'+rid;if(!SYV.has(k))SYV.set(k,{a:null,t:{}});return SYV.get(k)};
+ const CT=rid=>{const k='_syncx:'+rid;if(!SYV.has(k))SYV.set(k,{n:{},o:{}});return SYV.get(k)};
  let off=0,lastT=0;const now=()=>lastT=Math.max(Date.now()+off,lastT+1);
  const info={state:'idle',last:0,err:''};let onChange=()=>{};const setInfo=(s,e='')=>{info.state=s;info.err=e;if(s==='ok')info.last=Date.now();onChange()};
 
@@ -82,8 +84,10 @@ const Sync=(()=>{
    else if(p==='l'){const j=a.lastIndexOf('/'),id=a.slice(0,j),d=a.slice(j+1),o=items.get(id);if(!o||BADK.test(d))continue;const log={...o.log};if(del)delete log[d];else log[d]=v;items.set(id,{...o,log});IV++;Vault.mark(id,()=>items.get(id))}
    else if(p==='s'){scores={...scores};if(del)delete scores[a];else scores[a]=v;sc=1}
    else if(p==='c'){if(LCFG.has(a))continue;cfg={...cfg};if(del)delete cfg[a];else cfg[a]=v;cf=1}
-   else if(p==='y'){if(!/^[\w-]{22}$/.test(a))continue;if(del){if(st().rooms[a])forget(a)}else if(isObj(v)&&['grp','acc','ext'].includes(v.kind)){const o=st().rooms[a];if(o&&o.tok!==v.tok)drop401.delete(a);setSt(n=>{n.rooms[a]=v})}}
-   else if(p[0]==='f')fin.push({k,v})}
+   else if(p==='y'){if(!/^[\w-]{22}$/.test(a))continue;if(del){if(st().rooms[a])forget(a)}else if(isObj(v)&&['grp','acc','ext','ct'].includes(v.kind)){const o=st().rooms[a];if(o&&o.tok!==v.tok)drop401.delete(a);setSt(n=>{n.rooms[a]=v});if(v.kind==='ct')hot.add(a)}else delete shOf(r.rid).m[k]}
+   else if(p[0]==='f')fin.push({k,v});
+   // voce di una versione più nuova dell'app: non è mia, quindi non la segno. Dopo l'aggiornamento si rilegge tutto (PV)
+   else delete shOf(r.rid).m[k]}
   if(cf)putCfg();if(sc)putScores();if(fin.length)finMut(S=>{for(const x of fin)finApply(S,x.k,x.v)})}
 
  const setSal=(rid,s)=>setSt(n=>{const x=n.rooms[rid];x.sal={on:!!s.on,il:String(s.il||''),testo:String(s.testo||''),ver:String(s.ver||'')};if(s.on)delete x.noSal;else x.noSal=1});
@@ -130,10 +134,16 @@ const Sync=(()=>{
  // ----- il conto di un altro: sta fuori dalla mia Finanza, così non entra nei miei totali
  const extFlat=r=>{if(r.role==='view')return null;const x=X(r.rid);if(!x.a)return null;const M=new Map([['a',x.a]]);for(const[id,t]of Object.entries(x.t))M.set('t/'+id,t);return M};
  function extApply(r,L){const x=X(r.rid);for(const{k,v}of L){if(k==='a'){if(isObj(v))x.a={name:T(v.name,60),type:T(v.type,20),bal:AM(v.bal),closed:!!v.closed,cats:(Array.isArray(v.cats)?v.cats:[]).slice(0,80).map(c=>T(c,60))}}else{const id=k.slice(2);if(!ID(id))continue;if(v===undefined)delete x.t[id];else if(DT(v?.date))x.t[id]={date:v.date,k:v.k==='in'?'in':'out',amt:AM(v.amt),cat:T(v.cat,60),note:T(v.note,200),...(v.l?{l:1}:{})}}}mark('_syncx:'+r.rid)}
- const FLAT={self:selfFlat,grp:grpFlat,acc:accFlat,ext:extFlat},APPLY={self:selfApply,grp:grpApply,acc:accApply,ext:extApply};
+ // ----- una persona della rubrica: i due nomi (n) e gli inviti (o). Dopo la risposta l'invito perde le chiavi e resta solo l'esito
+ const TK=/^[\w-]{16,60}$/,other=r=>r.side==='a'?'b':'a';
+ const cleanP=p=>isObj(p)&&['grp','acc'].includes(p.kind)&&/^[\w-]{22}$/.test(p.rid)&&TK.test(p.key)&&TK.test(p.inv)&&['edit','view'].includes(p.role)&&(p.kind==='acc'||ID(p.ref))?{kind:p.kind,rid:p.rid,key:p.key,inv:p.inv,role:p.role,label:T(p.label,60),...(p.kind==='grp'?{ref:p.ref}:{})}:null;
+ const cleanO=o=>{if(!isObj(o)||!['a','b'].includes(o.from)||!/^[\w-]{22}$/.test(o.rid)||!['grp','acc'].includes(o.kind))return null;const b={from:o.from,rid:o.rid,kind:o.kind,t:+o.t||0};if(['si','no'].includes(o.esito))return{...b,esito:o.esito};const p=cleanP(o.p);return p&&p.rid===o.rid&&p.kind===o.kind?{...b,exp:+o.exp||0,p}:null};
+ function ctFlat(r){const c=CT(r.rid),M=new Map();for(const s of['a','b'])if(c.n[s])M.set('n/'+s,c.n[s]);for(const[id,o]of Object.entries(c.o))M.set('o/'+id,o);return M}
+ function ctApply(r,L){const c=CT(r.rid);for(const{k,v}of L){const[p,id]=k.split('/');if(p==='n'&&(id==='a'||id==='b')){if(isObj(v))c.n[id]={name:T(v.name,40)||'?',pid:TK.test(v.pid)?v.pid:''}}else if(p==='o'&&ID(id)){const o=v===undefined?null:cleanO(v);if(o)c.o[id]=o;else delete c.o[id]}}mark('_syncx:'+r.rid)}
+ const FLAT={self:selfFlat,grp:grpFlat,acc:accFlat,ext:extFlat,ct:ctFlat},APPLY={self:selfApply,grp:grpApply,acc:accApply,ext:extApply,ct:ctApply};
 
  // ===== confronto: trova che cosa è cambiato qui. stamp: ora da dare alle modifiche che derivano da quelle appena ricevute
- function diff(stamp){const S=kbS();for(const r of rooms()){const F=FLAT[r.kind](r),sh=shOf(r.rid),m=sh.m;if(!F)continue;const dev=st().dev,first=!Object.keys(m).length;let ch=false;
+ function diff(stamp){const S=kbS();for(const r of rooms()){if(!FLAT[r.kind])continue;const F=FLAT[r.kind](r),sh=shOf(r.rid),m=sh.m;if(!F)continue;const dev=st().dev,first=!Object.keys(m).length;let ch=false;
    // Finanza illeggibile o assente: non è una cancellazione. Si riscarica
    if(r.kind==='self'&&!S&&Object.keys(m).some(k=>k.startsWith('f/')&&m[k][0])){for(const k of Object.keys(m))if(k[0]==='f')delete m[k];sh.since=0;ch=true}
    const tm=s=>Math.max(first?1:stamp||now(),(s?.[1]||0)+1);
@@ -164,11 +174,13 @@ const Sync=(()=>{
   for(const[id,v]of files)if(okId(id)){if(v===undefined)await Vault.fileDel(id,1);else if(/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(v))await Vault.filePut(id,v,1)}
   if(files.length)markSh(r.rid)}
 
+ // le persone della rubrica si rileggono solo quando il loro canale avvisa (o c'è qualcosa da mandare): non pesano a ogni modifica
+ const hot=new Set(),heat=()=>{for(const r of rooms())if(r.kind==='ct')hot.add(r.rid)};
  let busy=null,again=false,tm=0,leader=false,fails=0;
  async function round(){let fail=null;diff();
-  for(const r of[...rooms()].sort((a,b)=>(a.kind==='self')-(b.kind==='self'))){if(!room(r.rid))continue;if(r.kind==='grp'&&!grpOf(r)||r.kind==='acc'&&!accOf(kbS(),r)){orphan(r);continue}orphans.delete(r.rid);
+  for(const r of[...rooms()].sort((a,b)=>(a.kind==='self')-(b.kind==='self'))){if(!room(r.rid)||!FLAT[r.kind])continue;if(r.kind==='grp'&&!grpOf(r)||r.kind==='acc'&&!accOf(kbS(),r)){orphan(r);continue}orphans.delete(r.rid);if(r.kind==='ct'&&!hot.delete(r.rid)&&!dirty(r.rid).length&&W.has(r.rid))continue;
    try{let q=r;if(r.kind==='self'&&dirty(r.rid).some(([k,s])=>s[0]&&isSal(k))){await take(r,await exchange(r,true));q=room(r.rid);if(!q)continue}
-    await take(q,await exchange(q));drop401.delete(r.rid)}catch(e){if(e.code==='sync_removed'||e.code==='sync_gone')lost(r,e.code);else fail=e}}
+    await take(q,await exchange(q));drop401.delete(r.rid);if(r.kind==='ct'&&room(r.rid))await stale(r)}catch(e){if(e.code==='sync_removed'||e.code==='sync_gone')lost(r,e.code);else{fail=e;if(r.kind==='ct')hot.add(r.rid)}}}
   if(rooms().some(r=>r.role!=='view'&&dirty(r.rid).length)&&!fail)again=true;
   if(fail){fails++;setInfo(fail.code==='sync_net'?'offline':fail.code==='sync_full'?'full':'err',fail.code)}else{fails=0;setInfo('ok')}
   wsAll();if(fail)later(Math.min(300000,4000*2**Math.min(6,fails)))}
@@ -181,25 +193,27 @@ const Sync=(()=>{
  function orphan(r){const sh=shOf(r.rid);if(!Object.keys(sh.m).length)return;const t=orphans.get(r.rid);if(!t){orphans.set(r.rid,Date.now());later(12000);return}if(Date.now()-t<11000){later(3000);return}orphans.delete(r.rid);api(r,r.kind==='acc'?'destroy':'leave').then(()=>forget(r.rid),e=>{if(/removed|gone/.test(e.code))forget(r.rid)})}
  // accesso tolto o stanza cancellata. Se ho altri miei dispositivi può essere solo cambiata la chiave: prima aspetto che arrivi quella nuova
  function lost(r,code){if(r.kind!=='self'&&self()&&code==='sync_removed'){const t=drop401.get(r.rid);if(!t){drop401.set(r.rid,Date.now());later(5000);return}if(Date.now()-t<60000){later(15000);return}}
-  const n=nameOf(r);if(r.kind==='self')for(const x of rooms())if(x.kind!=='self'&&code==='sync_removed')forget(x.rid);forget(r.rid);notice=({self:'La sincronizzazione su questo dispositivo è stata spenta da un altro tuo dispositivo. I dati che hai qui restano.',grp:`Non fai più parte del gruppo condiviso «${n}»: qui resta la copia di adesso.`,acc:`Il conto «${n}» non è più condiviso.`,ext:`Non hai più accesso al conto «${n}».`})[r.kind];if(ready)toast(notice,false);onChange();paint()}
+  const n=nameOf(r);if(r.kind==='self')for(const x of rooms())if(x.kind!=='self'&&code==='sync_removed')forget(x.rid);forget(r.rid);notice=({self:'La sincronizzazione su questo dispositivo è stata spenta da un altro tuo dispositivo. I dati che hai qui restano.',grp:`Non fai più parte del gruppo condiviso «${n}»: qui resta la copia di adesso.`,acc:`Il conto «${n}» non è più condiviso.`,ext:`Non hai più accesso al conto «${n}».`,ct:n?`${n} non è più nella tua rubrica.`:''})[r.kind];if(ready&&notice)toast(notice,false);onChange();paint()}
  let notice='';
- const nameOf=r=>r.kind==='grp'?(kbS()?.grp||[]).find(g=>g.id===r.ref)?.name||r.label||'':r.kind==='acc'?accOf(kbS(),r)?.name||'':r.kind==='ext'?X(r.rid).a?.name||r.label||'':'';
+ const nameOf=r=>r.kind==='grp'?(kbS()?.grp||[]).find(g=>g.id===r.ref)?.name||r.label||'':r.kind==='acc'?accOf(kbS(),r)?.name||'':r.kind==='ext'?X(r.rid).a?.name||r.label||'':r.kind==='ct'?CT(r.rid).n[other(r)]?.name||'':'';
  function forget(rid){const r=room(rid);if(!r)return;wsClose(rid);if(r.kind==='grp'&&(kbS()?.grp||[]).some(g=>g.sh===rid))finMut(S=>{for(const g of S.grp)if(g.sh===rid){delete g.sh;delete g.accs}});
   setSt(n=>{delete n.rooms[rid]});for(const k of['_syncs:','_syncx:'])if(SYV.has(k+rid)){SYV.delete(k+rid);mark(k+rid)}onChange()}
 
  // ===== avvisi in tempo reale
  const W=new Map();
  function wsClose(rid){const w=W.get(rid);W.delete(rid);if(w){w.dead=1;clearInterval(w.iv);try{w.s.close()}catch(e){}}}
- function wsAll(){if(!leader||typeof WebSocket!=='function')return;const L=rooms();for(const rid of[...W.keys()])if(!L.some(r=>r.rid===rid&&W.get(rid).tok===r.tok))wsClose(rid);for(const r of L)if(!W.has(r.rid)&&navigator.onLine!==false&&!document.hidden)wsOpen(r)}
+ function wsAll(){if(!leader||typeof WebSocket!=='function')return;const L=rooms().filter(r=>FLAT[r.kind]);for(const rid of[...W.keys()])if(!L.some(r=>r.rid===rid&&W.get(rid).tok===r.tok))wsClose(rid);for(const r of L)if(!W.has(r.rid)&&navigator.onLine!==false&&!document.hidden)wsOpen(r)}
  function wsOpen(r){let s;try{s=new WebSocket(SYNC_URL.replace(/^http/,'ws')+`/v1/r/${r.rid}/live`,['whole1',r.tok,sess])}catch(e){return}const w={s,tok:r.tok,iv:0,dead:0};W.set(r.rid,w);
   // appena il canale si apre si ricontrolla: un avviso partito mentre si apriva sarebbe perso. Se non risponde più al ping, si riapre
-  s.onopen=()=>{if(busy)again=true;else later(80);let ok=1;w.pong=()=>{ok=1};w.iv=setInterval(()=>{if(!ok){wsClose(r.rid);later(100);return}ok=0;try{s.send('ping')}catch(e){}},55000)};s.onmessage=e=>{w.pong?.();if(e.data!=='pong'){if(busy)again=true;else later(80)}};
+  s.onopen=()=>{hot.add(r.rid);if(busy)again=true;else later(80);let ok=1;w.pong=()=>{ok=1};w.iv=setInterval(()=>{if(!ok){wsClose(r.rid);later(100);return}ok=0;try{s.send('ping')}catch(e){}},55000)};s.onmessage=e=>{w.pong?.();if(e.data!=='pong'){hot.add(r.rid);if(busy)again=true;else later(80)}};
   s.onclose=()=>{clearInterval(w.iv);if(!w.dead){W.delete(r.rid);later(5000+Math.random()*3000)}};s.onerror=()=>{}}
- addEventListener('online',()=>{fails=0;later(200)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){fails=0;later(100)}else if(leader&&tm&&rooms().length)run()});setInterval(()=>{if(!document.hidden)later(100)},300000);
+ addEventListener('online',()=>{fails=0;later(200)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){fails=0;later(100)}else if(leader&&tm&&rooms().length)run()});setInterval(()=>{if(!document.hidden){heat();later(100)}},300000);
 
+ const PV=2; // aumenta quando si aggiunge un tipo di voce tra i propri dispositivi
  // una sola scheda parla con il server; le altre ricevono i dati da lei
  function start(bad){if(!on())return;if(bad)for(const r of rooms()){const F=FLAT[r.kind](r),sh=shOf(r.rid);if(F)for(const k of Object.keys(sh.m))if(!F.has(k)&&sh.m[k][0])delete sh.m[k];sh.since=0;markSh(r.rid)}
-  sweep();const go=()=>{leader=true;later(50);setTimeout(()=>fileCheck().catch(()=>{}),6000)};
+  {const r=self(),sh=r&&shOf(r.rid);if(r&&sh.pv!==PV){sh.pv=PV;sh.since=0;markSh(r.rid)}}
+  sweep();heat();const go=()=>{leader=true;later(50);setTimeout(()=>fileCheck().catch(()=>{}),6000)};
   if(navigator.locks?.request)navigator.locks.request('whole3-sync-'+Vault.me().id,()=>{go();return new Promise(()=>{})}).catch(go);else go()}
  // foto e copertine
  function onFile(id,put){const r=self();if(!r)return;const m=shOf(r.rid).m;m['p/'+id]=[put?'f':'',now(),st().dev,1];markSh(r.rid);touch()}
@@ -211,8 +225,9 @@ const Sync=(()=>{
  const norm=s=>String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
  async function codeKeys(code){const h=await S$().importKey('raw',te.encode(norm(code)),'HKDF',false,['deriveBits','deriveKey']);const p=i=>({name:'HKDF',hash:'SHA-256',salt:te.encode('whole-invito'),info:te.encode(i)});
   return{iid:b64u(await S$().deriveBits(p('id'),h,128)),key:await S$().deriveKey(p('key'),h,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}}
- async function invite(rid,role,extra,ttl){const r=room(rid),code=newCode(),{iid,key}=await codeKeys(code),inv=b64u(rnd(32));await api(r,'newinvite',{h:await sha(inv),role,ttl});
-  await post(`i/${iid}/put`,{v:await seal(key,{kind:r.kind,rid,key:r.key,inv,role,...extra}),ttl});return code}
+ const mint=async(rid,role,extra,ttl)=>{const r=room(rid),inv=b64u(rnd(32));await api(r,'newinvite',{h:await sha(inv),role,ttl});return{kind:r.kind,rid,key:r.key,inv,role,...extra}};
+ async function wrap(p,ttl){const code=newCode(),{iid,key}=await codeKeys(code);await post(`i/${iid}/put`,{v:await seal(key,p),ttl});return code}
+ const invite=async(rid,role,extra,ttl)=>wrap(await mint(rid,role,extra,ttl),ttl);
  async function peek(code){if(norm(code).length!==20)throw new SErr('code');const{iid,key}=await codeKeys(code);let v;try{({v}=await post(`i/${iid}/get`,{}))}catch(e){throw e.code==='sync_gone'?new SErr('code'):e}try{return await unseal(key,v)}catch(e){throw new SErr('code')}}
  async function enter(p,name){const r={rid:p.rid,key:p.key,tok:b64u(rnd(32)),kind:p.kind,role:p.role};const o=await api(r,'join',{inv:p.inv,name:await encName(r,name)});return{...r,role:o.role}}
  async function create(kind,extra,name){const r={rid:b64u(rnd(16)),key:b64u(rnd(32)),tok:b64u(rnd(32)),kind,role:'owner',...extra};await api(r,'create',{name:await encName(r,name)});return r}
@@ -224,7 +239,7 @@ const Sync=(()=>{
  // dal nuovo dispositivo: prima si controlla la password e si scarica tutto, poi si crea l'account qui
  async function linkDevice(code,pw,stay){const p=await peek(code);if(p.kind!=='self')throw new SErr('kind');const master=await Vault.passOpen(p.acc,pw);const r={...await enter(p,devName()),...(p.noSal?{noSal:1}:{}),sal:p.sal};
   const x=await exchange(r);await Vault.passStart(p.acc,master,stay);storeFill(new Map());keep(r);setSt(n=>{n.cons=p.cons});await take(r,x);await Vault.flush()}
- async function leaveAll(everywhere){const jobs=[];for(const r of rooms())if(r.kind==='self')jobs.push([r,everywhere?'destroy':'leave']);else if(everywhere||!self())jobs.push([r,r.kind==='acc'?'destroy':'leave']);
+ async function leaveAll(everywhere){const jobs=[];for(const r of rooms())if(r.kind==='self')jobs.push([r,everywhere?'destroy':'leave']);else if(everywhere||!self())jobs.push([r,r.kind==='acc'||r.kind==='ct'?'destroy':'leave']);
   for(const[r,op]of jobs)try{await api(r,op)}catch(e){if(!/removed|gone/.test(e.code))await Vault.todoPut(r.rid,{rid:r.rid,tok:r.tok,op})}}
  // richieste di cancellazione rimaste in sospeso senza rete, anche di account già eliminati da qui
  async function sweep(){if(!on())return;try{for(const j of await Vault.todoAll())try{await api(j,j.op);await Vault.todoDel(j.rid)}catch(e){if(/removed|gone/.test(e.code))await Vault.todoDel(j.rid)}}catch(e){}}
@@ -234,21 +249,47 @@ const Sync=(()=>{
   // il dispositivo tolto conosceva anche le chiavi d'accesso a gruppi e conti: le cambio, e i miei altri dispositivi ricevono quelle nuove
   for(const r of rooms())if(r.kind!=='self'){const tok=b64u(rnd(32));await api(r,'token',{h:await sha(tok)});setSt(n=>{n.rooms[r.rid].tok=tok})}run()}
 
+ // ===== rubrica: il primo codice crea anche un canale con la persona; da lì in poi gli inviti le arrivano da soli
+ const WEEK=7*864e5,me40=()=>T(Vault.me().name,40);
+ const pid=()=>{if(!TK.test(cfg.pid||'')){cfg={...cfg,pid:b64u(rnd(16))};putCfg()}return cfg.pid};
+ const setCt=(rid,fn)=>{fn(CT(rid));mark('_syncx:'+rid)};
+ const contacts=()=>rooms().filter(r=>r.kind==='ct').map(r=>({...r,...CT(r.rid),them:CT(r.rid).n[other(r)]})).filter(c=>c.them).sort((a,b)=>a.them.name.localeCompare(b.them.name,'it'));
+ // inviti ricevuti e ancora da accettare
+ const offers=()=>contacts().flatMap(c=>Object.entries(c.o).filter(([,o])=>o.from!==c.side&&o.p&&o.exp>now()&&!room(o.rid)).map(([id,o])=>({ct:c.rid,id,from:c.them.name,kind:o.kind,role:o.p.role,label:o.p.label})));
+ // a che punto è una persona rispetto a un mio gruppo o conto: '' mai invitata · 'attesa' · 'si' · 'no'
+ const offerState=(c,rid)=>{const o=Object.values(c.o).filter(o=>o.rid===rid).sort((a,b)=>b.t-a.t)[0];return!o?'':o.esito||(o.exp>now()?'attesa':'')};
+ async function newContact(){const r=await create('ct',{side:'a',exp:now()+WEEK+36e5},Vault.me().name);keep(r);setCt(r.rid,c=>{c.n.a={name:me40(),pid:pid()}});return mint(r.rid,'owner',{},WEEK)}
+ // il canale di un codice mai usato si cancella dopo la scadenza; gli inviti scaduti spariscono
+ async function stale(r){const c=CT(r.rid);if(r.side==='a'&&!c.n.b&&r.exp&&r.exp<now()){await api(r,'destroy');return forget(r.rid)}
+  for(const[id,o]of Object.entries(c.o))if(o.from===r.side&&o.p&&o.exp<now()){setCt(r.rid,c=>{delete c.o[id]});diff();again=true}}
+ // chi usa un codice entra anche nel canale di chi lo ha invitato, se non è già in rubrica
+ async function enterContact(p){if(!isObj(p.ct)||p.ct.kind!=='ct'||!/^[\w-]{22}$/.test(p.ct.rid)||p.pid===pid())return null;const ex=contacts().find(c=>c.them.pid&&c.them.pid===p.pid);if(ex)return ex.rid;
+  const r={...await enter(p.ct,Vault.me().name),kind:'ct',side:'b'},x=await exchange(r);keep(r);await take(r,x);setCt(r.rid,c=>{c.n.b={name:me40(),pid:pid()};c.n.a=c.n.a||{name:T(p.from,40)||'?',pid:p.pid||''}});onChange();return r.rid}
+ // la persona è entrata con un codice: resta in rubrica, e si sa che è già dentro
+ async function remember(p){try{const c=await enterContact(p);if(c)setCt(c,x=>{x.o[uid()]={from:other(room(c)),rid:p.rid,kind:p.kind,t:now(),esito:'si'}});touch()}catch(e){console.warn('rubrica',e?.code||e?.name)}}
+ async function offer(ct,kind,ref,role){const c=room(ct),r=byRef(kind,ref);if(!c||!r)throw new SErr('gone');const p=await mint(r.rid,role,{label:nameOf(r),...(kind==='grp'?{ref}:{})},WEEK);
+  setCt(ct,x=>{for(const[id,o]of Object.entries(x.o))if(o.rid===r.rid)delete x.o[id];x.o[uid()]={from:c.side,rid:r.rid,kind,t:now(),exp:now()+WEEK,p}});onChange();await run();if(room(ct)&&dirty(ct).length)await run();return!room(ct)||!dirty(ct).length}
+ const offerGet=(ct,id)=>{const r=room(ct),o=r&&CT(ct).o[id];return o?.p&&o.from!==r.side?{...o.p,from:CT(ct).n[o.from]?.name||''}:null};
+ function offerEnd(ct,id,esito){if(!room(ct)||!CT(ct).o[id])return;setCt(ct,c=>{const{p,exp,...o}=c.o[id];c.o[id]={...o,esito}});onChange();touch()}
+ const contactCode=async()=>wrap({kind:'ct',ct:await newContact(),pid:pid(),from:me40()},WEEK);
+ async function dropContact(rid){await api(room(rid),'destroy').catch(e=>{if(!/removed|gone/.test(e.code))throw e});forget(rid)}
+
  // ===== gruppi e conti
  const byRef=(kind,ref)=>rooms().find(r=>r.kind===kind&&r.ref===ref)||null;
  async function shareGroup(gid){const g=(kbS()?.grp||[]).find(g=>g.id===gid),me=g?.mem.find(m=>m.me);if(!g||!me||g.sh)return;const r=await create('grp',{ref:gid,label:T(g.name,60)},Vault.me().name);keep(r);
   finMut(S=>{const x=S.grp.find(g=>g.id===gid);x.sh=r.rid;x.me=me.id;x.nick=x.nick||Vault.me().name});onChange();await run()}
- const groupCode=gid=>{const r=byRef('grp',gid);return invite(r.rid,'edit',{ref:gid,label:nameOf(r),from:T(Vault.me().name,40)},7*864e5)};
+ const groupCode=async gid=>{const r=byRef('grp',gid),p=await mint(r.rid,'edit',{ref:gid,label:nameOf(r),from:me40()},WEEK);return wrap({...p,ct:await newContact(),pid:pid()},WEEK)};
  async function joinGroup(p,pick){if((kbS()?.grp||[]).some(g=>g.id===p.ref&&g.sh))throw new SErr('already');const r={...await enter(p,Vault.me().name),ref:p.ref,label:T(p.label,60)};let done=false;
   try{const x=await exchange(r),P=x.L.filter(y=>/^p\//.test(y.k)&&y.v&&!y.v.u&&ID(y.k.slice(2))).map(y=>[y.k.slice(2),T(y.v.name,40)]);const c=await pick(P,T(p.label,60));if(!c)return false;const me=c.id||uid();
    finMut(S=>{const old=(S.grp=S.grp||[]).find(g=>g.id===p.ref);const g={id:p.ref,name:T(p.label,60)||'Gruppo',mem:[{id:me,name:'Io',me:true}],exp:[],set:[],link:!!c.link,acc:c.link?(S.acc.find(a=>a.type!=='persona'&&!a.closed)||{}).id||null:null,created:today(),sh:r.rid,me,nick:P.find(x=>x[0]===me)?.[1]||T(Vault.me().name,40)};if(old)S.grp[S.grp.indexOf(old)]=g;else S.grp.push(g)},kbDef());
-   keep(r);shOf(r.rid);await take(r,{...x,L:x.L.filter(y=>y.k!=='p/'+me)});done=true;onChange();await run();return true}finally{if(!done)api(r,'leave').catch(()=>{})}}
+   keep(r);shOf(r.rid);await take(r,{...x,L:x.L.filter(y=>y.k!=='p/'+me)});done=true;await remember(p);onChange();await run();return true}finally{if(!done)api(r,'leave').catch(()=>{})}}
  async function leaveGroup(gid){const r=byRef('grp',gid);await api(r,'leave').catch(e=>{if(!/removed|gone/.test(e.code))throw e});forget(r.rid);paint()}
- async function accountCode(aid,role){let r=byRef('acc',aid);if(!r){r=await create('acc',{ref:aid},Vault.me().name);keep(r);onChange();await run()}return invite(r.rid,role,{label:nameOf(r),from:T(Vault.me().name,40)},7*864e5)}
+ async function shareAccount(aid){if(byRef('acc',aid))return;keep(await create('acc',{ref:aid},Vault.me().name));onChange();await run()}
+ async function accountCode(aid,role){await shareAccount(aid);const r=byRef('acc',aid),p=await mint(r.rid,role,{label:nameOf(r),from:me40()},WEEK);return wrap({...p,ct:await newContact(),pid:pid()},WEEK)}
  async function unshareAccount(aid){const r=byRef('acc',aid);await api(r,'destroy').catch(e=>{if(!/removed|gone/.test(e.code))throw e});forget(r.rid)}
- async function joinAccount(p){if(room(p.rid))throw new SErr('already');const r={...await enter(p,Vault.me().name),kind:'ext',label:T(p.label,60),from:T(p.from,40)};const x=await exchange(r);keep(r);await take(r,x);onChange();await run()}
+ async function joinAccount(p){if(room(p.rid))throw new SErr('already');const r={...await enter(p,Vault.me().name),kind:'ext',label:T(p.label,60),from:T(p.from,40)};const x=await exchange(r);keep(r);await take(r,x);await remember(p);onChange();await run()}
  async function leaveExt(rid){await api(room(rid),'leave').catch(e=>{if(!/removed|gone/.test(e.code))throw e});forget(rid);paint()}
  function extPut(rid,id,v){const r=room(rid),x=X(rid);if(r?.role!=='edit'&&r?.role!=='owner')return false;if(x.t[id]?.l)return false;if(v)x.t[id]=v;else delete x.t[id];mark('_syncx:'+rid);touch();return true}
  const extList=()=>rooms().filter(r=>r.kind==='ext').map(r=>({...r,...X(r.rid)}));
- return{on,info,self,rooms,room,byRef,start,touch,run,onFile,enable,disable,pairCode,linkDevice,leaveAll,sweep,members,removeMember,setRole:(rid,id,role)=>api(room(rid),'role',{id,role}),peek,shareGroup,groupCode,joinGroup,leaveGroup,accountCode,unshareAccount,joinAccount,leaveExt,extPut,extList,part:()=>!!self()?.noSal,setHealth,healthOn,SALUTE,
+ return{contacts,offers,offerState,offer,offerGet,offerEnd,enterContact,contactCode,dropContact,shareAccount,heat,on,info,self,rooms,room,byRef,start,touch,run,onFile,enable,disable,pairCode,linkDevice,leaveAll,sweep,members,removeMember,setRole:(rid,id,role)=>api(room(rid),'role',{id,role}),peek,shareGroup,groupCode,joinGroup,leaveGroup,accountCode,unshareAccount,joinAccount,leaveExt,extPut,extList,part:()=>!!self()?.noSal,setHealth,healthOn,SALUTE,
   get notice(){return notice},set onChange(f){onChange=f}}})();

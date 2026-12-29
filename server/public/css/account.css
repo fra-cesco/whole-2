@@ -52,6 +52,9 @@ html.gated{overflow:hidden}
 .prd .two{align-items:end}
 .prg{border:0;padding:0;margin:0;min-width:0}.prg legend{font-size:14px;color:var(--mut);font-weight:600;margin-bottom:6px}
 #pr-msg:empty{display:none}
+/* automazioni per iPhone */
+#au-msg:empty,#au-dove:empty{display:none}#au-tel{justify-self:start}
+.aub{display:grid;gap:12px;padding:2px 0 14px}.aub ol{margin:0;padding-left:22px;display:grid;gap:10px}.aub q{font-weight:600}.aub li .btn{margin-top:6px}
 .alist{margin:0;padding-left:20px;display:grid;gap:6px}
 /* iniziale dell'account nelle barre */
 .av{display:inline-grid!important;place-items:center;width:28px!important;height:28px!important;border-radius:50%!important;background:var(--ink);color:var(--bg);font:700 13px/1 var(--disp);font-style:normal;flex:none}

@@ -17,6 +17,8 @@ Tiene aggiornati i dispositivi di una persona, i gruppi di spesa e i conti condi
 
 Una stanza non contiene il nome dell'account né dice quali altre stanze usa la stessa persona. Chi gestisce la rete potrebbe però intuirlo dagli indirizzi IP. Non ci sono notifiche push, statistiche né registri delle richieste (`observability` spento).
 
+Anche ogni persona della rubrica è una stanza: contiene, cifrati, i due nomi, un identificativo casuale per persona e gli inviti. Un codice mai usato lascia una stanza vuota, che l'app elimina dopo 7 giorni.
+
 ## Dove e per quanto
 - I Durable Object sono creati con giurisdizione `eu`: archivio ed esecuzione restano nell'Unione europea. Il primo punto di ingresso della rete può essere altrove.
 - Codici di invito: 30 minuti per un dispositivo, 7 giorni per gruppi e conti, una volta sola.

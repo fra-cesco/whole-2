@@ -41,7 +41,7 @@ function run(){var a=runRec(),b=runInt();return a||b}
 function runRec(){var ch=false;S.rec.forEach(function(r){r.n=r.n||0;var d,g=0;
   while((d=recDate(r,r.n))<=today&&g++<400){var net=r.amt,note=r.name;
     if(r.kind==="interessi"){net=r.amt*(1-(r.tax==null?26:r.tax)/100);note=r.name+" (lordo "+eur.format(r.amt)+")"}
-    if(!S.tx.some(function(x){return x.rid===r.id&&x.date===d})){var nt={id:"r-"+r.id+"-"+d,date:d,type:r.dir,amt:Math.round(net*100)/100,acc:r.acc,cat:r.cat,note:note,auto:1,rid:r.id};S.tx.push(nt);var k0=S.tx.length;perks(nt);S.tx.slice(k0).forEach(function(x,i){if(!x.oid)x.id=nt.id+"-p"+i})}r.n++;ch=true}});return ch}
+    if(!S.tx.some(function(x){return x.rid===r.id&&x.date===d})){var nt={id:"r-"+r.id+"-"+d,date:d,type:r.dir,amt:Math.round(net*100)/100,acc:r.acc,cat:r.cat,note:note,auto:1,rid:r.id};if(r.san){nt.san=r.san;if(r.sanq)nt.sanq=r.sanq}S.tx.push(nt);var k0=S.tx.length;perks(nt);S.tx.slice(k0).forEach(function(x,i){if(!x.oid)x.id=nt.id+"-p"+i})}r.n++;ch=true}});return ch}
 
 function idate(a,n){var s=a.istart,f=(a.fee||{}).ifreq||"m";if(f==="d"||f==="w"){var d=new Date(s+"T00:00");d.setDate(d.getDate()+n*(f==="d"?1:7));return iso(d)}return addM(s,n*(f==="m"?1:12))}
 function balAt(a,d){var b=+a.bal||0;S.tx.forEach(function(t){if(t.date>d)return;if(t.type==="in"&&t.acc===a.id)b+=t.amt;else if(t.type==="out"&&t.acc===a.id)b-=t.amt;else if(t.type==="tr"){if(t.acc===a.id)b-=t.amt;if(t.to===a.id)b+=t.amt}});return b}
@@ -493,7 +493,7 @@ function render(skipAcc){balC=null;today=iso(new Date());if(subFlag)closeSheet()
   $("fM").innerHTML='<option value="">Tutti i mesi</option>'+Object.keys(ms).sort().reverse().map(function(k){return '<option value="'+k+'"'+(k===fm?" selected":"")+'>'+k+'</option>'}).join("");
   var tx=txNew().filter(function(t){return(!fm||t.date.slice(0,7)===fm)&&(!fq||((t.note||"")+" "+txTags(t).map(function(x){return "#"+x}).join(" ")+" "+t.cat+" "+(t.sub||"")+" "+(t.who||"")+" "+accName(t.acc)).toLowerCase().indexOf(fq)>=0)}).sort(function(a,b){return so==="a"?b.amt-a.amt:so==="n"?(a.note||a.cat).localeCompare(b.note||b.cat,"it"):b.date.localeCompare(a.date)}).slice(0,150);
   $("lTx").innerHTML=tx.length?tx.map(function(t){var tr=t.type==="tr",sg=t.type==="in"?"+":tr?"":"−";
-    var sub=fmtD(t.date)+' · '+(tr?esc(accName(t.acc))+" → "+esc(accName(t.to)):esc(accName(t.acc))+' · '+esc(t.cat)+(t.sub?" › "+esc(t.sub):"")+(t.who&&mem().length>1?" · "+esc(t.who):""))+(t.auto?' · automatico':'')+(t.fx?' · '+String(t.fx.a.toFixed(2)).replace('.',',')+' '+esc(t.fx.c):'')+((t.tags||[]).length?' · '+t.tags.map(function(x){return '#'+esc(x)}).join(' '):'')+(t.ph?' · 📷':'');
+    var sub=fmtD(t.date)+' · '+(tr?esc(accName(t.acc))+" → "+esc(accName(t.to)):esc(accName(t.acc))+' · '+esc(t.cat)+(t.sub?" › "+esc(t.sub):"")+(t.who&&mem().length>1?" · "+esc(t.who):""))+(t.auto?' · automatico':'')+(t.fx?' · '+String(t.fx.a.toFixed(2)).replace('.',',')+' '+esc(t.fx.c):'')+((t.tags||[]).length?' · '+t.tags.map(function(x){return '#'+esc(x)}).join(' '):'')+(t.ph?' · 📷':'')+sanTag(t);
     return '<div class="row tap" data-row="'+t.id+'"><span class="ent">'+ti(t)+'<span>'+esc(t.note||t.sub||t.cat)+'<small>'+sub+'</small></span></span><span style="display:flex;gap:8px;align-items:center"><b class="amt '+(t.type==="in"?"inc":tr?"trf":"out")+'">'+sg+eur.format(t.amt)+'</b><button class="x" data-d="'+t.id+'" aria-label="Elimina">✕</button></span></div>'}).join(""):'<p class="empty">Ancora nessun movimento.</p>';
 
   $("lRec").innerHTML=S.rec.length?S.rec.map(function(r){return '<div class="row"><span class="ent">'+ri(r)+'<span>'+esc(r.name)+'<small>'+FREQ[r.freq]+' · prossima '+fmtD(recDate(r,r.n||0))+' · '+esc(accName(r.acc))+'</small></span></span><span style="display:flex;gap:8px;align-items:center"><b class="amt '+(r.dir==="in"?"inc":"out")+'">'+(r.dir==="in"?"+":"−")+eur.format(r.amt)+'</b><button class="x" data-e="'+r.id+'" aria-label="Modifica">'+I("pencil",16)+'</button><button class="x" data-r="'+r.id+'" aria-label="Elimina">✕</button></span></div>'}).join(""):'<p class="empty">Nessuna regola. Aggiungi stipendio, abbonamenti e utenze.</p>';
@@ -592,7 +592,7 @@ $("fTx").onsubmit=function(e){e.preventDefault();var a=parseFloat($("mAmt").valu
   else{var nt={id:uid(),date:d,type:kind,amt:a,acc:acc,cat:$("mCat").value,sub:$("mSub").value,who:$("mWho").value,note:note};S.tx.push(nt);perks(nt);if(kind==="out"&&!$("wSpic").hidden&&$("mSpic").checked){var sA=$("spAcc").value,sS=+$("spStep").value,sR=Math.round((Math.ceil(a/sS-1e-9)*sS-a)*100)/100;if(sA&&sR>=0.01)S.tx.push({id:uid(),date:d,type:"tr",amt:sR,acc:acc,to:sA,cat:"Spiccioli accantonati",note:"Spicci di "+(note||$("mCat").value)})}}
   $("mAmt").value="";$("mNote").value="";save();render()};
 $("fRec").onsubmit=function(e){e.preventDefault();if(!(parseFloat($("rAmt").value)>0)){$("rHint").textContent="Scrivi un importo maggiore di zero.";subFlag=false;return}var k=KIND[$("rKind").value];var nr={id:editRec||uid(),name:$("rName").value.trim(),kind:$("rKind").value,dir:k[0],amt:parseFloat($("rAmt").value),acc:$("rAcc").value,cat:$("rCat").value,freq:$("rFreq").value,start:$("rStart").value,tax:isNaN(parseFloat($("rTax").value))?26:parseFloat($("rTax").value),n:0};
-  if(editRec){var ix=S.rec.findIndex(function(x){return x.id===editRec});if(ix>=0)S.rec[ix]=nr}else S.rec.push(nr);
+  if(editRec){var ix=S.rec.findIndex(function(x){return x.id===editRec});if(ix>=0){var o0=S.rec[ix];if(o0.san&&o0.cat===nr.cat&&o0.name===nr.name){nr.san=o0.san;if(o0.sanq)nr.sanq=o0.sanq}S.rec[ix]=nr}}else S.rec.push(nr);
   var wasEdit=!!editRec;resetRec();run();save();render();if(wasEdit)closeSheet()};
 $("aType").addEventListener("change",function(){$("wAFido").hidden=this.value==="contanti";if(this.value==="contanti")$("aFido").value=""});
 $("fAcc").onsubmit=function(e){e.preventDefault();var at=$("aType").value,af=at==="contanti"?0:parseFloat($("aFido").value)||0,afee={};if(af){if(at==="corrente")afee.fido=af;if(at==="credito")afee.limite=af}S.acc.push({id:uid(),name:$("aName").value.trim(),own:$("aOwn").value,type:at,bal:parseFloat($("aBal").value)||0,fee:afee});$("aFido").value="";$("aName").value="";save();render()};
@@ -1324,6 +1324,27 @@ onFin("submit",function(e){if(e.target.id==="fTx"){var tg=tagsParse($("mTags").v
       if(fx){var m=nw.filter(function(t){return t.type!=="tr"})[0]||nw[0];m.fx=fx;S.fx=S.fx||{};S.fx[fx.c]=fx.r}fxReset();save();render()},0)}
   if(e.target.id==="fEdit"){var id=editTx,tg2=tagsParse($("eTags").value);setTimeout(function(){var t=S.tx.filter(function(x){return x.id===id})[0];if(!t)return;if(tg2.length)t.tags=tg2;else delete t.tags;save();render()},0)}},true);
 var _rTg=render;render=function(a){_rTg(a);$("tagList").innerHTML=tagStats().map(function(g){return '<option value="'+esc(g.k)+'">'}).join("")};
+/* ===== Spese sanitarie: tipo di prodotto (t.san) e parte detraibile di uno scontrino misto (t.sanq). Regole in js/features/detrazioni.js ===== */
+var W8=window.WHOLE,sanTouch=false;
+function sanTag(t){if(t.type!=="out"||!(W8.sanCat(t.cat))||W8.sanBloc(t))return"";var k=W8.sanDi(t);return k==="no"?" · non detraibile":k==="mix"?" · detraibile in parte":""}
+function sanBox(p){return '<div class="full" id="'+p+'SanW" hidden><label>Detraibile nel 730?<select id="'+p+'San"><option value="">Da indicare</option>'+Object.keys(W8.san).map(function(k){return '<option value="'+k+'">'+esc(W8.san[k])+'</option>'}).join("")+'</select></label><label id="'+p+'SanQW" style="margin-top:8px" hidden>Parte detraibile (€)<input id="'+p+'SanQ" type="number" step="0.01" min="0" inputmode="decimal"></label><p class="hint" id="'+p+'SanH" style="margin-top:4px"></p></div>'}
+$("subGrid").insertAdjacentHTML("afterend",sanBox("m"));$("wECat").insertAdjacentHTML("afterend",sanBox("e"));
+function sanShow(p,on){$(p+"SanW").hidden=!on;var k=$(p+"San").value,mx=on&&k==="mix";$(p+"SanQW").hidden=!mx;$(p+"SanQ").required=mx;
+  $(p+"SanH").textContent=k==="mix"?"Somma solo farmaci e dispositivi medici dello scontrino.":k==="no"?"Non entra nel totale del 730, nemmeno con la ricetta.":k?"Conserva lo scontrino o la fattura con il codice fiscale.":"Guarda lo scontrino: indica se è un farmaco o un dispositivo medico. Finché non scegli, la spesa conta come detraibile."}
+function sanUpd(){var on=kind==="out"&&W8.sanCat($("mCat").value);if(on&&!sanTouch)$("mSan").value=W8.sanP($("mNote").value+" "+$("mSub").value);sanShow("m",on)}
+function sanClear(){sanTouch=false;$("mSan").value="";$("mSanQ").value="";sanUpd()}
+function sanSet(t,k,q){if(k)t.san=k;else delete t.san;if(k==="mix"&&q>0)t.sanq=Math.min(t.amt,Math.round(q*100)/100);else delete t.sanq}
+var _bsS=buildSub;buildSub=function(){_bsS();sanUpd()};var _bgS=buildSubGrid;buildSubGrid=function(){_bgS();sanUpd()};
+var _osSan=openSheet;openSheet=function(id){if(id==="c-tx"&&!$("mAmt").value)sanClear();_osSan(id)};
+$("mNote").addEventListener("input",sanUpd);
+onFin("change",function(e){var id=e.target.id;if(id==="mSan"){sanTouch=true;sanUpd()}else if(id==="mCat"||id==="mSub")sanUpd();else if(id==="eSan"||id==="eCat"){var t=S.tx.filter(function(x){return x.id===editTx})[0];sanShow("e",!!t&&t.type==="out"&&W8.sanCat($("eCat").value)&&!W8.sanBloc(t))}});
+onFin("click",function(e){if(e.target.closest&&e.target.closest("[data-et]"))setTimeout(function(){var t=S.tx.filter(function(x){return x.id===editTx})[0];if(!t)return;$("eSan").value=t.type==="out"&&W8.sanCat(t.cat)?W8.sanDi(t):"";$("eSanQ").value=t.sanq||"";sanShow("e",t.type==="out"&&W8.sanCat(t.cat)&&!W8.sanBloc(t))},0)});
+onFin("submit",function(e){var k,q;
+  if(e.target.id==="fTx"&&!$("mSanW").hidden){k=$("mSan").value;q=parseFloat($("mSanQ").value)||0;var tot=parseFloat($("mAmt").value)||0,c=$("mCat").value,n0=S.tx.length,r0=S.rec.length;
+    setTimeout(function(){var nw=S.tx.slice(n0).filter(function(t){return t.type==="out"&&t.cat===c&&!t.auto&&!t.gx});if(!nw.length)return;
+      nw.forEach(function(t){sanSet(t,k,tot>0?q*t.amt/tot:q)});S.rec.slice(r0).forEach(function(r){if(k)r.san=k;if(k==="mix"&&q>0)r.sanq=q});sanClear();save();render()},0)}
+  if(e.target.id==="fEdit"){var id=editTx,on=!$("eSanW").hidden;k=$("eSan").value;q=parseFloat($("eSanQ").value)||0;
+    setTimeout(function(){var t=S.tx.filter(function(x){return x.id===id})[0];if(!t||W8.sanBloc(t))return;var a=W8.sanDi(t)+"|"+(t.sanq||"");if(on||t.san)sanSet(t,on?k:"",q);if(a!==W8.sanDi(t)+"|"+(t.sanq||""))W8.sanReset(id);save();render()},0)}},true);
 /* ===== Foto dello scontrino: compressa e salvata cifrata nel Vault dell'account (chiave = id movimento); t.ph = 1 ===== */
 var phPend=null;
 function phPut(id,d){return Vault.filePut(id,d)}

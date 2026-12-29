@@ -84,7 +84,7 @@ $('bk-go').addEventListener('click',()=>{const t=$('bk-txt').value.trim();if(!t)
 // ===== schermata
 const bkMsg=(t,bad)=>{$('bk-msg').textContent=t;$('bk-msg').classList.toggle('warn',!!bad)};
 const acMsg=(t,bad)=>{$('ac-msg').textContent=t;$('ac-msg').classList.toggle('warn',!!bad)};
-async function accRender(){if(!ready||$('v-acc').hidden)return;promRender();syRender();const me=Vault.me();$('ac-title').textContent=me.name;$('ac-since').textContent='Account creato il '+fdate(ymd(new Date(me.created)))+' · '+(items.size===1?'1 voce salvata':items.size+' voci salvate')+' su questo dispositivo.';
+async function accRender(){if(!ready||$('v-acc').hidden)return;promRender();autoRender();syRender();const me=Vault.me();$('ac-title').textContent=me.name;$('ac-since').textContent='Account creato il '+fdate(ymd(new Date(me.created)))+' · '+(items.size===1?'1 voce salvata':items.size+' voci salvate')+' su questo dispositivo.';
  const n=bkNext();$('bk-state').textContent=bkWhen();$('bk-state').className='big2'+(bkDue()?' warn':'');$('bk-next').textContent=!n?'Nessun promemoria: lo fai tu quando vuoi.':bkDue()?'È ora di farne uno nuovo.':'Il prossimo è previsto per il '+fdate(n)+'.';
  if(document.activeElement!==$('bk-ev'))$('bk-ev').value=String(bkEvery());if(document.activeElement!==$('ac-name'))$('ac-name').value=me.name;
  $('pin-state').textContent=C('pin',null)?'Attivo: WHOLE chiede il PIN quando lo apri e quando torni dopo più di un minuto.':'Non attivo. Con il PIN chi prende in mano il tuo dispositivo sbloccato non vede i tuoi dati.';$('pin-off').hidden=!C('pin',null);$('pin-set').textContent=C('pin',null)?'Cambia PIN':'Attiva il PIN';
