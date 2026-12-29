@@ -1,0 +1,41 @@
+/* WHOLE 3.0 · turni, ferie e ponti. Il rosso è quello dei festivi sui calendari di carta; il resto usa il colore dell'area */
+:root{--rosso:light-dark(#b91c26,#ff9a94)}
+.tuh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.tuh .btn{min-width:44px}
+.box .tuh h3{margin:0;flex:1;font-size:18px;color:var(--ink);text-transform:capitalize}
+.tuw,.tud{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.tuw{font-size:13px;color:var(--mut);margin-bottom:4px}
+.tud button{display:grid;align-content:center;justify-items:center;gap:2px;min-height:56px;padding:4px 0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);line-height:1.15}
+.tud button b{font-weight:600;font-size:15px}
+.tud .rosso b{color:var(--rosso)}
+.tud .oggi{border:2px solid var(--ink)}
+.tud button[aria-pressed=true]{outline:3px solid var(--car);outline-offset:1px}
+.tud i{font-style:normal;font-weight:700;font-size:13px;padding:1px 6px;border-radius:7px;background:color-mix(in srgb,var(--car) 20%,var(--card));max-width:100%;overflow:hidden}
+.tud i.as,.pog .as,.k.as{background:var(--ink);color:var(--bg)}
+.tud i.rp{background:none;color:var(--mut)}
+.tud sup{line-height:0}
+.box .tul{margin:10px 0}
+.tue{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}
+.tue h4{margin:0;font-size:17px}
+.tue [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.box .tub{margin:12px 0}
+.poi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;max-width:480px;margin-bottom:10px}
+.poi label{display:grid;gap:4px;align-content:end;font-size:14px}
+.box.po{display:grid;gap:12px;align-content:start}
+.po .pos2{font-size:19px;line-height:1.4}
+.pol{list-style:none;margin:0;padding:0}
+.pol li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.pol li>div{display:grid;gap:2px;min-width:0}
+.pol .btn{flex:none}
+.po summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.po summary::before{content:"›";margin-right:8px;font-size:20px;transition:transform .15s}
+.po [open]>summary::before{transform:rotate(90deg)}
+.pom{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:20px;margin-top:12px}
+.pom>div>b{text-transform:capitalize}
+.pog{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:6px;text-align:center;font-size:13px}
+.pog span,.k{padding:4px 0;border-radius:7px}
+.k{display:inline-block;min-width:26px;text-align:center;margin-left:8px}
+.pog .rosso,.k.rosso{color:var(--rosso);font-weight:800}
+.pog .no,.k.no{color:var(--mut);background:color-mix(in srgb,var(--mut) 12%,transparent)}
+.pog .su,.k.su{box-shadow:inset 0 0 0 2px var(--car);font-weight:700}
+@media(max-width:380px){.tud,.tuw{gap:2px}.box.tuc{padding-inline:8px}}

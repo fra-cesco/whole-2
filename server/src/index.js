@@ -85,7 +85,7 @@ export class Room extends DurableObject{
 
 export default{async fetch(rq,env){
  if(rq.method==='OPTIONS')return new Response(null,{status:204,headers:CORS});
- const p=new URL(rq.url).pathname,m=/^\/v1\/([ri])\/([\w-]{22})\/([a-z]{2,12})$/.exec(p);if(!m)return p==='/'?new Response('WHOLE sync',{headers:CORS}):J({err:'path'},404);
+ const p=new URL(rq.url).pathname,m=/^\/v1\/([ri])\/([\w-]{22})\/([a-z]{2,12})$/.exec(p);if(!m)return p==='/'?(env.ASSETS?env.ASSETS.fetch(new Request(new URL('/index.html',rq.url))):new Response('WHOLE sync',{headers:CORS})):J({err:'path'},404);
  const ws=rq.headers.get('upgrade')==='websocket';if(ws?m[3]!=='live':rq.method!=='POST')return J({err:'method'},405);
  if(+(rq.headers.get('content-length')||0)>12e6)return J({err:'many'},413);
  const ip=rq.headers.get('cf-connecting-ip')||'x',rl=m[1]==='i'||m[3]==='create'||m[3]==='join'?env.RL_NEW:env.RL_ALL;if(rl&&!(await rl.limit({key:ip})).success)return J({err:'slow'},429);

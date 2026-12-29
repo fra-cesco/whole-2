@@ -30,5 +30,8 @@ Una stanza non contiene il nome dell'account né dice quali altre stanze usa la 
 - La sola lettura è imposta qui, non dall'app.
 - Nessuno può recuperare le chiavi: chi perde tutti i dispositivi riparte da un backup.
 
+## L'app
+`public/` contiene una copia di prova di WHOLE 3.0, servita allo stesso indirizzo del server (`/`). È generata: non si modifica qui. Si prende dai sorgenti di WHOLE 3.0 dopo `node tools/set-sync.js <indirizzo>`, `npm run legal` e `npm run sw`. I percorsi `/v1/…` restano del server.
+
 ## Provarlo in locale
 `npm ci`, poi `npx wrangler dev --var JURISDICTION:` (la giurisdizione non esiste in locale).
