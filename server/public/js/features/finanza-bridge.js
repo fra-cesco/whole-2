@@ -48,9 +48,11 @@ function kbImport(){let na=0,nt=0,nr=0;
    const dir=r.tipo==='Entrata'?'in':'out';S.rec.push({id,name:r.desc||r.cat||'Ricorrente',kind:'',dir,amt:num(r.imp),acc:kbAccId(S,r.conto),cat:kbCat(S,r.cat,dir==='in'),freq:FQ[r.freq]||'m',start:st,n:0});nr++}});
  cfg={...cfg,kbImp:today()};putCfg();render();toast(`Importati in Finanza: ${na} conti, ${nt} movimenti e ${nr} ricorrenti`,false)}
 // spese di un gruppo arrivate da altre persone: il motore registra la mia quota tra i movimenti, anche se la Finanza non è aperta
-let kbPT=null;function kbPend(){clearTimeout(kbPT);kbPT=setTimeout(()=>{if(!ready||!(kbS()?.grp||[]).some(g=>g.pend))return;if(kbApi)return kbApi.gPend();kbLoad(()=>{kbBoot(true);kbApi.gPend()})},50)}
-function kbBoot(bg){if(kbApi)return;let wrap=$('kb-wrap');if(!wrap){wrap=document.createElement('div');wrap.id='kb-wrap';wrap.hidden=!!bg;$('a-extra').after(wrap)}
- kbApi=finBoot(wrap);kbNumWatch(wrap);
+let kbPT=null;function kbPend(){clearTimeout(kbPT);kbPT=setTimeout(()=>{if(!ready||!(kbS()?.grp||[]).some(g=>g.pend))return;if(kbApi)return kbApi.gPend();kbLoad(()=>{kbBoot(true);kbApi?.gPend()})},50)}
+let kbKo=false;
+function kbBoot(bg){if(kbApi||kbKo)return;let wrap=$('kb-wrap');if(!wrap){wrap=document.createElement('div');wrap.id='kb-wrap';wrap.hidden=!!bg;$('a-extra').after(wrap)}
+ try{kbApi=finBoot(wrap)}catch(e){kbKo=true;console.warn('finanza',e);wrap.innerHTML='<p class="note" role="alert">La Finanza non si è aperta: forse i file dell’app su questo dispositivo sono incompleti. I tuoi dati sono al sicuro.<br><small>Dettaglio: '+esc(String(e?.message||e).slice(0,160))+'</small></p><p><button type="button" class="btn" data-appfix>Ripara e riapri</button></p>';return}
+ kbNumWatch(wrap);
  kbApi.onNav(t=>{kbTop();try{kbOnTab(t)}catch(e){}});kbApi.onSave(()=>{kbSave();kbRefreshSoon()});if(!bg)kbGoTab();kbMirror();kbApi.gPend()}
 // riquadro con l'app: il motore (≈270 KB) si scarica solo la prima volta che si apre la Finanza
 let kbLoading=null;
@@ -63,7 +65,7 @@ function kbShow(leaf){const on=!!FIN_TAB[leaf];let wrap=$('kb-wrap');
  if(!wrap){wrap=document.createElement('div');wrap.id='kb-wrap';$('a-extra').after(wrap)}
  wrap.hidden=false;
  if(!kbApi){if(typeof finBoot!=='function'){kbLoad(()=>{const cur=state.area?.k==='finanza'&&!$('v-area').hidden&&curLeaf();if(cur&&FIN_TAB[cur])kbShow(cur)});return}
-   kbBoot()}
+   kbBoot();if(!kbApi)return}
  if(kbPrevLeaf!==leaf){kbPrevLeaf=leaf;kbGoTab()}}
 
 // ===== campi numerici della Finanza: su Android un <input type=number> perde la virgola («3,5» → vuoto o 35).
