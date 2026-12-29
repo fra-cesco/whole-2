@@ -69,7 +69,7 @@ MEDIA.libri.sh.splice(1,0,['In pausa','In pausa']);
 L.libri.f.find(f=>f[0]==='stato')[3].splice(2,0,'In pausa');
 addF('libri','nod',[['formato','Formato','s',['','Cartaceo','Ebook','Audiolibro']],['serie','Serie o saga','t'],['vol','Volume n.','n'],['umore','Atmosfera (es. cupo, divertente)','t'],['ritmo','Ritmo','s',['','Lento','Medio','Veloce']],['avvisi','Avvisi sui contenuti','t']]);
 L.libri.acts=[['Inizia rilettura',x=>x.stato==='Letto',x=>({stato:'In lettura',dal:today(),al:'',let:0,rew:true,storia:[...(x.storia||[]),{dal:x.dal||'',al:x.al||'',voto:x.voto||''}]})],['Metti in pausa',x=>x.stato==='In lettura',()=>({stato:'In pausa'})],['Riprendi',x=>x.stato==='In pausa',()=>({stato:'In lettura'})]];
-addF('film','nod',[['dove','Dove','s',['','Cinema','Streaming','TV','Festival','Altro']],['con','Con chi','t']]);
+addF('film','nod',[['dove','Dove l’hai visto','s',['','Cinema','Streaming','TV','Festival','Altro']],['con','Con chi','t']]);
 L.film.acts=[['Visto oggi',x=>x.stato==='Watchlist'||x.stato==='Da vedere',()=>({stato:'Visto',data:today()})]];
 addF('esami','note',[['aula','Aula o modalità','t'],['ora','Ora','h']]);
 L.esami.cols=[['Countdown',x=>x.stato==='Da sostenere'&&x.data?(x.data<today()?'<span class="mutd">data passata</span>':`<b class="${daysTo(x.data)<14?'warn':''}">${inGg(daysTo(x.data))}</b>`):''],['Studiato',x=>{const m=of('ripasso').filter(r=>r.esame===x.esame).reduce((s,r)=>s+num(r.min),0);return m?n1(m/60)+' h':''}]];
@@ -151,11 +151,9 @@ function mediaImport(leaf,txt){const R=csvParse(txt);if(R.length<2)return'File v
  for(const r of R.slice(1)){let o=null;
   if(leaf==='libri'){const tit=g(r,'title');if(!tit)continue;const sh=g(r,'exclusive shelf','read status').toLowerCase();const st=sh==='read'?'Letto':sh==='currently-reading'?'In lettura':sh==='did-not-finish'?'Abbandonato':sh==='paused'?'In pausa':'Da leggere';
    o={leaf,tit:tit.replace(/\s*\([^)]*#\d+\)\s*$/,''),aut:g(r,'author','authors'),stato:st,pag:num(g(r,'number of pages','pages'))||'',voto:num(g(r,'my rating','star rating'))||'',al:dslash(g(r,'date read','last date read')),dal:dslash(g(r,'date started','start date')),rec:g(r,'my review','review'),tag:g(r,'bookshelves','tags').replace(/\b(read|to-read|currently-reading)\b,?\s*/g,'').replace(/,\s*$/,''),umore:g(r,'moods'),ritmo:{slow:'Lento',medium:'Medio',fast:'Veloce'}[g(r,'pace').toLowerCase()]||'',formato:{paperback:'Cartaceo',hardcover:'Cartaceo',digital:'Ebook',audio:'Audiolibro',kindle:'Ebook'}[g(r,'format','binding').toLowerCase().split(' ')[0]]||'',rew:num(g(r,'read count'))>1||undefined};if(st==='Letto'&&num(o.pag))o.let=num(o.pag)}
-  else if(leaf==='film'){const tit=g(r,'name','title');if(!tit)continue;const d=dslash(g(r,'watched date','date'));const rt=g(r,'rating');o={leaf,tit,anno:g(r,'year'),stato:rt||d?'Visto':'Watchlist',data:d,voto:num(rt)||'',rew:/yes|true/i.test(g(r,'rewatch'))||undefined,tag:g(r,'tags'),rec:g(r,'review')}}
   if(!o)continue;for(const k of Object.keys(o))if(o[k]===''||o[k]===undefined)delete o[k];if(dup(o)){sk++;continue}ex0.push(o);put(uid(),{...o,ts:Date.now()+n},1);n++}
  render();return`Importati ${n}${sk?`, ${sk} già presenti saltati`:''}.`}
 TOOLS.libri=(TOOLS.libri||[]).concat([['Importa da Goodreads o StoryGraph (CSV)',()=>pickFile('.csv,text/csv',t=>toast(mediaImport('libri',t),false))],['Esporta la libreria (CSV)',()=>dlFile('libri.csv','titolo,autore,stato,pagine,voto,inizio,fine\n'+of('libri').map(x=>[x.tit,x.aut,x.stato,x.pag,x.voto,x.dal,x.al].map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv')]]);
-TOOLS.film=(TOOLS.film||[]).concat([['Importa da Letterboxd (diary.csv o watched.csv)',()=>pickFile('.csv,text/csv',t=>toast(mediaImport('film',t),false))]]);
 TOOLS.serietv=[['Scegli a caso cosa iniziare',pick('serietv','Da vedere','La lista da vedere')]];
 
 // ===== Relazioni

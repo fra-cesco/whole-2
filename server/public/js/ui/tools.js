@@ -3,7 +3,7 @@
 const show=h=>{$('out').innerHTML=h;$('out').hidden=false};
 const copy=t=>copyText(t);
 const importer=(help,fn)=>()=>{show(`<label for="imp-t" style="display:grid;gap:6px">${help}<textarea id="imp-t" rows="6"></textarea></label><div class="row" style="margin-top:10px"><button class="btn" type="button" id="imp-go">Importa</button><span class="mutd" id="imp-m"></span></div>`);$('imp-go').onclick=()=>{const n=fn(String($('imp-t').value).split('\n').map(r=>r.split(/[;\t]/).map(s=>s.trim())).filter(r=>r.join('')));$('imp-m').textContent=n+' righe importate';render()}};
-const pick=(leaf,st,lab)=>()=>{const r=of(leaf).filter(x=>stOf(leaf,x)===st);if(!r.length)return show(`${lab} è vuota.`);const x=r[Math.floor(Math.random()*r.length)];show(`Stasera: <b>${esc(x.tit)}</b>${x.aut?' · '+esc(x.aut):''}`)};
+const pick=(leaf,st,lab)=>()=>{const r=of(leaf).filter(x=>stOf(leaf,x)===st);if(!r.length)return show(`${lab} è vuota.`);const x=r[Math.floor(Math.random()*r.length)];show(`Stasera: <b>${esc(x.tit)}</b>${x.aut?' · '+esc(x.aut):''}${x.piat?' · su '+esc(x.piat):''}`)};
 const dnum=s=>{s=String(s||'').replace(/[€\s]/g,'');return num(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s)};
 const ddate=s=>{s=String(s||'').trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];m=s.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);return m&&+m[2]<=12&&+m[1]<=31?(m[3].length===2?'20'+m[3]:m[3])+'-'+p2(+m[2])+'-'+p2(+m[1]):''};
 const TOOLS={
