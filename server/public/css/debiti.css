@@ -1,0 +1,33 @@
+/* WHOLE 3.0 · schede di debiti e mutui, finestra del rimborso anticipato */
+.debl{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.debc{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:var(--sh)}
+.debc header{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.debc h4{margin:0;font-size:18px;overflow-wrap:anywhere}
+.debc p{margin:0}
+.debr b{font-size:26px;line-height:1.1}
+.debc dl,.esr dl{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0}
+.debc dl div,.esr dl div{display:flex;justify-content:space-between;gap:12px}
+.debc dt,.esr dt{min-width:0;color:var(--mut)}
+.debc dd,.esr dd{margin:0;font-weight:600;text-align:end;font-variant-numeric:tabular-nums}
+.debc .row{margin-top:4px}
+.debc .tag{color:var(--ink)}
+.debl+.fh{margin-top:24px}
+.deba .btn{flex:none}
+.debc.chiuso{background:none;box-shadow:none}
+.debd.btn{color:light-dark(color-mix(in oklab,var(--sal) 75%,#000),color-mix(in oklab,var(--sal) 60%,#fff))}
+.deba{list-style:none;margin:0;padding:0;font-size:14px}
+.deba li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+/* a colonna unica i debiti stanno sopra il modulo: Modifica ed Elimina si vedono subito */
+@media(max-width:820px){.leaf.prima>#f{order:1}}
+#dest{border:0;border-radius:20px;padding:0;width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#dest::backdrop{background:rgba(0,0,0,.4)}
+#dest form{display:grid;gap:14px;padding:22px;border:0;box-shadow:none;background:none}
+#dest h3,#dest p{margin:0}
+#dest fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px}
+#dest legend{padding:0;margin-bottom:4px;font-size:14px}
+.esg{display:grid;gap:12px}
+.esg[hidden]{display:none}
+.box.esr{box-shadow:none;background:var(--pan)}
+.esr h4{margin:0 0 10px;font-size:20px}
+#dest input[type=radio]{width:24px;height:24px;min-height:0;margin:0}
+#dest .chk{display:flex;align-items:center;gap:10px;min-height:44px;width:auto}

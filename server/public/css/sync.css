@@ -1,0 +1,15 @@
+/* WHOLE 3.0 · sincronizzazione, gruppi e conti condivisi */
+#p-syn[hidden]{display:none}
+.sylist{list-style:none;margin:0;padding:0;display:grid}
+.sylist li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.sylist li:first-child{border-top:0}
+.sylist small{display:block;color:var(--mut);font-size:14px}
+dialog.syd{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);padding:22px;box-shadow:var(--sh)}
+dialog.syd::backdrop{background:rgba(0,0,0,.45)}
+dialog.syd h2{margin:0 0 6px;font-size:22px}
+dialog.syd h3{margin:18px 0 6px;font-size:17px}
+dialog.syd form{background:none;border:0;box-shadow:none;padding:0;display:grid;gap:12px}
+.sybal{font-family:var(--disp);font-size:34px;font-weight:700;margin:4px 0}
+.sycode{margin:12px 0;font-size:clamp(15px,4.2vw,20px)}
+#fin .sybox{border:1px solid var(--line);border-radius:16px;padding:14px;margin:8px 0 14px;display:grid;gap:8px}
+#fin .sybox p{margin:0}

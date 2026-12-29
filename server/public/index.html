@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f4f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17161f" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WHOLE">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<title>WHOLE 3.0</title>
+<meta name="claude:search" content="WHOLE 3.0, app personale della ruota della vita: studio e lavoro, finanza, salute, persona e abitudini in un unico posto. Ogni utente crea il proprio account e i dati restano cifrati sul suo dispositivo, con backup manuale o periodico. Simile a un life OS o a un planner tutto in uno, in italiano.">
+<meta name="description" content="Studio, soldi, salute, persone e abitudini in un’unica app. I tuoi dati sono cifrati sul tuo dispositivo.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://whole-sync.francescopassaro17.workers.dev wss://whole-sync.francescopassaro17.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/glass.css">
+<link rel="stylesheet" href="css/account.css">
+<link rel="stylesheet" href="css/legale.css">
+<link rel="stylesheet" href="css/sync.css">
+<link rel="stylesheet" href="css/marchio.css">
+<link rel="stylesheet" href="css/agenda.css">
+<link rel="stylesheet" href="css/turni.css">
+<link rel="stylesheet" href="css/debiti.css">
+<script src="js/core/stack.js"></script>
+<script src="js/core/bp.js"></script>
+<script src="js/core/pwa.js"></script>
+</head>
+<body>
+<button type="button" class="skip" id="skip">Vai al contenuto</button>
+<header class="appbar" id="appbar"></header>
+<nav aria-label="Sezioni"><div class="wrap" id="nav"><b>WHOLE</b></div></nav>
+<main id="main" tabindex="-1">
+<div id="bkbar" hidden role="status"><p><b>È ora del backup.</b> I dati sono solo su questo dispositivo: salvane una copia.</p><div class="row"><button type="button" class="btn sm" id="bkbar-go">Salva adesso</button><button type="button" class="btn ghost sm" id="bkbar-no">Più tardi</button></div></div>
+<div id="legbar" hidden role="status"><p><b>Termini e condizioni di WHOLE.</b> C’è una versione da leggere: spiega le regole per usare l’app.</p><div class="row"><button type="button" class="btn sm" id="legbar-go">Leggi</button><button type="button" class="btn ghost sm" id="legbar-ok">Accetto</button></div></div>
+<section id="v-hub">
+ <div class="band" id="apre"><div class="wrap apg">
+  <div class="apm"><svg id="apre-s" viewBox="-48 -48 96 96" role="img" aria-label="I tuoi quattro cerchi"></svg><h1 id="apre-t">La tua vita, in ordine</h1><p id="apre-p"></p><button class="btn" type="button" id="apre-b">Dai i primi voti</button></div>
+  <div class="ara" id="apre-a"></div>
+ </div></div>
+ <div class="band"><div class="wrap hub">
+  <div class="hz" id="hz-a">
+   <div data-h="ruota">
+   <h2>La tua ruota della vita</h2>
+   <p class="lead">Dai un voto da 0 a 10 a ogni ambito: la ruota mostra dove sei in equilibrio e dove serve attenzione. Tocca uno spicchio per aprire la sua area.</p>
+   <svg id="wheel" viewBox="-300 -250 600 500" role="img" aria-label="Ruota della vita"></svg>
+   <p class="mutd" id="rv-cap" style="text-align:center;margin:0"></p>
+   </div>
+   <div class="panel" id="ruota" data-h="storico">
+    <h3>Storico della ruota</h3>
+    <p class="mutd" id="rv-when" style="margin:0"></p>
+    <label for="rv-nota">Cosa sta succedendo in questo periodo<input id="rv-nota" type="text" placeholder="es. sessione di esami, poco sonno, nuovo lavoro"></label>
+    <div class="row"><button class="btn" type="button" id="rv-save">Salva la valutazione di oggi</button></div>
+    <div class="two"><label for="rv-cmp">Confronta la ruota con<select id="rv-cmp"></select></label>
+    <label for="rv-int">Ricordami di rivalutare<select id="rv-int"><option value="30">Ogni mese</option><option value="90">Ogni 3 mesi</option><option value="180">Ogni 6 mesi</option><option value="0">Mai</option></select></label></div>
+    <div id="rv-trend"></div>
+    <ul class="rvl" id="rv-list"></ul>
+   </div>
+  </div>
+  <div class="hz" id="hz-b"><div id="sliders" data-h="voti"></div></div>
+ </div></div>
+ <div class="cards" id="cards"></div>
+ <div class="band"><div class="wrap hub2">
+  <div class="hz" id="hz-c"><div data-h="agenda">
+   <h2>Agenda</h2>
+   <p class="lead">Cose da fare, scadenze, esami, compleanni e persone da risentire: ultimi 30 giorni non chiusi e prossimi 45.</p>
+   <ul class="agenda" id="agenda"></ul>
+   <a href="#agenda" class="ag-all" id="ag-all">Apri l’agenda →</a>
+  </div></div>
+  <div class="hz" id="hz-d">
+   <div class="panel" data-h="oggi" style="--c:var(--hab)"><h3>Abitudini di oggi</h3><ul class="htoday" id="h-today"></ul><a href="#abitudini" style="color:inherit;font-weight:600">Tutte le abitudini →</a></div>
+   <form id="qa" data-h="movimento" style="--c:var(--fin)" autocomplete="off">
+    <h3>Movimento veloce</h3>
+    <div class="two"><label for="qa-imp">Importo (€)<input id="qa-imp" type="text" inputmode="decimal" placeholder="es. 12,50 o 10+2,5"></label>
+    <label for="qa-tipo">Tipo<select id="qa-tipo"><option>Uscita</option><option>Entrata</option></select></label></div>
+    <div class="two"><label for="qa-cat">Categoria<select id="qa-cat"></select></label>
+    <label for="qa-desc">Descrizione<input id="qa-desc" type="text"></label></div>
+    <label for="qa-conto">Dal conto<select id="qa-conto"></select></label>
+    <div class="row"><button class="btn" type="submit">Registra</button><span class="mutd" id="qa-ok"></span></div>
+    <p class="fpriv">I dati restano su questo dispositivo. <a href="privacy.html" data-legale="privacy">Privacy policy</a></p>
+   </form>
+   <div class="panel" data-h="backup">
+    <h3>Backup dei dati</h3>
+    <p id="bk-when" style="margin:0"></p>
+    <div class="row"><button class="btn ghost" type="button" id="bk-now">Salva backup adesso</button><a href="#account">Account e backup →</a></div>
+   </div>
+  </div>
+ </div></div>
+</section>
+<section id="v-area" hidden>
+ <div class="head band"><div class="wrap">
+  <h1 id="a-title"></h1>
+  <p class="lead" id="a-lead"></p>
+  <div class="kpis" id="a-kpis"></div>
+  <div class="tabs" id="a-subs" role="toolbar"></div>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="tabs2" id="a-leaves" role="toolbar"></div>
+  <div id="a-cfg"></div>
+  <div id="a-extra"></div>
+  <div class="leaf">
+   <form id="f" autocomplete="off"></form>
+   <div>
+    <div class="listhead"><h2 id="l-title"></h2><input id="q" type="search" placeholder="Cerca" aria-label="Cerca"></div>
+    <div class="tools" id="tools"></div>
+    <div class="out" id="out" hidden></div>
+    <div class="chips" id="chips"></div>
+    <div id="list"></div>
+   </div>
+  </div>
+  <div id="a-priv" hidden><p class="fpriv">I dati restano su questo dispositivo. <a href="privacy.html" data-legale="privacy">Privacy policy</a></p></div>
+ </div></div>
+</section>
+<section id="v-ag" hidden>
+ <div class="head band"><div class="wrap">
+  <h1>Agenda</h1>
+  <p class="lead">Le tue cose da fare insieme alle scadenze di tutte le sezioni.</p>
+  <div class="kpis" id="ag-kpis"></div>
+ </div></div>
+ <div class="band"><div class="wrap leaf">
+  <div class="ag-side"><form id="agf" autocomplete="off" novalidate></form>
+   <details class="vac" id="ag-cal"><summary>Calendario del mese</summary><div id="ag-m"></div></details></div>
+  <div><div class="chips" id="ag-chips" role="group" aria-label="Che cosa mostrare"></div><div id="ag-list"></div></div>
+ </div></div>
+</section>
+<section id="v-hab" hidden>
+ <div class="head band"><div class="wrap">
+  <h1>Abitudini</h1>
+  <p class="lead">Tocca un giorno per segnarlo: un tocco lo completa (o aggiunge 1 se l’abitudine ha una quantità), il successivo lo segna come saltato senza rompere la serie, il terzo lo azzera.</p>
+  <div class="kpis" id="h-kpis"></div>
+ </div></div>
+ <div class="band"><div class="wrap leaf">
+  <form id="hf" autocomplete="off"></form>
+  <div><details class="vac" id="vac"><summary>Modalità vacanza</summary><p class="mutd" style="margin:6px 0 10px">Nei giorni di vacanza nessuna abitudine è dovuta: le serie restano intatte e la costanza non scende.</p><div class="two"><label for="vac-dal">Dal<input id="vac-dal" type="date"></label><label for="vac-al">Al<input id="vac-al" type="date"></label></div><div class="row" style="margin-top:8px"><button class="btn ghost sm" type="button" id="vac-off">Togli la vacanza</button></div></details><div class="hbs" id="h-list"></div></div>
+ </div></div>
+</section>
+<section id="v-acc" hidden>
+ <div class="head band" style="--c:#4b4b57"><div class="wrap"><h1 id="ac-title"></h1><p class="lead" id="ac-since"></p></div></div>
+ <div class="band"><div class="wrap accg">
+  <div class="panel" id="p-bk">
+   <h2>Backup</h2>
+   <p id="bk-state" class="big2"></p><p class="mutd" id="bk-next"></p>
+   <div class="row"><button class="btn" type="button" id="bk-save">Salva backup adesso</button><button class="btn ghost" type="button" id="bk-share" hidden>Condividi il file</button><button class="btn ghost" type="button" id="bk-pick">Ripristina un backup</button><input id="bk-file" type="file" accept=".json,application/json" hidden aria-label="File di backup"></div>
+   <p id="bk-msg" role="status"></p>
+   <label for="bk-ev">Backup periodico<select id="bk-ev"><option value="1">Ogni giorno</option><option value="7">Ogni settimana</option><option value="30">Ogni mese</option><option value="0">Solo quando lo decido io</option></select></label>
+   <div id="bk-dir" hidden><p class="mutd" id="bk-dir-t"></p><div class="row"><button class="btn ghost sm" type="button" id="bk-dir-set">Scegli cartella</button><button class="btn ghost sm" type="button" id="bk-dir-off" hidden>Non usare più la cartella</button></div></div>
+   <p class="mutd" id="bk-manual">Quando arriva il momento, WHOLE te lo ricorda e basta un tocco per salvare il file.</p>
+   <p class="mutd">Il file contiene tutte le sezioni, la Finanza, le foto e le copertine. È cifrato: si apre con la password dell’account o con il codice di recupero. Conservalo anche fuori da questo dispositivo.</p>
+   <details><summary>Copie interne automatiche</summary><p class="mutd">Una al giorno, le ultime 7, senza le foto della Finanza. Servono se cancelli qualcosa per sbaglio; non sostituiscono il backup, perché stanno su questo dispositivo.</p><ul id="bk-snaps"></ul></details>
+   <details><summary>Altri formati</summary><div class="acol"><p class="mutd">Se non riesci a salvare file, copia il backup cifrato come testo e incollalo in una nota. Per ripristinarlo incollalo qui sotto. Funzionano anche i backup di WHOLE 2.0. Ogni sezione si esporta anche in CSV, dalla sezione stessa.</p>
+    <div class="row"><button class="btn ghost sm" type="button" id="bk-copy">Copia il backup come testo</button><button class="btn ghost sm" type="button" id="bk-json">Salva file leggibile</button></div>
+    <label for="bk-txt">Testo di un backup<textarea id="bk-txt" rows="4" spellcheck="false"></textarea></label><div class="row"><button class="btn ghost sm" type="button" id="bk-go">Ripristina da questo testo</button></div></div></details>
+  </div>
+  <div class="panel" id="p-prom">
+   <h2>Promemoria</h2>
+   <p>WHOLE ti ricorda di registrare i dati e salta quello che hai già scritto.</p>
+   <div id="pr-list"></div>
+   <p id="pr-msg" role="status"></p>
+   <p class="mutd" id="pr-nota"></p>
+  </div>
+  <div class="panel" id="p-syn" hidden></div>
+  <div class="panel">
+   <h2>Account e sicurezza</h2>
+   <p id="ac-msg" role="status"></p>
+   <form id="ac-ren" novalidate autocomplete="off"><label for="ac-name">Nome<input id="ac-name" type="text" maxlength="40"></label><button class="btn ghost sm" type="submit">Cambia nome</button></form>
+   <label class="chk" for="ac-stay" id="ac-stay-w"><input type="checkbox" id="ac-stay">Resta collegato su questo dispositivo</label>
+   <details><summary>Cambia password</summary><form id="ac-pw" novalidate><label for="ac-p0">Password attuale<input id="ac-p0" type="password" autocomplete="current-password" maxlength="200"></label><label for="ac-p1">Nuova password<input id="ac-p1" type="password" autocomplete="new-password" maxlength="200"></label><label for="ac-p2">Ripeti la nuova password<input id="ac-p2" type="password" autocomplete="new-password" maxlength="200"></label><button class="btn sm" type="submit">Cambia password</button></form></details>
+   <details><summary>Codice di recupero</summary><div class="acol"><p class="mutd" id="ac-code-t">Serve per rientrare se dimentichi la password. Se non lo trovi più, creane uno nuovo.</p><div class="row"><button class="btn ghost sm" type="button" id="ac-code">Crea un nuovo codice</button></div></div></details>
+   <details><summary>Blocco con PIN</summary><p class="mutd" id="pin-state"></p><form id="pin-f" novalidate autocomplete="off"><label for="pin-n">PIN (da 4 a 8 cifre)<input id="pin-n" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label><label for="pin-n2">Ripeti il PIN<input id="pin-n2" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label><div class="row"><button class="btn sm" type="submit" id="pin-set">Attiva il PIN</button><button class="btn ghost sm" type="button" id="pin-off" hidden>Togli il PIN</button></div></form></details>
+   <div class="row"><button class="btn ghost" type="button" id="ac-out">Esci dall’account</button><button class="btn danger" type="button" id="ac-del">Elimina l’account</button></div>
+  </div>
+  <div class="panel">
+   <h2>Dove sono i tuoi dati</h2>
+   <p id="dove-t">Solo qui, in questo browser su questo dispositivo, cifrati con la tua password. WHOLE non ha un server, non usa il cloud e non manda i tuoi dati da nessuna parte.</p>
+   <ul class="alist"><li id="dove-l">Su un altro dispositivo i dati non compaiono da soli: portali con un backup.</li><li>Se cancelli i dati di navigazione o disinstalli il browser, li perdi: ti salva il backup.</li><li>Se perdi sia la password sia il codice di recupero nessuno può aprirli, nemmeno chi ha creato WHOLE.</li></ul>
+   <p class="mutd" id="ac-space"></p>
+   <p><a class="glink" href="privacy.html" data-legale="privacy">Leggi la privacy policy</a></p>
+   <p><a class="glink" href="termini.html" data-legale="termini">Leggi i termini e condizioni</a></p>
+   <p class="mutd" id="leg-acc"></p>
+  </div>
+ </div></div>
+</section>
+<p class="note band" id="status"></p>
+<footer class="band foot" id="foot"><div class="wrap"><span>WHOLE 3.0</span><a href="privacy.html" data-legale="privacy">Privacy policy</a><a href="termini.html" data-legale="termini">Termini e condizioni</a></div></footer>
+</main>
+<button id="fab" type="button" aria-label="Aggiungi velocemente (tasto N)" title="Aggiungi velocemente (tasto N)">+</button>
+<dialog id="qd" aria-labelledby="qd-t"><form id="qf" autocomplete="off"><div class="qdh"><h3 id="qd-t">Aggiungi velocemente</h3><button class="btn ghost sm" type="button" id="qf-close">Chiudi</button></div><div class="rec" id="qd-rec"></div><label for="qf-leaf">Dove<select id="qf-leaf"></select></label><div id="qf-fields" style="display:grid;gap:12px"></div><div class="row"><button class="btn" type="submit">Salva</button></div><p class="mutd" id="qf-msg" style="margin:0"></p><p class="fpriv">I dati restano su questo dispositivo. <a href="privacy.html" data-legale="privacy">Privacy policy</a></p></form></dialog>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="g-t"><div class="gcard"><p class="gbrand">WHOLE</p><h1 id="g-t">Un momento…</h1><noscript><p>Per usare WHOLE attiva JavaScript nel browser.</p></noscript></div></div>
+<div id="lock" role="dialog" aria-modal="true" aria-label="WHOLE è bloccato" hidden><form id="lock-f"><h2>WHOLE</h2><label for="lock-p"><span id="lock-l">PIN</span><input id="lock-p" type="password" inputmode="numeric" autocomplete="off"></label><button class="btn" type="submit">Sblocca</button><button type="button" class="glink" id="lock-alt">Ho dimenticato il PIN</button><p class="warn" id="lock-m" role="status" style="margin:0"></p><a class="glink" href="privacy.html" data-legale="privacy">Privacy policy</a></form></div>
+<div id="toast" hidden role="status"><span id="t-msg"></span><button id="t-undo" type="button">Annulla</button></div>
+
+<script src="js/core/util.js"></script>
+<script src="js/core/vault.js"></script>
+<script src="js/core/sync-url.js"></script>
+<script src="js/core/sync.js"></script>
+<script src="js/core/store.js"></script>
+<script src="js/ui/ask.js"></script>
+<script src="js/domain/calc.js"></script>
+<script src="js/domain/schema.js"></script>
+<script src="js/domain/turni.js"></script>
+<script src="js/domain/promemoria.js"></script>
+<script src="js/domain/legale.js"></script>
+<script src="js/ui/legale.js"></script>
+<script src="js/ui/nav.js"></script>
+<script src="js/ui/hub.js"></script>
+<script src="js/ui/marchio.js"></script>
+<script src="js/ui/cardsort.js"></script>
+<script src="js/ui/cover.js"></script>
+<script src="js/ui/area.js"></script>
+<script src="js/features/salute.js"></script>
+<script src="js/features/allenamento.js"></script>
+<script src="js/features/studio.js"></script>
+<script src="js/ui/tools.js"></script>
+<script src="js/features/ciclo.js"></script>
+<script src="js/features/sezioni.js"></script>
+<script src="js/features/turni.js"></script>
+<script src="js/features/timer.js"></script>
+<script src="js/features/finanza-bridge.js"></script>
+<script src="js/features/debiti.js"></script>
+<script src="js/features/estinzione.js"></script>
+<script src="js/features/detrazioni.js"></script>
+<script src="js/features/abitudini.js"></script>
+<script src="js/features/agenda.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ui/account.js"></script>
+<script src="js/ui/backup.js"></script>
+<script src="js/ui/sync.js"></script>
+<script src="js/ui/promemoria.js"></script>
+<script src="js/ui/keys.js"></script>
+<script src="js/ui/glass.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>
