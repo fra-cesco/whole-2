@@ -57,3 +57,48 @@
 .ag-pl:hover{color:var(--ink)}
 #v-ag .ag-ad{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;padding:0;background:none;border:0;box-shadow:none}
 .ag-ad input{flex:1 1 160px;width:auto!important;min-width:0}
+/* elenchi da riordinare (js/ui/ordina.js) */
+.ord{list-style:none;margin:0;padding:0;display:grid;gap:6px;position:relative}
+.ord li{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:4px 6px 4px 0;min-height:52px}
+.ord li.su{position:relative;z-index:2;box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
+.ord-h{flex:none;width:44px;min-height:44px;display:grid;place-items:center;font-size:22px;color:var(--mut);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.ord-c{flex:1;min-width:0;overflow-wrap:anywhere}
+.ord-c small{display:block;color:var(--mut);font-size:13px}
+.ord-c .chk{margin:0;min-height:44px}
+.ord-b{flex:none;width:40px;min-height:44px;border:0;border-radius:10px;background:none;color:var(--mut);font-size:18px;cursor:pointer}
+.ord li:first-child [data-ov="-1"],.ord li:last-child [data-ov="1"]{opacity:.25}
+/* routine nelle abitudini */
+#h-rout{margin-bottom:28px;--c:var(--hab)}
+.ro-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.ro-h h2{margin:0}
+.ro-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;align-items:start}
+.ro{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px;box-shadow:var(--sh);display:grid;gap:12px}
+.ro header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ro h3,.ro p{margin:0}
+.ro li[data-ora]{border-radius:12px;box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 12%,var(--card));background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.ro li[data-ora]>span:first-child::before{content:"Adesso";display:block;font-size:12px;font-weight:700;color:var(--mut)}
+#h-today .ro-t{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+.ro-add{display:flex;gap:8px;align-items:end}.ro-add label{flex:1;min-width:0}
+/* tecniche e riordino in Allenati */
+.hv-ord{margin-left:auto;flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.hv-ordb{margin:10px 0 14px}
+.hv-tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hv-tools{gap:6px}.hv-tools button{min-height:40px}
+.hv-tempo{border:1px solid var(--line);border-radius:14px;margin:0;padding:10px 12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-width:0}
+.hv-tempo legend{font-size:13px;font-weight:600;color:var(--mut);padding:0 4px}
+.hv-tempo label{display:grid;gap:4px;font-size:12px;color:var(--mut);align-content:end}
+.hv-tempo select{width:100%;min-height:44px;padding:6px;font-size:16px}
+.hv-tempo p{grid-column:1/-1;margin:0;font-size:13px}
+.hv-st.tP{background:color-mix(in srgb,var(--car) 20%,var(--card));color:light-dark(var(--car),#9db7ff);font-size:13px}
+/* ricerca e scheda dei film */
+.fq{margin-bottom:22px;display:grid;gap:8px}.fq label{display:grid;gap:6px;font-weight:600}.fq input{width:100%;font-size:16px;border-radius:999px}
+.fq p{margin:0}
+.fq-l{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:6px;max-height:60vh;overflow:auto}
+.fq-l button{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;padding:8px;font:inherit;cursor:pointer}
+.fq-l small{display:block;color:var(--mut);font-size:13px}
+.fs-h{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:start}.fs-h p{margin:4px 0}
+.fs-d{margin:14px 0;display:grid;gap:8px}.fs-d div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px}.fs-d dt{color:var(--mut);font-size:14px}.fs-d dd{margin:0}
+.titb{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.titb:hover{text-decoration:underline}
+/* la spunta della serie resta visibile anche quando la tabella è più larga dello schermo */
+.hv-t td:nth-last-child(2){position:sticky;right:0;z-index:1;background:var(--card)}
+.hv-t tr.ok td:nth-last-child(2){background:color-mix(in srgb,var(--per) 12%,var(--card))}
