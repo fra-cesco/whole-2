@@ -14,7 +14,7 @@ function area(){
  $('a-extra').innerHTML=(EXTRA[leaf]||EXTRA[sub.k]||(()=>''))(leaf);covLoad($('a-extra'));kbShow(leaf);
  $('l-title').textContent=def.n;
  $('tools').innerHTML=(TOOLS[leaf]||[]).map(([l],i)=>`<button class="btn ghost sm" type="button" data-t="${i}">${l}</button>`).join('')+(of(leaf).length?`<button class="btn ghost sm" type="button" data-csv="1">Esporta CSV</button>`:'');
- document.querySelector('#v-area .leaf').hidden=!!def.custom;$('a-priv').hidden=!def.custom;if(def.custom){$('tools').innerHTML='';return}form(leaf,def);list(leaf,def)}
+ document.querySelector('#v-area .leaf').hidden=!!def.custom;$('a-priv').hidden=!def.custom;if(def.custom){$('tools').innerHTML='';return}form(leaf,def);$('f').hidden=leaf==='routine'&&!HV.rtx;if($('f').hidden)$('a-priv').hidden=false;list(leaf,def)}
 function input(f,v){const[k,l,t,o]=f;const id='f-'+k;
  if(t==='w'){const sel=tags(v);return`<fieldset class="wdf" style="border:0;padding:0;margin:0;display:grid;gap:6px"><legend style="font-size:14px;margin-bottom:6px">${l}</legend><input type="hidden" id="${id}" value="${esc(v||'')}"><div class="wdays">${['lun','mar','mer','gio','ven','sab','dom'].map((d,i)=>`<label><input type="checkbox" data-wd="${i}"${sel.includes(String(i))?' checked':''}>${d}</label>`).join('')}</div></fieldset>`}
  if(t==='s'){const opts=(typeof o==='function'?o():o).map(x=>Array.isArray(x)?x:[x,x]);if(k==='stato'&&v==='Da vedere'&&!opts.some(([x])=>x===v))v='Watchlist';if(has(v)&&!opts.some(([x])=>String(x)===String(v)))opts.push([v,v]);return`<label for="${id}">${l}<select id="${id}">${opts.map(([x,y])=>`<option value="${esc(x)}"${String(x)===String(v??'')?' selected':''}>${esc(y||'—')}</option>`).join('')}</select></label>`}

@@ -45,7 +45,8 @@ $('v-area').addEventListener('click',e=>{const t=e.target;if(t.closest?.('#fin')
  if(t.id==='fast-stop'){const st=num(C('fastStart',0));if(st){put(uid(),{leaf:'digiuni',inizio:new Date(st).toISOString(),fine:new Date().toISOString(),ore:Math.round((Date.now()-st)/36e5*10)/10,ts:Date.now()},1)}cfg={...cfg,fastStart:0};putCfg();render();return}
  if(t.dataset.addric!==undefined){const g=SG[+t.dataset.addric];if(g){put(uid(),{leaf:'ricorrenti',desc:g.desc,tipo:'Uscita',imp:g.imp,cat:g.cat,conto:g.conto,giorno:Math.min(28,g.giorno||1),gen:mo(),ts:Date.now()});toast('Aggiunto ai ricorrenti: '+g.desc,false)}return}
  const ed=t.dataset.e,d=t.dataset.d,a=t.dataset.a;
- if(ed){state.edit=ed;area();$('f').scrollIntoView({block:'start'});$('f').querySelector('input,select')?.focus()}
+ if(ed&&items.get(ed)?.leaf==='routine')skApri(ed);
+ else if(ed){state.edit=ed;area();$('f').scrollIntoView({block:'start'});$('f').querySelector('input,select')?.focus()}
  if(d){const lk=linkedOf(d);last={id:d,obj:items.get(d),extra:lk};for(const[k]of lk)del(k);del(d);toast(lk.length?'Eliminata, anche dal cash flow':'Voce eliminata',true)}
  if(a!==undefined&&t.dataset.id){const leaf=curLeaf(),x={id:t.dataset.id,...items.get(t.dataset.id)};const r=L[leaf].acts[+a][2](x);if(r){const{id,...o}=x;const n={...o,...r};syncMv(id,n);put(id,n)}}
  if(t.dataset.seen){const x=items.get(t.dataset.seen);put(uid(),{leaf:'interazioni',data:today(),chi:x.nome,tipo:'Altro',ts:Date.now()},1);put(t.dataset.seen,{...x,last:today()})}
@@ -76,9 +77,9 @@ $('vac-off').addEventListener('click',()=>{cfg={...cfg,vacDal:'',vacAl:''};putCf
 // inserimento rapido
 function qfRender(leaf){const def=L[leaf];$('qf-leaf').value=leaf;
  TGL=leaf;$('qf-fields').innerHTML=def.f.filter(f=>f[0]!=='fatta').map(f=>input(f,f[2]==='d'&&(f[0]==='data'||f[0]==='dal')?today():'')).join('').replace(/(id|for)="f-/g,'$1="qi-').replace(/ list="dl-ex"/g,'');nodFx(leaf,'qi-');
- const rc=tags(C('recent',''));$('qd-rec').innerHTML=rc.filter(l=>L[l]).map(l=>`<button type="button" data-ql="${l}"${l===leaf?' aria-pressed="true"':''}>${esc(L[l].n)}</button>`).join('')}
-function qOpen(){if(!ready)return;const sel=$('qf-leaf');if(!sel.options.length)sel.innerHTML='<optgroup label="Agenda"><option value="todo">Cose da fare</option></optgroup>'+A.map(a=>`<optgroup label="${esc(a.n)}">`+a.subs.flatMap(s=>s.l.filter(l=>!L[l].custom).map(l=>`<option value="${l}">${esc(s.n)} · ${esc(L[l].n)}</option>`)).join('')+'</optgroup>').join('');
- const rc=tags(C('recent',''));let l=state.area?curLeaf():state.ag?'todo':rc.find(x=>L[x])||'umore';if(![...sel.options].some(o=>o.value===l))l='umore'; // le sezioni con una schermata propria (Finanza, Allenati) non hanno questo modulo
+ const rc=tags(C('recent',''));$('qd-rec').innerHTML=rc.filter(l=>L[l]&&!L[l].noq).map(l=>`<button type="button" data-ql="${l}"${l===leaf?' aria-pressed="true"':''}>${esc(L[l].n)}</button>`).join('')}
+function qOpen(){if(!ready)return;const sel=$('qf-leaf');if(!sel.options.length)sel.innerHTML='<optgroup label="Agenda"><option value="todo">Cose da fare</option></optgroup>'+A.map(a=>`<optgroup label="${esc(a.n)}">`+a.subs.flatMap(s=>s.l.filter(l=>!L[l].custom&&!L[l].noq).map(l=>`<option value="${l}">${esc(s.n)} · ${esc(L[l].n)}</option>`)).join('')+'</optgroup>').join('');
+ const rc=tags(C('recent',''));let l=state.area?curLeaf():state.ag?'todo':rc.find(x=>L[x]&&!L[x].noq)||'umore';if(![...sel.options].some(o=>o.value===l))l='umore'; // le sezioni con una schermata propria (Finanza, Allenati) non hanno questo modulo
  $('qf-msg').textContent='';qfRender(l);$('qd').showModal();$('qf-fields').querySelector('input:not([type=date]):not([type=checkbox]),textarea,select')?.focus()}
 $('fab').addEventListener('click',()=>{const w=kbWin(),wr=$('kb-wrap');if(w&&wr&&!wr.hidden&&!$('v-area').hidden){try{w.render();w.openSheet('c-tx');setTimeout(()=>{try{$('mAmt').focus()}catch(e){}},80)}catch(e){qOpen()}return}qOpen()});
 document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='n'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('qd').open&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();qOpen()}});

@@ -202,7 +202,7 @@ const EXTRA={
   <div class="box"><h3>Interazioni del mese</h3><p class="big">${it.length}</p>${Object.keys(t).length?bars(Object.entries(t),v=>v):''}</div></div>`}
 };
 EXTRA.etf=EXTRA.obbligazioni=EXTRA.btp=EXTRA.azioni=EXTRA.proventi=EXTRA.asset;
-EXTRA.routine=EXTRA.allenamento;EXTRA.alimenti=EXTRA.peso=EXTRA.alimentazione;
+EXTRA.routine=leaf=>rtTesta()+EXTRA.allenamento(leaf);EXTRA.alimenti=EXTRA.peso=EXTRA.alimentazione;
 EXTRA.farmaci=EXTRA.valori=EXTRA.sintomi=EXTRA.medici=EXTRA.clinica;
 const tripCost=n=>of('spese-viaggio').filter(x=>x.viaggio===n).reduce((s,x)=>s+(has(x.quota)?num(x.quota):num(x.imp)),0);
 const tripBal=n=>of('spese-viaggio').filter(x=>x.viaggio===n).reduce((s,x)=>s+(x.pag==='Io'?num(x.imp):0)-(has(x.quota)?num(x.quota):num(x.imp)),0);
