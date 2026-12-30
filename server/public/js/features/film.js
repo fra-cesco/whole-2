@@ -97,6 +97,30 @@ document.addEventListener('click',e=>{const k=e.target.closest?.('[data-fi]')?.d
 document.addEventListener('input',e=>{const i=e.target.dataset?.fii;if(i===undefined||!FI)return;const m=FI.imgs[i],v=e.target.value,f=fiFind(v);m.val=v;m.man=true;e.target.closest('li').querySelector('small').textContent=!v.trim()?'':!f?'Non trovo un solo film con questo titolo: sceglilo dai suggerimenti.':f.cov?'Sostituisce la copertina di adesso.':'Abbinata.';fiBtn()});
 document.addEventListener('change',e=>{if(e.target.name==='fi-s'&&FI)FI.stato=e.target.value});
 document.addEventListener('submit',e=>{if(!e.target.closest('#fid'))return;e.preventDefault();fiGo()});
+// ===== scheda del film: tutto quello che c'è, con le stesse azioni dell'elenco
+let FS='';
+function filmScheda(id){const x=items.get(id);if(!x)return;FS=id;let d=$('fsd');if(!d){d=document.createElement('dialog');d.id='fsd';d.className='syd';d.setAttribute('aria-labelledby','fs-t');document.body.appendChild(d)}
+ const st=stOf('film',x),riga=(l,v)=>v?`<div><dt>${l}</dt><dd>${v}</dd></div>`:'',tg=(v,p='')=>tags(v).map(t=>`<span class="tag">${p}${esc(t)}</span>`).join(' ');
+ d.innerHTML=`<div class="fs-h">${poster({...x,id},1)}<div><h2 id="fs-t">${esc(x.tit||'Senza titolo')}</h2><p class="mutd">${[x.anno,x.aut&&'di '+x.aut].filter(Boolean).map(esc).join(' · ')}</p><p><span class="tag">${esc(st==='Watchlist'?'Da vedere':st||'Senza stato')}</span>${num(x.voto)?` <span class="st">${stars(x.voto)}</span>`:''}${x.like?' <span class="hrt" title="Mi è piaciuto">♥</span>':''}</p></div></div>
+ <dl class="fs-d">${riga('Genere',tg(x.gen))}${riga('Dove guardarlo',tg(x.piat,'▶ '))}${riga('Titolo originale',normC(x.orig)!==normC(x.tit)?esc(x.orig):'')}${riga('Visto il',x.data&&st!=='Watchlist'?fdate(x.data):'')}${riga('Dove l’hai visto',esc(x.dove))}${riga('Con chi',esc(x.con))}${riga('Liste',tg(x.tag))}</dl>${x.rec?`<p class="rv">${esc(x.rec)}</p>`:''}
+ <div class="row">${(L.film.acts||[]).map(([l,ok],i)=>ok({...x,id})?`<button type="button" class="btn" data-fsa="${i}">${esc(typeof l==='function'?l({...x,id}):l)}</button>`:'').join('')}<button type="button" class="btn ghost" data-fsm="1">Modifica</button><button type="button" class="btn ghost" data-fsx="1">Chiudi</button></div>`;
+ covLoad(d);if(!d.open)d.showModal()}
+document.addEventListener('click',e=>{const t=e.target.closest?.('[data-fsc],[data-fsa],[data-fsm],[data-fsx]');if(!t||!ready)return;if(t.dataset.fsc)return filmScheda(t.dataset.fsc);
+ const d=$('fsd'),x=items.get(FS);if(t.dataset.fsx||!x)return d.close();
+ if(t.dataset.fsa!==undefined){const r=L.film.acts[+t.dataset.fsa][2]({...x,id:FS});if(r)put(FS,{...x,...r});return filmScheda(FS)}
+ d.close();state.edit=FS;area();$('f').scrollIntoView({block:'start'});$('f-tit')?.focus({preventScroll:true})});
+// la copertina cambiata dalla scheda si vede subito
+document.addEventListener('close',e=>{if(e.target.id==='cvd'&&$('fsd')?.open)filmScheda(FS)},true);
+
+// ===== ricerca: tutte le parole, in qualsiasi ordine, in titolo, titolo originale, regia, anno, genere, piattaforma, liste, con chi
+let FQ='';
+function filmCerca(q){const w=normC(q).split(' ').filter(Boolean);if(!w.length)return null;const T=normC(q);
+ const p=x=>{const t=normC(x.tit),o=normC(x.orig);return t===T||o===T?0:t.startsWith(T)||o&&o.startsWith(T)?1:t.includes(T)||o.includes(T)?2:3};
+ return of('film').filter(x=>{const s=normC([x.tit,x.orig,x.aut,x.anno,x.gen,x.piat,x.tag,x.con].filter(Boolean).join(' '));return w.every(k=>s.includes(k))}).sort((a,b)=>p(a)-p(b)||String(a.tit).localeCompare(String(b.tit),'it'))}
+function filmTrovati(){const R=filmCerca(FQ);if(!R)return'';return`<p class="mutd" role="status">${R.length?nFilm(R.length)+(R.length>40?': i primi 40':''):'Nessun film trovato.'}</p>`+(R.length?`<ul class="fq-l">${R.slice(0,40).map(x=>`<li><button type="button" data-fsc="${esc(x.id)}"><span class="pst" aria-hidden="true" style="--h:230">${covTag(x.cov)}</span><span><b>${esc(x.tit||'Senza titolo')}</b><small>${[x.anno,x.aut,x.gen].filter(Boolean).map(esc).join(' · ')}</small><small>${esc(stOf('film',x)==='Watchlist'?'Da vedere':stOf('film',x)||'')}${num(x.voto)?' · '+stars(x.voto):''}</small></span></button></li>`).join('')}</ul>`:'')}
+{const E=EXTRA.film;EXTRA.film=leaf=>(of('film').length?`<div class="fq"><label for="fq">Cerca tra i tuoi film<input id="fq" type="search" autocomplete="off" placeholder="Titolo, regista, genere, piattaforma…" value="${esc(FQ)}"></label><div id="fq-r">${filmTrovati()}</div></div>`:'')+E(leaf)}
+$('v-area').addEventListener('input',e=>{if(e.target.id!=='fq')return;FQ=e.target.value;$('fq-r').innerHTML=filmTrovati();covLoad($('fq-r'))});
+addEventListener('hashchange',()=>{FQ=''});
 // ===== scelta a caso: genere e, se si vuole, anche i film già visti
 let FP={gen:'',visti:false};
 function filmCaso(){const G=[...new Set(of('film').filter(x=>isWatch(x)||x.stato==='Visto').flatMap(x=>tags(x.gen)))].sort((a,b)=>a.localeCompare(b,'it'));if(!G.includes(FP.gen))FP.gen='';
@@ -104,5 +128,5 @@ function filmCaso(){const G=[...new Set(of('film').filter(x=>isWatch(x)||x.stato
  let ult='';const lista=()=>of('film').filter(x=>(isWatch(x)||FP.visti&&x.stato==='Visto')&&(!FP.gen||tags(x.gen).includes(FP.gen)));
  const agg=()=>{FP={gen:$('fc-g').value,visti:$('fc-v').checked};const n=lista().length;$('fc-go').disabled=!n;$('fc-go').textContent='Scegli un film';$('fc-r').textContent=n?`${nFilm(n)} tra cui scegliere.`:FP.gen?`Nessun film ${FP.visti?'':'da vedere '}di questo genere.`:'La watchlist è vuota.'};
  $('fc-g').onchange=$('fc-v').onchange=agg;$('fc-go').onclick=()=>{const l=lista(),r=l.length>1?l.filter(x=>x.id!==ult):l;if(!r.length)return agg();const x=r[Math.floor(Math.random()*r.length)];ult=x.id;
-  $('fc-r').innerHTML=`Stasera: <b>${esc(x.tit)}</b>${[x.anno,x.aut,x.gen].filter(Boolean).map(v=>' · '+esc(v)).join('')}${x.piat?' · su '+esc(x.piat):''}${x.stato==='Visto'?' · già visto':''}`;$('fc-go').textContent='Scegline un altro'};agg()}
+  $('fc-r').innerHTML=`Stasera: <b>${esc(x.tit)}</b>${[x.anno,x.aut,x.gen].filter(Boolean).map(v=>' · '+esc(v)).join('')}${x.piat?' · su '+esc(x.piat):''}${x.stato==='Visto'?' · già visto':''}<br><button type="button" class="btn ghost sm" data-fsc="${esc(x.id)}" style="margin-top:10px">Apri la scheda del film</button>`;$('fc-go').textContent='Scegline un altro'};agg()}
 TOOLS.film=(TOOLS.film||[]).concat([['Scegli a caso dalla watchlist',filmCaso],['Importa film e copertine',filmImport]]);

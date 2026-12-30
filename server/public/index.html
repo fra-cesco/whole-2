@@ -136,7 +136,7 @@
   <p class="lead">Tocca un giorno per segnarlo: un tocco lo completa (o aggiunge 1 se l’abitudine ha una quantità), il successivo lo segna come saltato senza rompere la serie, il terzo lo azzera.</p>
   <div class="kpis" id="h-kpis"></div>
  </div></div>
- <div class="band"><div class="wrap leaf">
+ <div class="band"><div class="wrap" id="h-rout"></div><div class="wrap leaf">
   <form id="hf" autocomplete="off"></form>
   <div><details class="vac" id="vac"><summary>Modalità vacanza</summary><p class="mutd" style="margin:6px 0 10px">Nei giorni di vacanza nessuna abitudine è dovuta: le serie restano intatte e la costanza non scende.</p><div class="two"><label for="vac-dal">Dal<input id="vac-dal" type="date"></label><label for="vac-al">Al<input id="vac-al" type="date"></label></div><div class="row" style="margin-top:8px"><button class="btn ghost sm" type="button" id="vac-off">Togli la vacanza</button></div></details><div class="hbs" id="h-list"></div></div>
  </div></div>
@@ -195,11 +195,12 @@
    <p><a class="glink" href="termini.html" data-legale="termini">Leggi i termini e condizioni</a></p>
    <p><a class="glink" href="recesso.html" data-legale="recesso">Come funziona il diritto di recesso</a></p>
    <p class="mutd" id="leg-acc"></p>
+   <p class="mutd">Versione di WHOLE: <b data-ver></b></p>
   </div>
  </div></div>
 </section>
 <p class="note band" id="status"></p>
-<footer class="band foot" id="foot"><div class="wrap"><span>WHOLE 3.0</span><a href="privacy.html" data-legale="privacy">Privacy policy</a><a href="termini.html" data-legale="termini">Termini e condizioni</a><a href="recesso.html" data-legale="recesso">Diritto di recesso</a></div></footer>
+<footer class="band foot" id="foot"><div class="wrap"><span>WHOLE <span data-ver></span></span><a href="privacy.html" data-legale="privacy">Privacy policy</a><a href="termini.html" data-legale="termini">Termini e condizioni</a><a href="recesso.html" data-legale="recesso">Diritto di recesso</a></div></footer>
 </main>
 <button id="fab" type="button" aria-label="Aggiungi velocemente (tasto N)" title="Aggiungi velocemente (tasto N)">+</button>
 <dialog id="qd" aria-labelledby="qd-t"><form id="qf" autocomplete="off"><div class="qdh"><h3 id="qd-t">Aggiungi velocemente</h3><button class="btn ghost sm" type="button" id="qf-close">Chiudi</button></div><div class="rec" id="qd-rec"></div><label for="qf-leaf">Dove<select id="qf-leaf"></select></label><div id="qf-fields" style="display:grid;gap:12px"></div><div class="row"><button class="btn" type="submit">Salva</button></div><p class="mutd" id="qf-msg" style="margin:0"></p><p class="fpriv">I dati restano su questo dispositivo. <a href="privacy.html" data-legale="privacy">Privacy policy</a></p></form></dialog>
@@ -213,6 +214,7 @@
 <script src="js/core/sync.js"></script>
 <script src="js/core/store.js"></script>
 <script src="js/ui/ask.js"></script>
+<script src="js/ui/ordina.js"></script>
 <script src="js/domain/calc.js"></script>
 <script src="js/domain/schema.js"></script>
 <script src="js/domain/turni.js"></script>
@@ -239,6 +241,7 @@
 <script src="js/features/estinzione.js"></script>
 <script src="js/features/detrazioni.js"></script>
 <script src="js/features/abitudini.js"></script>
+<script src="js/features/abitudini-routine.js"></script>
 <script src="js/features/agenda.js"></script>
 <script src="js/app.js"></script>
 <script src="js/ui/account.js"></script>

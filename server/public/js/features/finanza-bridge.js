@@ -117,7 +117,7 @@ function kbNums(){const S=kbS();if(!S||!S.acc)return null;const t=today(),m=t.sl
  const inv=(S.inv||[]).reduce((s,i)=>s+(+i.qty||0)*(+i.px||0),0),cost=(S.inv||[]).reduce((s,i)=>s+(+i.qty||0)*(+i.cost||0),0);
  // rendita annua netta stimata: cedole e dividendi delle posizioni a distribuzione (aliquota × valore, meno la ritenuta)
  const ren=(S.inv||[]).reduce((s,i)=>i.dv&&+i.dy>0?s+(+i.qty||0)*(+i.px||0)*(+i.dy)/100*(1-(i.dt==null?26:+i.dt)/100):s,0);const isI=c=>c==='Investimenti'||c==='Spiccioli investiti';
- const fl=p=>{let i=0,o=0;for(const x of S.tx||[]){if(x.date.slice(0,7)!==p||x.date>t||isI(x.cat))continue;if(x.type==='in')i+=x.amt;else if(x.type==='out')o+=x.amt}return{i,o}};
+ const fl=p=>{let i=0,o=0,v=0;for(const x of S.tx||[]){if(x.date.slice(0,7)!==p||x.date>t)continue;if(isI(x.cat)){v+=x.type==='out'?x.amt:x.type==='in'?-x.amt:0;continue}if(x.type==='in')i+=x.amt;else if(x.type==='out')o+=x.amt}return{i,o,v}};
  const pm=addM(t.slice(0,7)+'-01',-1).slice(0,7);return{liq,ex,inv,cost,ren,npos:(S.inv||[]).filter(i=>(+i.qty||0)>0).length,m:fl(m),p:fl(pm)}}
 function kbDue(from,to){const S=kbS();if(!S)return[];const out=[];const iso=d=>ymd(d);
  for(const r of S.rec||[]){let n=r.n||0,g=0,d;const at=k=>{if(r.freq==='w'){const x=pd(r.start);x.setDate(x.getDate()+7*k);return iso(x)}return addM(r.start,k*({m:1,q:3,a:12}[r.freq]||1))};while((d=at(n))<=to&&g++<400){if(d>=from&&d>today())out.push([d,(r.dir==='in'?'Entrata: ':'Pagamento: ')+r.name+' '+eur2.format(+r.amt||0),'fin-cal']);n++}}
