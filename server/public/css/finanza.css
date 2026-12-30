@@ -226,12 +226,14 @@ body.sheet{overflow:hidden}
 @media(prefers-reduced-motion:reduce){#fin *{transition:none!important;animation:none!important}
 #fin button:active{transform:none}}
 #fin .fmain{max-width:none}
-@media(min-width:900px){#fin #p-home:not([hidden]),#fin #p-inv:not([hidden]),#fin #p-acc:not([hidden]),#fin #p-tx:not([hidden]),#fin #p-rec:not([hidden]){column-width:400px;column-gap:16px}
+@media(min-width:900px){#fin #p-home:not([hidden]){column-width:400px;column-gap:16px}
+/* pochi riquadri: si dividono tutta la larghezza, senza colonne vuote */
+#fin :is(#p-inv,#p-acc,#p-tx,#p-rec):not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));column-gap:16px;align-items:start}
+#fin #lInv{columns:2;column-gap:28px}#fin #lInv>*{break-inside:avoid}#fin #lInv>:is(h2,h3,.lbl){break-after:avoid}
 #fin #p-home>.card,#fin #p-inv>.card,#fin #p-acc>.card,#fin #p-tx>.card,#fin #p-rec>.card,#fin #p-acc>p,#fin #p-tx>div,#fin #p-rec>div{break-inside:avoid;display:inline-block;width:100%;vertical-align:top}
 #fin #p-home>.card.fc:not(.open),#fin #p-inv>.card.fc:not(.open),#fin #p-acc>.card.fc:not(.open),#fin #p-rec>.card.fc:not(.open),#fin #p-tx>.card.fc:not(.open){display:none}
 #fin .fc.open{display:block!important;width:auto!important}
 #fin #p-cal .card,#fin #p-app .card{max-width:none}}
-@media(min-width:1400px){#fin #p-tx:not([hidden]){column-width:520px}}
 @media(min-width:900px){#fin .fc.open>*{max-width:760px;margin-left:auto;margin-right:auto}
 #fin .calc-pad{max-width:560px;margin-inline:auto;border-radius:22px 22px 0 0}}
 /* ===== WHOLE 3.0: accessibilità della Finanza ===== */
@@ -243,8 +245,12 @@ body.sheet{overflow:hidden}
 #fin #nw.big{font-size:clamp(26px,10.5vw,44px);white-space:normal;overflow-wrap:anywhere}
 @media(min-width:900px){#fin #nw.big{font-size:44px}}
 
+/* tocco: bersagli di almeno 44px e testo dei campi a 16px, così l'iPhone non ingrandisce la pagina */
+@media(pointer:coarse){#fin summary{min-height:var(--tap);align-items:center}#fin select{min-height:var(--tap)}#fin .x,#fin .row .x,#fin [data-cmon]{min-width:var(--tap)}#fin textarea{font-size:16px!important}}
+
 /* ===== schermata del conto ===== */
 #fin #accSet{margin:0 0 6px;border-bottom:1px solid var(--line);scroll-margin-top:16px}
 #fin #accSet>summary{font-weight:700;color:var(--ink);padding:12px 0}
 #fin details[data-acc]>summary::-webkit-details-marker{display:none}#fin details[data-acc]>summary{list-style:none}
 #fin #accSet>summary::after{content:"▾";color:var(--mute)}#fin #accSet[open]>summary::after{content:"▴"}#fin #accSet>summary{list-style:none}#fin #accSet>summary::-webkit-details-marker{display:none}
+#fin :is(#gnAddB,#gmAddB){flex:none}
