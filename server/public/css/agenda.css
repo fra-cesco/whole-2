@@ -107,5 +107,15 @@
 .hv-t.sk .hv-in{width:5em!important}
 .sk-c label{display:grid;gap:6px;font-size:14px;color:var(--mut);margin-top:8px}.sk-av{margin-bottom:14px}
 .sk-t{margin-bottom:20px}.sk-t .row{margin-top:12px}
-.leaf>#f[hidden]{display:none!important}.leaf>#f[hidden]+*{grid-column:1/-1}
+.leaf>:is(#f,#hf)[hidden]{display:none!important}.leaf>:is(#f,#hf)[hidden]+*{grid-column:1/-1}
 .sk-h{margin:0;font-size:13px}
+/* abitudini: in vista solo l'essenziale, il resto in «Altro» */
+#h-new{margin-bottom:14px}.hb-tm{justify-self:start}
+.hb{align-content:start}
+.hb-d>summary{cursor:pointer;color:var(--mut);font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center;gap:6px;list-style:none}
+.hb-d>summary::-webkit-details-marker{display:none}
+.hb-d>summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.hb-d[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.hb-d>div{display:grid;gap:12px;min-width:0}
+.hb-d{margin-bottom:-10px}
+#h-list+.vac{margin-top:16px}

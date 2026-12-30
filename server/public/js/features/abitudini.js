@@ -40,7 +40,7 @@ function medTrend(h){const t=today(),N=30;const D=[...Array(N)].map((_,i)=>addD(
  <dl><div><dt>Aderenza ultimi 7 giorni</dt><dd>${a7===null?'–':pct(a7)}</dd></div><div><dt>Aderenza 30 giorni</dt><dd>${a30===null?'–':pct(a30)}</dd></div><div><dt>Dosi saltate in 30 giorni</dt><dd>${miss}</dd></div>${prn?`<div><dt>Prese al bisogno</dt><dd>${prn}</dd></div>`:''}</dl>
  ${Object.keys(per).length>1?`<div style="margin-top:8px">${Object.entries(per).map(([k,[a,b]])=>`<p style="display:flex;justify-content:space-between;margin:6px 0 3px"><span>${esc(k)}</span><b>${pct(a/b*100)} · ${a}/${b}</b></p><div class="prog"><span style="width:${a/b*100}%"></span></div>`).join('')}</div>`:''}</div>`}
 
-const HSEL={};
+const HSEL={},HAP=new Set(); // giorno scelto e «Altro» aperti restano così quando la schermata si ridisegna
 const nowHM=()=>{const d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())};
 function hAdj(id,d,delta){const h=items.get(id);if(!h)return;const log={...(h.log||{})},tm={...(h.tm||{})};const v=log[d]==='s'?0:num(log[d]);const n=Math.max(0,v+delta);
  if(n)log[d]=n;else delete log[d];const T=[...(tm[d]||[])];if(delta>0&&d===today())T.push(nowHM());else if(delta<0)T.pop();if(T.length)tm[d]=T;else delete tm[d];
@@ -108,27 +108,33 @@ function habs(){const H=habits().filter(h=>!h.arch),t=today();
  const fz=H.map(strength);
  $('h-kpis').innerHTML=[[`${doneT} / ${dueT.length}`,'Fatte oggi'],[fz.length?pct(avgOf(fz)):'–','Forza media delle abitudini'],[top&&top[1].cur?`${top[1].cur} ${top[1].u}`:'–',top&&top[1].cur?'Serie più lunga: '+top[0].nome:'Serie più lunga in corso'],[r.length?pct(r.reduce((a,b)=>a+b,0)/r.length):'–','Costanza ultimi 30 giorni']].map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')+(inR(t,C('vacDal',''),C('vacAl',''))?`<div><b>In vacanza</b><span>fino al ${esc(fdate(C('vacAl','')))}</span></div>`:'');
  for(const[id,k]of[['vac-dal','vacDal'],['vac-al','vacAl']]){const el=$(id);if(document.activeElement!==el)el.value=C(k,'')}
- roDraw();
+ roDraw();hfVedi();
  const days=[...Array(7)].map((_,i)=>addD(t,i-6));
  const card=h=>{const s=streaks(h),sub=subOf(h.area),r=rate30(h),q=tgt(h);
   const wk=h.freq==='sett'?` · ${wkCount(h,wkS(t))} di ${perW(h)} questa settimana`:'';
   const hs=wkS(addD(t,-7*17));const heat=[...Array(18*7)].map((_,i)=>{const d=addD(hs,i);if(d>t)return'<i class="o"></i>';const c=hCls(h,d);return`<i class="${c==='done'?'d':c==='part'?'p':c==='skip'?'s':c==='off'?'o':c==='slip'?'r':''}" title="${fdate(d)}"></i>`}).join('');
-  return`<article class="hb"${sub?` style="--c:${sub.a.c}"`:''}><header><h3>${sub?`<span class="dot" style="background:${sub.a.c}"></span>`:''}${esc(h.nome)}</h3><span class="mutd">${esc(freqTxt(h))}${h.neg?(limOf(h)?` · massimo ${limOf(h)} ${esc(h.unita||'')} al giorno`:' · da evitare'):q>1||isTm(h)?` · ${n1(q)} ${esc(h.unita||'')} al giorno`:''}${wk}</span></header>
-  ${h.nota?`<p class="mutd" style="margin:0">${esc(h.nota)}</p>`:''}
+  return`<article class="hb" data-hb="${esc(h.id)}"${sub?` style="--c:${sub.a.c}"`:''}><header><h3>${sub?`<span class="dot" style="background:${sub.a.c}"></span>`:''}${esc(h.nome)}</h3><span class="mutd">${esc(freqTxt(h))}${h.neg?(limOf(h)?` · massimo ${limOf(h)} ${esc(h.unita||'')} al giorno`:' · da evitare'):q>1||isTm(h)?` · ${n1(q)} ${esc(h.unita||'')} al giorno`:''}${wk}</span></header>
   ${(()=>{const md=isMed(h),cn=isCnt(h)||md,sd=cn&&HSEL[h.id]&&days.includes(HSEL[h.id])?HSEL[h.id]:t;const lim=h.neg?limOf(h):q;
   return`<div class="days">${days.map(d=>{const v=lv(h,d);return`<button type="button" class="${hCls(h,d)}${cn&&d===sd?' sel':''}" ${cn?'data-hsel':'data-hab'}="${esc(h.id)}" data-day="${d}" aria-label="${esc(h.nome)}, ${fdate(d)}"${cn?` aria-pressed="${d===sd}"`:''}><span>${d===t?'oggi':WD[wdOf(d)]}</span><b>${md?(()=>{const m=medDay(d);return m.due&&d>=hStart(h)?m.tk+'/'+m.due:pd(d).getDate()})():isTm(h)?(v!=='s'&&num(v)?n1(num(v)):'–'):(h.neg||q>1)&&v!=='s'&&num(v)?num(v)+(lim?'/'+lim:''):pd(d).getDate()}</b></button>`}).join('')}</div>
-  ${md?medBox(h,sd)+medTrend(h):isTm(h)?tmHab(h,sd)+hTrend(h):cn?`<div class="hcnt"><button type="button" class="btn ghost sm" data-hadj="${esc(h.id)}" data-day="${sd}" data-v="-1" aria-label="Togli uno">−</button><p><b>${lv(h,sd)==='s'?0:num(lv(h,sd))}</b>${lim?` <span class="mutd">/ ${lim}</span>`:''} ${esc(h.unita||'')}<br><span class="mutd">${sd===t?'oggi':fdate(sd)}${(h.tm||{})[sd]?.length?' · '+h.tm[sd].slice(-6).join(' '):''}</span></p><button type="button" class="btn sm" data-hadj="${esc(h.id)}" data-day="${sd}" data-v="1">+1</button></div>${hTrend(h)}`:''}`})()}
+  ${md?medBox(h,sd):isTm(h)?tmHab(h,sd):cn?`<div class="hcnt"><button type="button" class="btn ghost sm" data-hadj="${esc(h.id)}" data-day="${sd}" data-v="-1" aria-label="Togli uno">−</button><p><b>${lv(h,sd)==='s'?0:num(lv(h,sd))}</b>${lim?` <span class="mutd">/ ${lim}</span>`:''} ${esc(h.unita||'')}<br><span class="mutd">${sd===t?'oggi':fdate(sd)}${(h.tm||{})[sd]?.length?' · '+h.tm[sd].slice(-6).join(' '):''}</span></p><button type="button" class="btn sm" data-hadj="${esc(h.id)}" data-day="${sd}" data-v="1">+1</button></div>`:''}`})()}
   ${h.pausa&&h.pausa>=t?`<p class="mutd" style="margin:0">In pausa fino al ${fdate(h.pausa)}: nessun giorno conta.</p>`:''}
+  ${/min/i.test(h.unita||'')&&!h.neg&&!isTm(h)?`<button class="btn ghost sm hb-tm" type="button" data-htimer="${esc(h.id)}">${HT.id===h.id?'■ '+fmtS((Date.now()-HT.st)/1000):'▶ Timer'}</button>`:''}
+  <details class="hb-d" data-hmore="${esc(h.id)}"${HAP.has(h.id)?' open':''}><summary>Altro<span class="sr"> su ${esc(h.nome)}</span></summary><div>
+  ${h.nota?`<p class="mutd" style="margin:0">${esc(h.nota)}</p>`:''}
+  ${isMed(h)?medTrend(h):isCnt(h)?hTrend(h):''}
   ${!s.cur&&totDone(h)&&!(h.pausa&&h.pausa>=t)?`<p style="margin:0">Nessun problema se hai saltato qualche giorno: riparti da oggi. Finora l’hai fatta <b>${totDone(h)} volte</b> e la forza dell’abitudine non riparte da zero.</p>`:''}
   <dl><div><dt>Forza dell’abitudine</dt><dd>${pct(strength(h))}</dd></div><div><dt>Serie in corso</dt><dd>${s.cur} ${s.u}</dd></div><div><dt>Record</dt><dd>${s.best} ${s.u}</dd></div><div><dt>Costanza 30 giorni</dt><dd>${pct(r)}</dd></div><div><dt>Volte in totale</dt><dd>${totDone(h)}</dd></div>${num(h.jolly)&&h.freq!=='sett'?`<div><dt>Giorni jolly</dt><dd>${num(h.jolly)} a settimana</dd></div>`:''}</dl>
   ${h.auto?`<p class="mutd" style="margin:0">Si spunta da solo: ${esc((AUTO.find(a=>a[0]===h.auto)||[0,''])[1])}.</p>`:''}${h.neg?`<p class="mutd" style="margin:0">${limOf(h)?`Registra con +1 ogni volta: la serie conta i giorni entro il limite di ${limOf(h)}.`:'Da evitare: registra con +1 ogni ricaduta. La serie conta i giorni senza.'} Tocca un giorno per correggerlo.</p>`:isTm(h)?'<p class="mutd" style="margin:0">Tocca un giorno per vederne le ore.</p>':q>1?'<p class="mutd" style="margin:0">Tocca un giorno per correggerlo, poi usa − e +1.</p>':''}
-  <div class="hn"><label class="sr" for="hn-${esc(h.id)}">Nota di oggi</label><input id="hn-${esc(h.id)}" type="text" placeholder="Nota di oggi (come è andata?)" value="${esc((h.notes||{})[t]||'')}" data-hnote="${esc(h.id)}">${/min/i.test(h.unita||'')&&!h.neg&&!isTm(h)?`<button class="btn ghost sm" type="button" data-htimer="${esc(h.id)}">${HT.id===h.id?'■ '+fmtS((Date.now()-HT.st)/1000):'▶ Timer'}</button>`:''}</div>
+  <div class="hn"><label class="sr" for="hn-${esc(h.id)}">Nota di oggi</label><input id="hn-${esc(h.id)}" type="text" placeholder="Nota di oggi (come è andata?)" value="${esc((h.notes||{})[t]||'')}" data-hnote="${esc(h.id)}"></div>
   ${Object.keys(h.notes||{}).length?`<details><summary class="mutd" style="cursor:pointer">Note (${Object.keys(h.notes).length})</summary>${Object.entries(h.notes).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10).map(([d,n])=>`<p style="margin:4px 0"><b>${fshort(d)}</b> ${esc(n)}</p>`).join('')}</details>`:''}
   <div class="heat" aria-label="Ultime 18 settimane">${heat}</div>
-  <div class="fa"><button type="button" data-hedit="${esc(h.id)}">Modifica</button></div></article>`};
+  <div class="fa"><button type="button" data-hedit="${esc(h.id)}">Modifica</button></div></div></details></article>`};
  const arch=habits().filter(h=>h.arch);
  $('h-list').innerHTML=(H.length?H.map(card).join(''):'<div class="empty">Nessuna abitudine. Creane una con il modulo: per esempio «Leggere 20 pagine», «Camminare» tre volte a settimana o «Acqua» 8 bicchieri al giorno.</div>')+(arch.length?`<details><summary class="fh" style="cursor:pointer;min-height:44px">Archiviate <span>${arch.length}</span></summary><div class="hbs">${arch.map(card).join('')}</div></details>`:'')}
-function habForm(){const h=state.hedit&&items.get(state.hedit)||{};const g=tags(h.giorni);
+// il modulo sta chiuso finché non serve: così la schermata comincia dalle abitudini
+function hfVedi(){const v=!!(state.hedit||state.hnew||!habits().some(h=>!h.arch));$('hf').hidden=!v;$('h-new').hidden=v}
+function hfChiudi(id){state.hedit=null;state.hnew=false;habForm();if(id)document.querySelector(`[data-hb="${CSS.escape(id)}"]`)?.scrollIntoView({block:'center'})}
+function habForm(){hfVedi();const h=state.hedit&&items.get(state.hedit)||{};const g=tags(h.giorni);
  $('hf').innerHTML=`<h3>${state.hedit?'Modifica abitudine':'Nuova abitudine'}</h3>${!state.hedit&&!habits().some(x=>x.auto==='farmaci'&&!x.arch)?'<button type="button" class="btn ghost sm" data-hmed="1" style="justify-self:start;display:inline-flex;gap:8px;align-items:center">'+TI.pill+'Crea l’abitudine Medicinali</button>':''}${state.hedit?'':Object.keys(TM).filter(k=>!tmAbit(k)).map(k=>`<button type="button" class="btn ghost sm" data-tmh="${k}" style="justify-self:start">Crea l’abitudine ${TM[k].abit}</button>`).join('')}
  <label for="h-nome">Abitudine<input id="h-nome" type="text" value="${esc(h.nome)}" placeholder="es. Leggere 20 pagine"></label>
  <label for="h-area">Ambito della ruota<select id="h-area"><option value="">Nessuno</option>${SUBS.map(s=>`<option value="${s.k}"${h.area===s.k?' selected':''}>${s.a.n} · ${s.n}</option>`).join('')}</select></label>
@@ -143,7 +149,7 @@ function habForm(){const h=state.hedit&&items.get(state.hedit)||{};const g=tags(
  <label for="h-jolly" id="h-jw"${h.freq==='sett'?' hidden':''}>Giorni jolly a settimana<select id="h-jolly">${[['0','Nessuno'],['1','1: un giorno mancato a settimana non rompe la serie'],['2','2 giorni a settimana']].map(([v,l])=>`<option value="${v}"${String(num(h.jolly))===v?' selected':''}>${l}</option>`).join('')}</select></label>
  <label for="h-pausa">In pausa fino al (facoltativo)<input id="h-pausa" type="date" value="${esc(h.pausa&&h.pausa>=today()?h.pausa:'')}"></label>
  ${state.hedit?`<label class="chk" for="h-arch"><input type="checkbox" id="h-arch"${h.arch?' checked':''}>Archiviata (resta lo storico)</label>`:''}
- <div class="row"><button class="btn" type="submit">${state.hedit?'Salva':'Aggiungi'}</button>${state.hedit?'<button class="btn ghost" type="button" id="h-cancel">Annulla</button><button class="btn ghost" type="button" id="h-del">Elimina</button>':''}</div><p class="mutd" id="h-msg" style="margin:0"></p>${PRIVN}`}
+ <div class="row"><button class="btn" type="submit">${state.hedit?'Salva':'Aggiungi'}</button>${state.hedit||state.hnew?'<button class="btn ghost" type="button" id="h-cancel">Annulla</button>':''}${state.hedit?'<button class="btn ghost" type="button" id="h-del">Elimina</button>':''}</div><p class="mutd" id="h-msg" style="margin:0"></p>${PRIVN}`}
 const habOggi=(h,t)=>!h.arch&&(!offDay(h,t)||(isTm(h)&&(tmOf(h.auto)||num(lv(h,t)))))&&(h.freq==='sett'||dueOn(h,t)||(isTm(h)&&tmOf(h.auto)));
 function habRiga(h,t){if(isTm(h))return tmTick(h,t);const v=lv(h,t),q=tgt(h);return`<li><span>${esc(h.nome)}${h.freq==='sett'?` <span class="mutd">· ${wkCount(h,wkS(t))}/${perW(h)} sett.</span>`:''}</span><button type="button" class="tick ${hCls(h,t)}" data-hab="${esc(h.id)}" data-day="${t}" aria-label="Segna ${esc(h.nome)}"><b>${isMed(h)?(()=>{const m=medDay(t);return m.due?(m.tk>=m.due?'presi':m.tk+'/'+m.due+' dosi'):'nessuna dose'})():h.neg?(limOf(h)?(num(v)>0&&v!=='s'?num(v)+'/'+limOf(h)+' +1':'0/'+limOf(h)+' +1'):(num(v)>0&&v!=='s'?num(v)+' · +1':'evitato')):v==='s'?'saltata':isDone(h,t)?'fatto':q>1?n1(num(v))+'/'+q:'segna'}</b></button></li>`}
 function habToday(){const t=today(),H=habits().filter(h=>habOggi(h,t));$('h-today').innerHTML=H.length?roHub(H,t):'<li class="mutd">Nessuna abitudine per oggi.</li>'}
@@ -164,7 +170,7 @@ document.addEventListener('click',e=>{const tm=e.target.closest('[data-htimer]')
  const b=e.target.closest('[data-hab]');if(b&&ready)cycle(b.dataset.hab,b.dataset.day);
  const ed=e.target.closest('[data-hedit]');if(ed){state.hedit=ed.dataset.hedit;habForm();$('hf').scrollIntoView({block:'start'})}});
 $('hf').addEventListener('change',e=>{if(e.target.id==='h-neg'){$('h-lw').hidden=!e.target.checked;$('h-qw').hidden=e.target.checked}if(e.target.id==='h-freq'){$('h-gw').hidden=e.target.value!=='giorni';$('h-vw').hidden=e.target.value!=='sett';$('h-jw').hidden=e.target.value==='sett'}});
-$('hf').addEventListener('click',e=>{if(e.target.id==='h-cancel'){state.hedit=null;habForm()}if(e.target.id==='h-del'){const id=state.hedit;last={id,obj:items.get(id)};state.hedit=null;habForm();del(id);toast('Abitudine eliminata',true)}});
+$('hf').addEventListener('click',e=>{if(e.target.id==='h-cancel')hfChiudi(state.hedit);if(e.target.id==='h-del'){const id=state.hedit;last={id,obj:items.get(id)};state.hedit=null;habForm();del(id);toast('Abitudine eliminata',true)}});
 $('hf').addEventListener('submit',e=>{e.preventDefault();if(!ready)return;const nome=$('h-nome').value.trim();if(!nome){$('h-msg').textContent='Dai un nome all’abitudine.';return}
  const old=state.hedit&&items.get(state.hedit);const freq=$('h-freq').value;
  const o={...(old||{}),leaf:'abitudini',nome,area:$('h-area').value,freq,giorni:WD.map((_,i)=>$('h-g'+i).checked?String(i):'').filter(Boolean).join(','),volte:Math.min(7,Math.max(1,Math.round(num($('h-volte').value))||3)),qta:num($('h-qta').value)>0?num($('h-qta').value):1,unita:$('h-unita').value.trim(),nota:$('h-nota').value.trim(),log:old?.log||{},ts:old?.ts||Date.now()};
@@ -172,5 +178,7 @@ $('hf').addEventListener('submit',e=>{e.preventDefault();if(!ready)return;const 
  o.auto=$('h-auto').value;if(!o.auto)delete o.auto;if($('h-neg').checked){o.neg=true;o.lim=Math.max(0,num($('h-lim').value));o.qta=1}else{delete o.neg;delete o.lim}
  o.jolly=num($('h-jolly').value);const pz=$('h-pausa').value;if(pz){if(pz!==old?.pausa||!o.pausaDal)o.pausaDal=old?.pausa===pz&&old?.pausaDal?old.pausaDal:today();o.pausa=pz}else if(old?.pausa&&old.pausa>=today()){o.pausa=addD(today(),-1)}
  const a=$('h-arch');if(a&&a.checked)o.arch=true;else delete o.arch;
- const id=state.hedit||uid();state.hedit=null;put(id,o);habForm()});
+ const id=state.hedit||uid();put(id,o);hfChiudi(id)});
+$('h-new').addEventListener('click',()=>{state.hnew=true;habForm();$('hf').scrollIntoView({block:'start'});$('h-nome').focus({preventScroll:true})});
+$('v-hab').addEventListener('toggle',e=>{const k=e.target.dataset?.hmore;if(k){if(e.target.open)HAP.add(k);else HAP.delete(k)}},true);
 
