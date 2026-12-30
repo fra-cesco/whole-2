@@ -17,7 +17,6 @@ const TOOLS={
   ['Copia la scheda di emergenza',()=>copy(`Gruppo sanguigno: ${C('sangue','—')}\nAllergie: ${C('allergie','—')}\nCondizioni: ${C('condizioni','—')}\nFarmaci: ${of('farmaci').filter(x=>!x.al||x.al>=today()).map(x=>x.nome).join(', ')||'—'}\nContatto di emergenza: ${C('emerg','—')}`)]],
  serie:[['Ripeti l’ultimo allenamento',()=>{const s=of('serie').filter(x=>x.data);if(!s.length)return show('Non ci sono serie da ripetere.');const d=s.map(x=>x.data).sort().pop();let n=0;for(const x of s.filter(x=>x.data===d)){const{id,...o}=x;put(uid(),{...o,data:today(),ts:Date.now()+n++},1)}render();toast(n+' serie copiate a oggi',false)}]],
  alimentazione:[['Copia i pasti di ieri',()=>{const y=addD(today(),-1);let n=0;for(const x of of('alimentazione').filter(x=>x.data===y)){const{id,...o}=x;put(uid(),{...o,data:today(),ts:Date.now()+n++},1)}render();toast(n?n+' voci copiate a oggi':'Ieri non hai registrato niente',false)}]],
- film:[['Scegli a caso dalla watchlist',pick('film','Watchlist','La watchlist')]],
  libri:[['Scegli a caso il prossimo libro',pick('libri','Da leggere','La lista da leggere')]],
  musica:[['Scegli a caso cosa ascoltare',pick('musica','Da ascoltare','La lista da ascoltare')]]
 };

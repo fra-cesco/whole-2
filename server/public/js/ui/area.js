@@ -28,8 +28,8 @@ function input(f,v){const[k,l,t,o]=f;const id='f-'+k;
  return`<label for="${id}">${l}${t==='m'?' (€)':''}<input id="${id}" type="${type}"${step}${dl} value="${esc(v)}"${k==='tag'?' placeholder="es. preferiti, estate"':''}></label>${t==='g'?tgPick(id,k,v):''}`}
 let TGL='';
 function tgPick(id,k,v){const cnt={},cur=tags(v).map(x=>x.toLowerCase());for(const x of of(TGL))for(const g of tags(x[k])){const key=g.toLowerCase();(cnt[key]=cnt[key]||{n:0,g}).n++}
- if(k==='piat')for(const g of PIAT)cnt[g.toLowerCase()]=cnt[g.toLowerCase()]||{n:0,g};const all=Object.values(cnt).sort((a,b)=>b.n-a.n||a.g.localeCompare(b.g));if(!all.length)return'';
- return`<div class="tg-pick" data-for="${id}" role="group" aria-label="${k==='piat'?'Piattaforme':'Le tue liste'}: tocca per aggiungere o togliere">${all.map(o=>`<button type="button" data-tgp="${esc(o.g)}" aria-pressed="${cur.includes(o.g.toLowerCase())}">${esc(o.g)}${o.n?`<small>${o.n}</small>`:''}</button>`).join('')}</div>`}
+ if(k==='piat'||k==='gen')for(const g of k==='gen'?GEN:PIAT)cnt[g.toLowerCase()]=cnt[g.toLowerCase()]||{n:0,g};const all=Object.values(cnt).sort((a,b)=>b.n-a.n||a.g.localeCompare(b.g));if(!all.length)return'';
+ return`<div class="tg-pick" data-for="${id}" role="group" aria-label="${k==='piat'?'Piattaforme':k==='gen'?'Generi':'Le tue liste'}: tocca per aggiungere o togliere">${all.map(o=>`<button type="button" data-tgp="${esc(o.g)}" aria-pressed="${cur.includes(o.g.toLowerCase())}">${esc(o.g)}${o.n?`<small>${o.n}</small>`:''}</button>`).join('')}</div>`}
 function tgSync(inp){const box=document.querySelector(`.tg-pick[data-for="${inp.id}"]`);if(!box)return;const cur=tags(inp.value).map(x=>x.toLowerCase());box.querySelectorAll('[data-tgp]').forEach(b=>b.setAttribute('aria-pressed',cur.includes(b.dataset.tgp.toLowerCase())))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tgp]');if(!b)return;const inp=$(b.closest('.tg-pick').dataset.for);if(!inp)return;const g=b.dataset.tgp,cur=tags(inp.value),i=cur.findIndex(x=>x.toLowerCase()===g.toLowerCase());if(i>=0)cur.splice(i,1);else cur.push(g);inp.value=cur.join(', ');tgSync(inp)});
 document.addEventListener('input',e=>{if(e.target.matches?.('input[id^="f-"],input[id^="qi-"]'))tgSync(e.target)});
@@ -39,16 +39,16 @@ function form(leaf,def){TGL=leaf;
  const exl=leaf==='serie'?`<datalist id="dl-ex">${[...new Set([...of('serie').map(x=>x.es).filter(Boolean),...EX])].map(e=>`<option value="${esc(e)}">`).join('')}</datalist>`:'';
  $('f').innerHTML=`<h3>${ed?'Modifica':'Aggiungi'}: ${esc(def.n)}</h3>`+def.f.map(f=>input(f,dflt(f))).join('')+exl+`<div class="row"><button class="btn" type="submit">${ed?'Salva':'Aggiungi'}</button>${ed?'<button class="btn ghost" type="button" id="f-cancel">Annulla</button>':''}</div>${leaf==='spese-viaggio'?'<p class="mutd" style="margin:0">Se hai pagato tu, l’importo intero entra in Finanza → Movimenti; la tua parte serve a calcolare chi deve cosa.</p>':leaf==='casa'?'<p class="mutd" style="margin:0">Ogni volta che premi «Fatto oggi», il costo entra in Finanza → Movimenti. Cambiare qui la data dell’ultima volta la corregge, senza creare un nuovo pagamento.</p>':LINKED.includes(leaf)?'<p class="mutd" style="margin:0">Con un importo, la spesa compare anche in Finanza → Movimenti.</p>':''}<p class="mutd" id="f-msg" style="margin:0"></p>${PRIVN}`;nodFx(leaf);covLoad($('f'))}
 function cell(f,v){if(!has(v)||v===false)return'';const t=f[2];if(t==='m')return eur2.format(num(v));if(t==='d')return fdate(v);if(t==='c')return'sì';if(t==='g')return tags(v).map(x=>`<span class="tag">${esc(x)}</span>`).join('');if(t==='u')return/^https:\/\//.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener">apri</a>`:esc(v);if(t==='s'&&Array.isArray(f[3])&&Array.isArray(f[3][0]))return esc((f[3].find(o=>o[0]===String(v))||[0,v])[1]);return esc(v)}
-// filtri sopra l'elenco: le liste e, per i film, le piattaforme
-const piatOf=x=>x.leaf==='film'?tags(x.piat):[];const chipsOf=x=>[...tags(x.tag),...piatOf(x).map(p=>'▶ '+p)];
-const piatTag=x=>piatOf(x).map(p=>`<span class="tag">▶ ${esc(p)}</span>`).join('');
+// filtri sopra l'elenco: le liste e, per i film, i generi e le piattaforme
+const piatOf=x=>x.leaf==='film'?tags(x.piat):[];const genOf=x=>x.leaf==='film'?tags(x.gen):[];const chipsOf=x=>[...tags(x.tag),...genOf(x),...piatOf(x).map(p=>'▶ '+p)];
+const piatTag=x=>(genOf(x).length?`<p class="mutd">${genOf(x).map(esc).join(', ')}</p>`:'')+piatOf(x).map(p=>`<span class="tag">▶ ${esc(p)}</span>`).join('');
 function filtered(leaf,def){const q=state.q.toLowerCase();let rows=of(leaf);
  if(q)rows=rows.filter(r=>def.f.some(f=>f[2]!=='p'&&String(r[f[0]]??'').toLowerCase().includes(q)));
  if(state.tag)rows=rows.filter(r=>chipsOf(r).includes(state.tag));
  if(def.cmp)return rows.sort(def.cmp);
  return def.asc?rows.sort((a,b)=>((a.data||'')+(a.ora||'')).localeCompare((b.data||'')+(b.ora||''))):rows.sort(def.sort?(a,b)=>(b[def.sort]||'').localeCompare(a[def.sort]||'')||(b.ts||0)-(a.ts||0):(a,b)=>(b.ts||0)-(a.ts||0))}
 function list(leaf,def){
- const tg=def.f.some(f=>f[2]==='g')?[...new Set(of(leaf).flatMap(chipsOf))]:[];
+ const tg=def.f.some(f=>f[2]==='g')?[...new Set([...of(leaf).flatMap(x=>tags(x.tag)),...of(leaf).flatMap(genOf).sort((a,b)=>a.localeCompare(b,'it')),...of(leaf).flatMap(chipsOf)])]:[];
  $('chips').innerHTML=tg.length?`<button type="button" data-tag="" aria-pressed="${!state.tag}">Tutti</button>`+tg.map(t=>`<button type="button" data-tag="${esc(t)}" aria-pressed="${state.tag===t}">${esc(t)}</button>`).join(''):'';
  const rows=filtered(leaf,def);
  document.querySelector('#v-area .leaf').classList.toggle('prima',!!def.render&&of(leaf).length>0);
