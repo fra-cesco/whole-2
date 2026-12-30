@@ -43,3 +43,17 @@
 #v-ag .chips{margin-bottom:16px}
 @media(max-width:820px){#agf:not(.on) .ag-more{display:none}}
 @media(max-width:360px){nav a:where(:not(#fin *)){font-size:12px!important;letter-spacing:-.035em!important;padding-inline:0!important}}
+/* data limite e sotto-attività */
+.ag-lim{display:inline-block;font-size:13px;font-weight:600;padding:1px 9px;border-radius:99px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+.ag-lim.scad{background:color-mix(in srgb,var(--sal) 12%,var(--card));border-color:color-mix(in srgb,var(--sal) 35%,var(--line));color:light-dark(color-mix(in oklab,var(--sal) 70%,#000),color-mix(in oklab,var(--sal) 60%,#fff))}
+.ag-k{list-style:none;margin:8px 0 0;padding:0}
+.ag-k li,.agenda .ag-k li{display:flex;align-items:flex-start;gap:4px;padding:10px 0 6px;border:0}
+.ag-k .ag-ck::before{width:18px;height:18px}
+.ag-k{margin-right:-44px}
+.ag-k .ag-x{margin-right:-4px}
+@media(max-width:480px){.ag-k{margin-left:-28px}}
+.ag-t.fatta .ag-k .ag-b>a,.ag-k .fatta .ag-b>a{text-decoration:line-through;color:var(--mut)}
+.ag-pl{display:block;border:0;background:none;padding:0;min-height:44px;color:var(--mut);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.ag-pl:hover{color:var(--ink)}
+#v-ag .ag-ad{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;padding:0;background:none;border:0;box-shadow:none}
+.ag-ad input{flex:1 1 160px;width:auto!important;min-width:0}

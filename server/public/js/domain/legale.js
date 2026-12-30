@@ -20,7 +20,7 @@ const LEGALE=(()=>{
  const mail=T.email.includes('@')?`<a href="mailto:${T.email}">${T.email}</a>`:T.email;
  const tab=(cap,head,rows)=>`<table class="ltab"><caption>${cap}</caption><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>i?`<td data-h="${head[i]}">${c}</td>`:`<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
  const ul=a=>`<ul>${a.map(v=>`<li>${v}</li>`).join('')}</ul>`;
- const privacy={titolo:'Privacy policy',ver:'0.9',data:'27 dicembre 2026',sync:{ver:'0.10',data:'29 dicembre 2026'},html:(store,sy)=>`
+ const privacy={titolo:'Privacy policy',ver:'0.11',data:'30 dicembre 2026',sync:{ver:'0.12',data:'30 dicembre 2026'},html:(store,sy)=>`
 <p>Informativa sul trattamento dei dati personali per chi usa WHOLE, ai sensi degli articoli 13 e 14 del Regolamento (UE) 2016/679 («GDPR»).</p>
 <h2>In breve</h2>
 ${ul([sy?'Quello che scrivi in WHOLE resta sul tuo dispositivo, cifrato. <b>Una copia cifrata passa da un server solo se accendi la sincronizzazione o condividi un gruppo o un conto.</b> Chi ha creato l’app non ha la chiave per leggerla. Non sono cifrati pochi dati di widget e promemoria, se li attivi: vedi la sezione 2.':'Quello che scrivi in WHOLE <b>resta sul tuo dispositivo</b>, cifrato. Fanno eccezione pochi dati, se attivi i widget o un promemoria per Android: li trovi nella sezione 2. Chi ha creato l’app non lo riceve e non può leggerlo.',
@@ -36,7 +36,7 @@ ${ul([sy?'Quello che scrivi in WHOLE resta sul tuo dispositivo, cifrato. <b>Una 
 ${tab('Dati inseriti, sezione per sezione',['Dove','Quali dati','A cosa servono'],[
  ['Account','Nome, password, codice di recupero, PIN facoltativo; versione dei termini accettata e data','Aprire i tuoi dati e proteggerli. Password e codice non vengono salvati; del PIN resta solo un’impronta cifrata'],
  ['Hub e abitudini','Voti ai vari ambiti della vita, note sul periodo, abitudini, registro giornaliero','Mostrare l’andamento nel tempo e le serie'],
- ['Agenda','Cose da fare, con data, ora, ripetizione, area e note, se le aggiungi','Elencare impegni e scadenze giorno per giorno'],
+ ['Agenda','Cose da fare e sotto-attività, con data, ora, data limite, ripetizione, area e note, se le aggiungi','Elencare impegni e scadenze giorno per giorno'],
  ['Carriera','Esami, orari e tasse universitarie, candidature, colloqui, contatti di lavoro, retribuzione, buste paga, ore di lavoro e di studio, turni e giorni di lavoro, santo patrono e giorni di chiusura, ferie e assenze per malattia, curriculum','Medie, scadenze, calendario dei turni e riepiloghi di studio e lavoro'],
  ['Finanza','Conti, saldi, movimenti (anche spese sanitarie, se le registri), foto degli scontrini, investimenti, debiti, spese di gruppo, immobili, veicoli, garanzie','Bilancio, patrimonio, scadenze e spese detraibili'],
  ...(store?[

@@ -62,7 +62,7 @@ async function dlFile(name,text,type){if(dlHost){const h=await dlHost;if(!h){toa
  const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}
 // CSV della sezione
 function csvLeaf(leaf){const def=L[leaf],rows=of(leaf).sort((a,b)=>String(b.data||b.dal||'').localeCompare(String(a.data||a.dal||'')));const q=v=>{v=String(v??'');return/[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
- const F=def.f.filter(f=>f[2]!=='p');const head=F.map(f=>f[1]);const body=rows.map(x=>F.map(f=>{const v=x[f[0]];if(!has(v))return'';if(f[2]==='c')return v?'sì':'';if(f[2]==='m'||f[2]==='n')return String(v).replace('.',',');return v}));
+ const F=def.f.filter(f=>f[2]!=='p');const head=F.map(f=>f[1]);const body=rows.map(x=>F.map(f=>{let v=x[f[0]];if(!has(v))return'';if(leaf==='todo'&&f[0]==='su')v=items.get(v)?.cosa||'';if(f[2]==='c')return v?'sì':'';if(f[2]==='m'||f[2]==='n')return String(v).replace('.',',');return v}));
  return'\ufeff'+[head,...body].map(r=>r.map(q).join(';')).join('\r\n')}
 $('tools').addEventListener('click',e=>{if(e.target.closest('[data-csv]')){const l=curLeaf();dlFile('whole-'+l+'-'+today()+'.csv',csvLeaf(l),'text/csv').then(ok=>ok&&toast(`CSV di ${L[l].n} salvato`))}});
 // storico ruota: eventi
