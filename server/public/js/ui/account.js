@@ -24,7 +24,7 @@ const Gate=(()=>{
  const say=t=>{throw{say:t}};
  const checkPw=(a,b)=>{if(a.length<MINPW)say(`Usa una password di almeno ${MINPW} caratteri: va bene anche una frase.`);if(a!==b)say('Le due password non coincidono.');if(/^(.)\1+$/.test(a)||/^(12345678|password|qwertyui)/i.test(a))say('Questa password si indovina subito: scegline un’altra.')};
  const PRIV=`<p class="mutd gpriv">I tuoi dati restano su questo dispositivo, cifrati con la tua password. ${SYNC_URL?'Una copia cifrata passa da un server solo se accendi la sincronizzazione o condividi qualcosa. Nemmeno':'Nessun server li riceve: nemmeno'} chi ha creato WHOLE può leggerli o recuperarli.</p>`;
- const GPRIV='<p class="gfoot"><a class="glink" href="privacy.html" data-legale="privacy">Privacy policy</a><a class="glink" href="termini.html" data-legale="termini">Termini e condizioni</a></p>';
+ const GPRIV='<p class="gfoot"><a class="glink" href="privacy.html" data-legale="privacy">Privacy policy</a><a class="glink" href="termini.html" data-legale="termini">Termini e condizioni</a><a class="glink" href="cookie.html" data-legale="cookie">Cookie policy</a></p>';
  // si accetta premendo il pulsante: nessuna casella già spuntata. Versione e data restano nelle impostazioni (legSegna)
  const GTERM=b=>`<p class="mutd gleg">Premendo «${b}» accetti i <a href="termini.html" data-legale="termini">Termini e condizioni</a>. Come vengono trattati i dati è spiegato nella <a href="privacy.html" data-legale="privacy">Privacy policy</a>.</p>`;
 

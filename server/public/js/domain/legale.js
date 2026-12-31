@@ -1,5 +1,5 @@
 // WHOLE 3.0 · js/domain/legale.js
-// Testi legali: unica fonte sia per la finestra dentro l'app (js/ui/legale.js) sia per le pagine pubbliche (tools/build-legal.js → privacy.html, termini.html, recesso.html).
+// Testi legali: unica fonte sia per la finestra dentro l'app (js/ui/legale.js) sia per le pagine pubbliche (tools/build-legal.js → privacy.html, termini.html, recesso.html, cookie.html).
 // I dati del titolare si scrivono UNA volta qui sotto; finché un valore è tra parentesi quadre viene evidenziato e il controllo di rilascio lo segnala.
 // Se cambia il testo: aggiorna `ver` e `data`, poi `npm run legal`.
 const TITOLARE={
@@ -20,11 +20,11 @@ const LEGALE=(()=>{
  const mail=T.email.includes('@')?`<a href="mailto:${T.email}">${T.email}</a>`:T.email;
  const tab=(cap,head,rows)=>`<table class="ltab"><caption>${cap}</caption><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>i?`<td data-h="${head[i]}">${c}</td>`:`<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
  const ul=a=>`<ul>${a.map(v=>`<li>${v}</li>`).join('')}</ul>`;
- const privacy={titolo:'Privacy policy',ver:'0.13',data:'31 dicembre 2026',sync:{ver:'0.14',data:'31 dicembre 2026'},html:(store,sy)=>`
+ const privacy={titolo:'Privacy policy',ver:'0.15',data:'31 dicembre 2026',sync:{ver:'0.16',data:'31 dicembre 2026'},html:(store,sy)=>`
 <p>Informativa sul trattamento dei dati personali per chi usa WHOLE, ai sensi degli articoli 13 e 14 del Regolamento (UE) 2016/679 («GDPR»).</p>
 <h2>In breve</h2>
 ${ul([sy?'Quello che scrivi in WHOLE resta sul tuo dispositivo, cifrato. <b>Una copia cifrata passa da un server solo se accendi la sincronizzazione o condividi un gruppo o un conto.</b> Chi ha creato l’app non ha la chiave per leggerla. Non sono cifrati pochi dati di widget e promemoria, se li attivi: vedi la sezione 2.':'Quello che scrivi in WHOLE <b>resta sul tuo dispositivo</b>, cifrato. Fanno eccezione pochi dati, se attivi i widget o un promemoria per Android: li trovi nella sezione 2. Chi ha creato l’app non lo riceve e non può leggerlo.',
- 'Non ci sono pubblicità, statistiche, profilazione, cookie o servizi di tracciamento. I tuoi dati non vengono venduti né usati per il marketing.',
+ 'Non ci sono pubblicità, statistiche, profilazione, cookie o servizi di tracciamento. L’elenco di ciò che l’app salva sul dispositivo è nella <a href="cookie.html" data-legale="cookie">Cookie policy</a>. I tuoi dati non vengono venduti né usati per il marketing.',
  'Per usare l’app bastano un nome, anche inventato, e una password. Non servono email o numero di telefono.',
  `I dati escono dal dispositivo solo se lo decidi tu: quando ${sy?'accendi la sincronizzazione, ':''}salvi un backup, esporti, copi, condividi o apri un link.`,
  'Puoi cancellare tutto dall’app, in qualsiasi momento, da «Account e backup».'])}
@@ -247,10 +247,43 @@ ${ul(['<b>Recedere</b>, entro 14 giorni, scioglie il contratto e dà diritto al 
 <p>(*) Cancellare la dicitura inutile.</p>
 </div>
 <p>Le altre regole sono nei <a href="termini.html" data-legale="termini">Termini e condizioni</a>. Come vengono usati i dati che invii è spiegato nella <a href="privacy.html" data-legale="privacy">Privacy policy</a>.</p>`};
+ // Cookie policy (art. 122 del Codice privacy, linee guida del Garante del 10 giugno 2021). Un test confronta l'elenco con ciò che l'app salva davvero nel browser.
+ const cookie={titolo:'Cookie policy',ver:'0.1',data:'31 dicembre 2026',html:(store,sy)=>`
+<p>Qui trovi che cosa WHOLE salva nel browser o nel telefono, a che cosa serve e quanto dura.</p>
+<h2>In breve</h2>
+${ul(['<b>WHOLE non usa cookie.</b> Non ci sono nemmeno statistiche, pixel, pubblicità o altri strumenti che ti seguono.',
+ 'Per funzionare salva i tuoi dati e i file dell’app nella memoria del tuo dispositivo. Sono strumenti tecnici: senza, l’app non potrebbe aprirsi né ricordare quello che scrivi.',
+ 'Per questo non vedi un banner da accettare: non c’è nulla per cui serva il tuo consenso.'])}
+<h2>1. Che cosa sono</h2>
+<p>I cookie sono piccoli testi che un sito salva nel browser e che il browser rimanda al sito a ogni visita. Esistono anche altri modi per salvare dati sul dispositivo, come l’archivio e la cache del browser. Le regole sono le stesse: se servono solo a far funzionare ciò che hai chiesto basta informarti, altrimenti serve il tuo consenso (art. 122 del Codice in materia di protezione dei dati personali).</p>
+<h2>2. Che cosa salva WHOLE</h2>
+<p>Sono tutti strumenti <b>tecnici</b> e di <b>prima parte</b>: li crea WHOLE e li può leggere solo WHOLE, da questo indirizzo o da questa app. A differenza dei cookie, non vengono inviati da soli a nessun server.</p>
+${tab('Strumenti tecnici usati da WHOLE',['Strumento','A che cosa serve','Quanto dura'],[
+ ['Archivio del browser «whole3», parte «acc»','Riconoscere il tuo account: nome, date di creazione e ultimo accesso, chiave protetta dalla password','Finché non elimini l’account'],
+ ['«whole3», parte «rec»','Conservare voci, impostazioni e voti, cifrati','Finché non elimini la voce o l’account'],
+ ['«whole3», parte «file»','Conservare foto degli scontrini e copertine, cifrate','Finché non le elimini'],
+ ['«whole3», parte «snap»','Tenere copie interne cifrate, per rimediare a un errore','Le ultime 7, al massimo una al giorno'],
+ ['«whole3», parte «ses»',`«Resta collegato» e cartella dei backup, se li usi${sy?'; cancellazioni dal server ancora da completare':''}`,`Fino a quando esci o togli l’opzione${sy?'; le cancellazioni, finché non sono completate':''}`],
+ ['Archivio locale del browser, voci che iniziano con «w3:»','Sostituire «whole3» se il browser non lo permette. Contiene gli stessi dati, con la stessa cifratura','Come sopra. Di solito non viene usato'],
+ ['Cache «whole3-…» e service worker','Aprire WHOLE anche senza internet. Contengono solo i file dell’app, nessun tuo dato','La cache cambia a ogni versione. Entrambi restano finché non cancelli i dati del sito']])}
+<p>L’archivio «whole3» viene creato, vuoto, già alla prima apertura. La cache e il service worker esistono solo nella versione web.</p>
+<p>Nell’app installata, promemoria e widget salvano altri dati solo se li attivi: sono descritti nella sezione 2 della <a href="privacy.html" data-legale="privacy">Privacy policy</a>.</p>
+<h2>3. Strumenti di altri</h2>
+<p>WHOLE non carica contenuti da altri siti: caratteri, icone e codice sono dentro l’app. Nessuna altra azienda salva o legge dati sul tuo dispositivo tramite WHOLE.</p>
+${ul([...(sy?['<b>Cloudflare</b> ospita le pagine e il server di sincronizzazione. WHOLE non gli chiede di usare cookie. Se un giorno servisse un suo cookie di sicurezza, lo troverai prima in questa pagina.']:[]),
+ '<b>Link esterni:</b> se apri un grafico, la scheda di un titolo o un link che hai inserito tu, vai su un altro sito, che può usare i propri cookie e ha la propria informativa.'])}
+<h2>4. Come cancellarli</h2>
+${ul(['<b>Tutti i tuoi dati:</b> «Account e backup» → «Elimina l’account». I file dell’app nella cache restano, ma non contengono nulla di tuo.',
+ '<b>Solo «Resta collegato»:</b> togli l’opzione o esci dall’account.',
+ '<b>Tutto, compresi i file dell’app:</b> cancella i dati del sito dalle impostazioni del browser, oppure disinstalla l’app. <b>Fai prima un backup:</b> senza, i dati non si recuperano.'])}
+<p>Se il browser blocca ogni archivio, WHOLE si apre ma perde tutto quando la chiudi. L’app ti avvisa.</p>
+<h2>5. Se qualcosa cambia</h2>
+<p>Prima di usare strumenti che non sono tecnici, WHOLE aggiornerà questa pagina e ti chiederà il consenso. Potrai rifiutare con la stessa facilità con cui accetti, e cambiare idea quando vuoi.</p>
+<p>Titolare del trattamento: ${T.nome}. Per domande scrivi a ${mail}. I tuoi diritti e il reclamo al Garante sono spiegati nella <a href="privacy.html" data-legale="privacy">Privacy policy</a>.</p>`};
  // evidenzia i segnaposto ancora da compilare
  const segna=h=>h.replace(/\[[A-ZÀ-Ù][A-ZÀ-Ù0-9’' /]{4,}\]/g,m=>`<mark class="ph">${m}</mark>`);
  const BOZZA='<p class="bozza"><b>Bozza da far rivedere a un professionista.</b> Non è ancora il testo definitivo: le parti evidenziate sono da compilare.</p>';
- const doc={privacy,termini,recesso};
+ const doc={privacy,termini,recesso,cookie};
  // con l'indirizzo del server (js/core/sync-url.js) i testi parlano anche di sincronizzazione e cambiano versione da soli
  const conSync=()=>typeof SYNC_URL!=='undefined'&&!!SYNC_URL;
  const info=(k,sy=conSync())=>({...doc[k],...(sy?doc[k].sync:{})});
