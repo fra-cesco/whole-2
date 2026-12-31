@@ -5,7 +5,9 @@ function plq(x){if(!has(x.qty)||!has(x.pmc))return'';const c=num(x.qty)*num(x.pm
 function stale(x){if(!x.agg)return'';const d=daysBetween(x.agg,today());return d>30?`<span class="warn">${d} gg fa</span>`:fshort(x.agg)}
 const nextCasa=x=>x.ultima&&num(x.ogni)?addM(x.ultima,num(x.ogni)):null;
 const orm=x=>num(x.kg)*(1+num(x.rep)/30);
-function giorniScorta(x){if(!has(x.scorta)||x.prn)return null;const n=tags(x.orari).length||1;const dw=tags(x.giorni).length?new Set([...tags(x.giorni),...(x.dose2?tags(x.giorni2):[])]).size:7;const per=(num(x.perdose)||1)*n*dw/7;return Math.floor(num(x.scorta)/per)}
+// giorni del mese: si contano le dosi giorno per giorno; null se la scorta basta fino alla fine della terapia
+function scortaMese(x,per){let s=num(x.scorta);const t=today(),n=tags(x.orari).length||1;for(let i=0;i<730;i++){const d=addD(t,i);if(x.al&&d>x.al)return null;if((x.dal&&d<x.dal)||!medOn(x,d))continue;const q=i?per:per*Math.max(0,n-((x.prese||{})[d]||[]).length)/n;if(s<q)return i;s-=q}return 730}
+function giorniScorta(x){if(!has(x.scorta)||x.prn)return null;const n=tags(x.orari).length||1;if(medMese(x))return scortaMese(x,n*(num(x.perdose)||1));const dw=tags(x.giorni).length?new Set([...tags(x.giorni),...(x.dose2?tags(x.giorni2):[])]).size:7;const per=(num(x.perdose)||1)*n*dw/7;return Math.floor(num(x.scorta)/per)}
 function takeDose(x,slot){const pr={...(x.prese||{})};const d=today();pr[d]=[...(pr[d]||[]),slot];const o={prese:pr};if(has(x.scorta))o.scorta=Math.max(0,num(x.scorta)-(num(x.perdose)||1));return o}
 function overdue(x){if(!num(x.freq))return null;if(!x.last)return 0;const d=daysBetween(x.last,today())-num(x.freq);return d>0?d:-1}
 function sleepOf(x){const a=tmin(x.letto),b=tmin(x.sveglia);if(a!==null&&b!==null&&a!==b){const tib=(b-a+1440)%1440;const sl=Math.max(0,tib-num(x.lat)-num(x.sv));return{tib,sleep:sl,eff:sl/tib}}if(has(x.ore))return{tib:0,sleep:num(x.ore)*60,eff:0};return null}

@@ -229,6 +229,17 @@ section[hidden]:where(:not(#fin *)),[hidden]:where(:not(#fin *)){display:none!im
 .heat i.r:where(:not(#fin *)){background:#e5484d}
 .wdays:where(:not(#fin *)){display:flex;flex-wrap:wrap;gap:6px}
 .wdays label:where(:not(#fin *)){display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:44px;color:var(--ink);font-size:15px}
+.gmf{border:0;padding:0;margin:0;display:grid;gap:8px;min-width:0}
+.gmf legend{font-size:14px;margin-bottom:6px}
+.gmd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:420px}
+.gmd label{position:relative;display:block;min-width:0}
+.gmd label:last-child{grid-column:span 4}
+.gmd input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.gmd span{display:flex;align-items:center;justify-content:center;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:15px}
+.gmd input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+.gmd input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.gmr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px}
+.gmr select{width:auto;min-width:72px}
 .htoday:where(:not(#fin *)){list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .htoday li:where(:not(#fin *)){display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:12px;align-items:center}
 .tick:where(:not(#fin *)){min-height:44px;width:72px}
