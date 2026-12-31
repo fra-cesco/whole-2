@@ -92,7 +92,9 @@ const Sync=(()=>{
 
  const setSal=(rid,s)=>setSt(n=>{const x=n.rooms[rid];x.sal={on:!!s.on,il:String(s.il||''),testo:String(s.testo||''),ver:String(s.ver||'')};if(s.on)delete x.noSal;else x.noSal=1});
  // dà o ritira il consenso sulla salute lasciando accesa la sincronizzazione, su tutti i propri dispositivi
- async function setHealth(on,{testo='',ver=''}={}){const r=self();if(!r)return;diff();setSal(r.rid,{on,il:new Date().toISOString(),testo,ver});diff();onChange();again=!!busy;await run();if(dirty(r.rid).length)await run()}
+ async function setHealth(on,{testo='',ver='',il=new Date().toISOString()}={}){const r=self();if(!r)return;diff();setSal(r.rid,{on,il,testo,ver});diff();onChange();again=!!busy;await run();if(dirty(r.rid).length)await run()}
+ // consensi in vigore, per il registro in «Account e backup»
+ const consenso=()=>{const r=self(),c=st().cons;return r?{sync:c?.il?c:null,sal:r.sal?.on&&r.sal.il?r.sal:null}:null};
  const healthOn=()=>{const r=self();return!!r&&!r.noSal};
 
  // la Finanza si modifica nel motore se è aperto, altrimenti nel suo stato salvato. Non si ridisegna mentre si scrive in un modulo
@@ -292,5 +294,5 @@ const Sync=(()=>{
  async function leaveExt(rid){await api(room(rid),'leave').catch(e=>{if(!/removed|gone/.test(e.code))throw e});forget(rid);paint()}
  function extPut(rid,id,v){const r=room(rid),x=X(rid);if(r?.role!=='edit'&&r?.role!=='owner')return false;if(x.t[id]?.l)return false;if(v)x.t[id]=v;else delete x.t[id];mark('_syncx:'+rid);touch();return true}
  const extList=()=>rooms().filter(r=>r.kind==='ext').map(r=>({...r,...X(r.rid)}));
- return{contacts,offers,offerState,offer,offerGet,offerEnd,enterContact,contactCode,dropContact,shareAccount,heat,on,info,self,rooms,room,byRef,start,touch,run,onFile,enable,disable,pairCode,linkDevice,leaveAll,sweep,members,removeMember,setRole:(rid,id,role)=>api(room(rid),'role',{id,role}),peek,shareGroup,groupCode,joinGroup,leaveGroup,accountCode,unshareAccount,joinAccount,leaveExt,extPut,extList,part:()=>!!self()?.noSal,setHealth,healthOn,SALUTE,
+ return{contacts,offers,offerState,offer,offerGet,offerEnd,enterContact,contactCode,dropContact,shareAccount,heat,on,info,self,rooms,room,byRef,start,touch,run,onFile,enable,disable,pairCode,linkDevice,leaveAll,sweep,members,removeMember,setRole:(rid,id,role)=>api(room(rid),'role',{id,role}),peek,shareGroup,groupCode,joinGroup,leaveGroup,accountCode,unshareAccount,joinAccount,leaveExt,extPut,extList,part:()=>!!self()?.noSal,setHealth,healthOn,consenso,SALUTE,
   get notice(){return notice},set onChange(f){onChange=f}}})();

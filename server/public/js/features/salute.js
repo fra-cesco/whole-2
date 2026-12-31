@@ -2,6 +2,10 @@
 // ===== salute: funzioni
 const MOODC=['','#e5484d','#f08c4a','#e8c33a','#8cc152','#11998b'];
 function moodDays(){const m={};for(const x of of('umore'))if(x.data&&num(x.umore))(m[x.data]=m[x.data]||[]).push(num(x.umore));const o={};for(const[k,v]of Object.entries(m))o[k]=avgOf(v);return o}
+// umore di ogni giorno per i calendari: {v,e:'😄',t:'Ottimo',leaf}. Media arrotondata del giorno; vale il diario del ciclo se in «Umore» non c'è niente
+function umoreGiorni(){const M=moodDays(),out={},set=(d,v,leaf)=>{const o=L.umore.f.find(f=>f[0]==='umore')[3].find(o=>+o[0]===Math.round(v))?.[1];if(o)out[d]={v,e:o.split(' ')[0],t:o.slice(o.indexOf(' ')+1),leaf}};
+ if(vis('ciclo-giorni'))for(const x of of('ciclo-giorni'))if(x.data&&num(x.umore))set(x.data,num(x.umore),'ciclo-giorni');
+ for(const[d,v]of Object.entries(M))set(d,v,'umore');return out}
 function moodExtra(){const M=moodDays(),t=today(),y=yr();const ks=Object.keys(M);
  const pix=`<div class="pix" aria-label="Anno in pixel">${[...Array(12)].map((_,mi)=>`<div><span>${['G','F','M','A','M','G','L','A','S','O','N','D'][mi]}</span>${[...Array(31)].map((_,di)=>{const d=y+'-'+p2(mi+1)+'-'+p2(di+1);const ok=new Date(+y,mi,di+1).getMonth()===mi;if(!ok)return'<i class="x"></i>';const v=M[d];return`<i${v?` style="background:${MOODC[Math.round(v)]}"`:''} title="${fdate(d)}${v?': '+n1(v):''}"></i>`}).join('')}</div>`).join('')}</div>`;
  const a7=ks.filter(k=>k>=addD(t,-6)).map(k=>M[k]);

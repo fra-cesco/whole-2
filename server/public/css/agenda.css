@@ -31,6 +31,8 @@
 .agm button.fes{color:light-dark(color-mix(in oklab,var(--sal) 75%,#000),color-mix(in oklab,var(--sal) 60%,#fff));font-weight:700}
 .agm button.td{box-shadow:inset 0 0 0 2px var(--ink)}
 .agm button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.agm.um button{height:62px}
+.agm button em{font-style:normal;font-size:15px;line-height:1.1}
 .agm button span{display:flex;justify-content:center;gap:3px;height:6px;min-width:18px}
 .agm button span.tu{border-bottom:2px solid var(--tu);height:9px}
 .agm button span i{width:6px;height:6px;border-radius:50%}
