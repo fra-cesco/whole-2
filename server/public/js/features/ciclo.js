@@ -1,5 +1,5 @@
 // WHOLE 3.0 · js/features/ciclo.js
-// Diario del ciclo: previsioni, calendario, sintomi, temperatura basale e riepilogo per il medico.
+// Diario del ciclo: previsioni, calendario, sintomi, attività sessuale, temperatura basale e riepilogo per il medico.
 const CYF=['Leggero','Medio','Abbondante','Molto abbondante'],CYP={m:'Mestruale',f:'Follicolare',o:'Fertile',l:'Luteale',pms:'Premestruale'};
 function preg(){return C('cobj','')==='Gravidanza in corso'}
 function cycList(){return of('ciclo').filter(x=>x.inizio).sort((a,b)=>a.inizio.localeCompare(b.inizio))}
@@ -21,21 +21,34 @@ function cyc(){const r=cycList().filter(x=>x.inizio<=today());if(!r.length)retur
 function cyPhase(c,d){const r=c.rows;let k=-1;for(let i=0;i<r.length;i++)if(r[i].x.inizio<=d)k=i;if(k<0)return null;const o=r[k],cur=k===r.length-1,cd=daysBetween(o.x.inizio,d)+1;
  const L=o.len||(cur?daysBetween(o.x.inizio,c.next):Math.round(c.len)),du=o.dur||Math.round(c.dur),ovd=cur?daysBetween(o.x.inizio,c.ov)+1:L-c.lut;
  const p=cd<=du?'m':cd<ovd-5?'f':cd<=ovd+1?'o':(L-cd<5&&cd<=L)?'pms':'l';return{cd,p,k}}
+// attività sessuale: sta nel campo «rapporti» del diario; «No» e vuoto non contano
+const CYH='<svg class="cy-ht" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.5 2 12 2 8a5.2 5.2 0 0 1 10-2.1A5.2 5.2 0 0 1 22 8c0 4-3 7.5-10 13z"/></svg>';
+const cySex=x=>!!x.rapporti&&x.rapporti!=='No';
+const cySexDays=()=>new Set(cyLogs().filter(cySex).map(x=>x.data));
+const cySolo=x=>!Object.entries(x).some(([k,v])=>!['id','leaf','ts','data','rapporti'].includes(k)&&v!==''&&v!=null&&v!==false);
+function cySexTg(d){const t=today();if(d>t){toast('Puoi segnare solo oggi e i giorni passati',false);return}
+ const r=cyLogs().filter(x=>x.data===d),on=r.filter(cySex),old=r.map(({id,...z})=>[id,z]);
+ if(on.length){for(const{id,...z}of on){delete z.rapporti;if(cySolo(z))del(id);else put(id,z,1)}last={id:old[0][0],obj:old[0][1],extra:old.slice(1)};render();toast('Tolto dal '+fshort(d),true)}
+ else if(r.length){put(old[0][0],{...old[0][1],rapporti:'Sì'});last={id:old[0][0],obj:old[0][1]};toast('Attività sessuale segnata il '+fshort(d),true)}
+ else{const id=uid();put(id,{leaf:'ciclo-giorni',data:d,rapporti:'Sì',ts:Date.now()});last={id,neu:true};toast('Attività sessuale segnata il '+fshort(d),true)}
+ document.querySelector(`#v-area [data-cyd="${d}"]`)?.focus({preventScroll:true})}
+function cySexBox(c){const D=[...cySexDays()].filter(d=>d<=today()).sort();if(!D.length)return'';const n=D.filter(d=>d>=c.lastS),f=n.filter(d=>d>=c.fert[0]&&d<=c.fert[1]).length;
+ return`<div class="box"><h3>Attività sessuale</h3>${preg()?'':`<p class="big">${n.length} <small>${n.length===1?'giorno':'giorni'} in questo ciclo</small></p>`}<p class="mutd">Ultimo giorno segnato: ${fdate(D[D.length-1])}.${!preg()&&n.length?` Nella finestra fertile stimata: ${f}.`:''}</p></div>`}
 function cyMarks(c,from,to){const M={},t=today(),add=(d,k)=>{if(d>=from&&d<=to)(M[d]=M[d]||new Set).add(k)};
  for(const o of c.rows){const x=o.x;let e=x.fine&&x.fine>=x.inizio?x.fine:(x===c.lastX?(c.day<=Math.round(c.dur)?t:addD(x.inizio,Math.round(c.dur)-1)):addD(x.inizio,Math.round(c.dur)-1));if(daysBetween(x.inizio,e)>20)e=addD(x.inizio,20);for(let d=x.inizio;d<=e;d=addD(d,1))add(d,'p')}
- for(const x of c.all){if(CYF.includes(x.flusso))add(x.data,'p');else if(x.flusso==='Spotting')add(x.data,'s');add(x.data,'log')}
+ for(const x of c.all){if(CYF.includes(x.flusso))add(x.data,'p');else if(x.flusso==='Spotting')add(x.data,'s');if(!cySolo(x))add(x.data,'log')}
  if(!preg()){const L=Math.round(c.len),s0=c.late>0?t:c.next;for(let k=0;k<4;k++){const s=addD(s0,k*L),ov=k?addD(s,-c.lut):c.ov;
   for(let i=0;i<Math.round(c.dur);i++){const d=addD(s,i);if(d>=t)add(d,'pp')}
   for(let i=-5;i<=1;i++){const d=addD(ov,i);if(d>=c.lastS)add(d,i===0?'ov':'f')}
   for(let i=1;i<=5;i++){const d=addD(s,-i);if(d>=c.lastS&&d>=t)add(d,'pms')}}}
  return M}
-function cyCal(c){const off=state.cyM||0,b=new Date();b.setDate(1);b.setMonth(b.getMonth()+off);const y=b.getFullYear(),m=b.getMonth(),nd=new Date(y,m+1,0).getDate(),from=ymd(new Date(y,m,1)),to=ymd(new Date(y,m,nd)),M=c?cyMarks(c,from,to):{},lead=(new Date(y,m,1).getDay()+6)%7,t=today(),P=preg();
+function cyCal(c){const off=state.cyM||0,b=new Date();b.setDate(1);b.setMonth(b.getMonth()+off);const y=b.getFullYear(),m=b.getMonth(),nd=new Date(y,m+1,0).getDate(),from=ymd(new Date(y,m,1)),to=ymd(new Date(y,m,nd)),M=c?cyMarks(c,from,to):{},lead=(new Date(y,m,1).getDay()+6)%7,t=today(),P=preg(),SX=cySexDays(),sm=!!state.cyS;
  let h='<span></span>'.repeat(lead);
  for(let d=1;d<=nd;d++){const ds=ymd(new Date(y,m,d)),s=M[ds]||new Set(),k=['p','ov','pp','f','pms'].find(z=>s.has(z))||'';
-  const lab=[s.has('p')&&'mestruazione',s.has('pp')&&!s.has('p')&&'mestruazione prevista',s.has('ov')&&'ovulazione stimata',s.has('f')&&'finestra fertile',s.has('pms')&&'premestruale',s.has('s')&&'spotting',s.has('log')&&'diario compilato'].filter(Boolean).join(', ');
-  h+=`<button type="button" class="cyd${k?' k-'+k:''}${ds===t?' td':''}" data-cyd="${ds}" aria-label="${d}${lab?', '+lab:''}"${ds===t?' aria-current="date"':''}>${d}${s.has('s')?'<i class="sp"></i>':''}${s.has('log')?'<i class="lg"></i>':''}</button>`}
+  const lab=[s.has('p')&&'mestruazione',s.has('pp')&&!s.has('p')&&'mestruazione prevista',s.has('ov')&&'ovulazione stimata',s.has('f')&&'finestra fertile',s.has('pms')&&'premestruale',s.has('s')&&'spotting',SX.has(ds)&&'attività sessuale',s.has('log')&&'diario compilato'].filter(Boolean).join(', ');
+  h+=`<button type="button" class="cyd${k?' k-'+k:''}${ds===t?' td':''}" data-cyd="${ds}" aria-label="${d}${lab?', '+lab:''}"${ds===t?' aria-current="date"':''}>${d}${s.has('s')?'<i class="sp"></i>':''}${s.has('log')?'<i class="lg"></i>':''}${SX.has(ds)?CYH:''}</button>`}
  const mn=new Date(y,m,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
- return`<div class="box cy-cal"><div class="cy-mh"><button type="button" class="btn ghost sm" data-cym="-1" aria-label="Mese precedente">‹</button><h3>${mn}</h3><button type="button" class="btn ghost sm" data-cym="1" aria-label="Mese successivo">›</button></div><div class="cy-wd" aria-hidden="true">${['L','M','M','G','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cy-g">${h}</div><div class="cy-lg"><span><i class="k-p"></i>Mestruazione</span>${P?'':'<span><i class="k-pp"></i>Prevista</span><span><i class="k-f"></i>Fertile</span><span><i class="k-ov"></i>Ovulazione</span><span><i class="k-pms"></i>Premestruale</span>'}<span><i class="dot"></i>Diario</span></div><p class="mutd" style="margin:8px 0 0">Tocca un giorno per registrare flusso, sintomi, umore, temperatura o test.</p></div>`}
+ return`<div class="box cy-cal"><div class="cy-mh"><button type="button" class="btn ghost sm" data-cym="-1" aria-label="Mese precedente">‹</button><h3>${mn}</h3><button type="button" class="btn ghost sm" data-cym="1" aria-label="Mese successivo">›</button></div><div class="cy-wd" aria-hidden="true">${['L','M','M','G','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cy-g">${h}</div><div class="cy-lg"><span><i class="k-p"></i>Mestruazione</span>${P?'':'<span><i class="k-pp"></i>Prevista</span><span><i class="k-f"></i>Fertile</span><span><i class="k-ov"></i>Ovulazione</span><span><i class="k-pms"></i>Premestruale</span>'}<span>${CYH}Attività sessuale</span><span><i class="dot"></i>Diario</span></div><button type="button" class="btn sm${sm?'':' ghost'} cy-sb" id="cy-sex" aria-pressed="${sm}">${CYH}${sm?'Fatto':'Segna attività sessuale'}</button><p class="mutd" style="margin:8px 0 0">${sm?'Tocca i giorni da segnare, anche passati. Un altro tocco li toglie.':'Tocca un giorno per registrare flusso, attività sessuale, sintomi, umore, temperatura o test.'}</p></div>`}
 function cyRing(c){const L=Math.max(Math.round(c.len),c.day,daysBetween(c.lastS,c.next)+1),R=78,CC=2*Math.PI*R;
  const seg=(a,b,col)=>{if(b<a)return'';const s=(a-1)/L*CC,l=(b-a+1)/L*CC;return`<circle r="${R}" fill="none" stroke="${col}" stroke-width="14" stroke-dasharray="${Math.max(1,l-2).toFixed(1)} ${CC.toFixed(1)}" stroke-dashoffset="${(-s).toFixed(1)}" transform="rotate(-90)"/>`};
  const ovd=daysBetween(c.lastS,c.ov)+1,du=Math.round(c.dur),nd=daysBetween(c.lastS,c.next)+1,ph=cyPhase(c,today());
@@ -85,7 +98,7 @@ function cyDash(){const c=cyc(),q=cyQuick(c),dc=num(C('cdef',28))||28;
  const D=cyDev(c),S=cySym(c);
  const dev=`<div class="box"><h3>Segnali da tenere d’occhio</h3>${D.length?`<ul class="cy-li">${D.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="mutd">Non sono diagnosi: se un segnale si ripete, parlane con il medico. Il riepilogo da copiare è nei pulsanti in fondo.</p>`:'<p class="mutd">Nessuna anomalia negli ultimi cicli (durata, regolarità, flusso, dolore e spotting).</p>'}</div>`;
  const sym=`<div class="box"><h3>Sintomi ricorrenti</h3>${S.length?`<ul class="cy-sym">${S.map(s=>`<li><span><b>${esc(s.s)}</b><small>${s.lo===s.hi?'di solito il giorno '+s.lo:s.hi-s.lo>12?'in giorni diversi del ciclo':'di solito giorni '+s.lo+'–'+s.hi} · fase ${CYP[s.p].toLowerCase()}</small></span><span class="n">${s.n}/${s.tot}<small>cicli</small></span></li>`).join('')}</ul>`:'<p class="mutd">Segna i sintomi nel diario (toccando un giorno del calendario): dopo un paio di cicli qui vedi quali si ripetono e in che giorni, così puoi prevederli.</p>'}</div>`;
- return`<div class="cy-top">${q}${hero}${cyCal(c)}</div>${warn}${st}<div class="cy-ins">${dev}${sym}${P?'':cyBbt(c)}${cyMood(c)}${cyHist(c)}</div><p class="mutd cy-fn">${obj.startsWith('Evitare')?'<b>Attenzione:</b> ':''}Le stime si basano sui tuoi cicli passati e non sono un metodo contraccettivo né una diagnosi.</p>`}
+ return`<div class="cy-top">${q}${hero}${cyCal(c)}</div>${warn}${st}<div class="cy-ins">${dev}${sym}${cySexBox(c)}${P?'':cyBbt(c)}${cyMood(c)}${cyHist(c)}</div><p class="mutd cy-fn">${obj.startsWith('Evitare')?'<b>Attenzione:</b> ':''}Le stime si basano sui tuoi cicli passati e non sono un metodo contraccettivo né una diagnosi.</p>`}
 
 EXTRA.ciclo=()=>cyDash();
 EXTRA['ciclo-giorni']=()=>{const c=cyc();return`<div class="cy-top">${cyQuick(c)}${cyCal(c)}</div>`};
@@ -96,10 +109,14 @@ HOOK['ciclo-giorni']=o=>{if(!o.data||!CYF.includes(o.flusso))return;const r=cycL
  if(cur){if(cur.fine&&cur.fine<o.data){const{id,...z}=cur;put(id,{...z,fine:o.data},1)}return}
  const soon=r.find(x=>x.inizio>o.data&&daysBetween(o.data,x.inizio)<=3);if(soon){const{id,...z}=soon;put(id,{...z,inizio:o.data},1);return}
  put(uid(),{leaf:'ciclo',inizio:o.data,flusso:o.flusso,ts:Date.now()},1)};
-$('v-area').addEventListener('click',e=>{const b=e.target.closest('[data-cyd],[data-cym],#cy-start,#cy-end,#cy-today');if(!b||!ready)return;const t=today();
+$('v-area').addEventListener('click',e=>{const b=e.target.closest('[data-cyd],[data-cym],#cy-start,#cy-end,#cy-today,#cy-sex');if(!b||!ready)return;const t=today();
  if(b.dataset.cym){state.cyM=(state.cyM||0)+Number(b.dataset.cym);area();return}
  if(b.id==='cy-start'){put(uid(),{leaf:'ciclo',inizio:t,ts:Date.now()});toast('Ciclo iniziato oggi: le previsioni sono aggiornate',false);return}
  if(b.id==='cy-end'){const c=cyc();if(c&&c.open){const{id,...z}=c.open;put(id,{...z,fine:t});toast('Fine del ciclo registrata',false)}return}
+ if(b.id==='cy-sex'){state.cyS=!state.cyS;area();$('cy-sex')?.focus({preventScroll:true});return}
+ if(b.dataset.cyd&&state.cyS){cySexTg(b.dataset.cyd);return}
  const d=b.dataset.cyd||t,ex=cyLogs().find(x=>x.data===d);
  if(ex){go('ciclo-giorni');setTimeout(()=>{state.edit=ex.id;area();$('f')?.scrollIntoView({block:'start'})},60)}
  else{state.prefill={data:d};go('ciclo-giorni');setTimeout(()=>{$('f')?.scrollIntoView({block:'start'});$('f-flusso')?.focus()},80)}});
+// uscendo dalla sezione il calendario torna ad aprire il diario
+addEventListener('hashchange',()=>{state.cyS=false});
