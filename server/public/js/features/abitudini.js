@@ -31,13 +31,13 @@ const medStart=x=>x.dal||(x.ts?ymd(new Date(x.ts)):'');
 const medAct=d=>of('farmaci').filter(x=>(!medStart(x)||medStart(x)<=d)&&(!x.al||x.al>=d)&&medOn(x,d)).sort((a,b)=>(a.chi||'').localeCompare(b.chi||'')||(a.nome||'').localeCompare(b.nome||''));
 function medDay(d){const A2=medAct(d);let due=0,tk=0;const rows=[],prn=[];for(const x of A2){const P=(x.prese||{})[d]||[];if(x.prn){prn.push([x,P.length]);continue}for(const sl of slotsOf(x)){const t=P.includes(sl);due++;if(t)tk++;rows.push([x,sl,t])}}return{due,tk,rows,prn}}
 function medTog(fid,d,sl,on){const x=items.get(fid);if(!x)return;const pr={...(x.prese||{})};const P=[...(pr[d]||[])];const i=P.indexOf(sl);const k=num(x.perdose)||1;const o={...x};
- if(on===undefined)on=i<0;if(on&&i<0){P.push(sl);if(has(x.scorta))o.scorta=Math.max(0,num(x.scorta)-k)}else if(!on&&i>=0){P.splice(i,1);if(has(x.scorta))o.scorta=num(x.scorta)+k}else return 0;
+ if(on===undefined)on=i<0;if(on&&i<0){P.push(sl);scMeno(o,k)}else if(!on&&i>=0){P.splice(i,1);scPiu(o,k)}else return 0;
  if(P.length)pr[d]=P;else delete pr[d];o.prese=pr;put(fid,o,1);return 1}
 function medPrn(fid,d,delta){const x=items.get(fid);if(!x)return;const pr={...(x.prese||{})};const P=[...(pr[d]||[])];const k=num(x.perdose)||1;const o={...x};
- if(delta>0){P.push(d===today()?nowHM():'presa');if(has(x.scorta))o.scorta=Math.max(0,num(x.scorta)-k)}else{if(!P.length)return;P.pop();if(has(x.scorta))o.scorta=num(x.scorta)+k}
+ if(delta>0){P.push(d===today()?nowHM():'presa');scMeno(o,k)}else{if(!P.length)return;P.pop();scPiu(o,k)}
  if(P.length)pr[d]=P;else delete pr[d];o.prese=pr;put(fid,o)}
 function medBox(h,sd){const q=medDay(sd),t=today();const who=new Set(q.rows.map(r=>r[0].chi||'Io')).size>1;
- const low=of('farmaci').filter(x=>has(x.scorta)&&!x.prn&&(!x.al||x.al>=t)&&(medMese(x)?(giorniScorta(x)??99)<=7:num(x.scorta)<=slotsOf(x).length*(num(x.perdose)||1)*7));
+ const low=of('farmaci').filter(x=>has(x.scorta)&&!x.prn&&(!x.al||x.al>=t)&&(giorniScorta(x)??99)<=7);
  return`<div class="med"><p style="margin:0 0 6px"><b>${q.tk}/${q.due}</b> <span class="mutd">dosi ${sd===t?'di oggi':'del '+fdate(sd)}</span>${q.due&&q.tk<q.due?` <button type="button" class="btn sm ghost" data-medall="${esc(h.id)}" data-day="${sd}">Segna tutte prese</button>`:''}</p>
  ${q.rows.length?`<div class="medl">${q.rows.map(([x,sl,tk])=>`<label class="${tk?'on':''}"><input type="checkbox" data-medt="${esc(x.id)}" data-slot="${esc(sl)}" data-day="${sd}"${tk?' checked':''}><span><b>${esc(x.nome||'Farmaco')}</b>${doseOn(x,sd)?' · '+esc(doseOn(x,sd)):''}<br><span class="mutd">${esc(sl)}${who?' · '+esc(x.chi||'Io'):''}${has(x.scorta)?' · scorta '+num(x.scorta):''}</span></span></label>`).join('')}</div>`:'<p class="mutd" style="margin:0">Nessun farmaco a orario per questo giorno: aggiungine uno qui sotto.</p>'}
  ${q.prn.length?`<p class="mutd" style="margin:8px 0 4px">Al bisogno</p>${q.prn.map(([x,n])=>`<div class="hcnt" style="margin-bottom:6px"><button type="button" class="btn ghost sm" data-medp="${esc(x.id)}" data-day="${sd}" data-v="-1" aria-label="Togli una presa di ${esc(x.nome)}">−</button><p><b>${n}</b> ${esc(x.nome||'')}${doseOn(x,sd)?' · '+esc(doseOn(x,sd)):''}${(x.prese||{})[sd]?.length&&sd===t?`<br><span class="mutd">${x.prese[sd].join(' ')}</span>`:''}</p><button type="button" class="btn sm" data-medp="${esc(x.id)}" data-day="${sd}" data-v="1">+1</button></div>`).join('')}`:''}
@@ -106,7 +106,7 @@ function streaks(h){const t=today(),st=hStart(h);let cur=0,best=0,run=0;
  return{cur,best:Math.max(best,cur),u:'gg'}}
 function rate30(h){const t=today(),st=hStart(h);if(h.freq==='sett'){let n=0;for(let i=0;i<28;i++)if(isDone(h,addD(t,-i)))n++;return Math.min(100,n/(perW(h)*4)*100)}
  let due=0,ok=0;for(let i=0;i<30;i++){const d=addD(t,-i);if(d<st||!dueOn(h,d)||isSkip(h,d))continue;due++;if(isDone(h,d))ok++}return due?ok/due*100:NaN}
-const freqTxt=h=>h.freq==='giorni'?tags(h.giorni).map(i=>WD[+i]).join(' · ')||'nessun giorno scelto':h.freq==='sett'?perW(h)+' volte a settimana':h.auto==='lavoro'&&!h.neg?'nei giorni di lavoro':'ogni giorno';
+const freqTxt=h=>h.freq==='giorni'?tags(h.giorni).map(i=>WD[+i]).join(' · ')||'nessun giorno scelto':h.freq==='sett'?quanti(perW(h),'volta','volte')+' a settimana':h.auto==='lavoro'&&!h.neg?'nei giorni di lavoro':'ogni giorno';
 const hCls=(h,d)=>h.neg&&num(lv(h,d))>limOf(h)&&lv(h,d)!=='s'?'slip':h.neg&&d<hStart(h)?'off':isSkip(h,d)?'skip':isDone(h,d)?'done':num(lv(h,d))>0?'part':offDay(h,d)||(h.freq!=='sett'&&!dueOn(h,d))?'off':h.freq!=='sett'&&jollyDays(h).has(d)?'skip':'';
 const habits=()=>of('abitudini').sort((a,b)=>(a.ts||0)-(b.ts||0));
 const subOf=k=>SUBS.find(s=>s.k===k);
@@ -135,7 +135,7 @@ function habs(){const H=habits().filter(h=>!h.arch),t=today();
   <details class="hb-d" data-hmore="${esc(h.id)}"${HAP.has(h.id)?' open':''}><summary>Altro<span class="sr"> su ${esc(h.nome)}</span></summary><div>
   ${h.nota?`<p class="mutd" style="margin:0">${esc(h.nota)}</p>`:''}
   ${isMed(h)?medTrend(h):isCnt(h)?hTrend(h):''}
-  ${!s.cur&&totDone(h)&&!(h.pausa&&h.pausa>=t)?`<p style="margin:0">Nessun problema se hai saltato qualche giorno: riparti da oggi. Finora l’hai fatta <b>${totDone(h)} volte</b> e la forza dell’abitudine non riparte da zero.</p>`:''}
+  ${!s.cur&&totDone(h)&&!(h.pausa&&h.pausa>=t)?`<p style="margin:0">Nessun problema se hai saltato qualche giorno: riparti da oggi. Finora l’hai fatta <b>${quanti(totDone(h),'volta','volte')}</b> e la forza dell’abitudine non riparte da zero.</p>`:''}
   <dl><div><dt>Forza dell’abitudine</dt><dd>${pct(strength(h))}</dd></div><div><dt>Serie in corso</dt><dd>${s.cur} ${s.u}</dd></div><div><dt>Record</dt><dd>${s.best} ${s.u}</dd></div><div><dt>Costanza 30 giorni</dt><dd>${pct(r)}</dd></div><div><dt>Volte in totale</dt><dd>${totDone(h)}</dd></div>${num(h.jolly)&&h.freq!=='sett'?`<div><dt>Giorni jolly</dt><dd>${num(h.jolly)} a settimana</dd></div>`:''}</dl>
   ${h.auto?`<p class="mutd" style="margin:0">Si spunta da solo: ${esc((AUTO.find(a=>a[0]===h.auto)||[0,''])[1])}.</p>`:''}${h.neg?`<p class="mutd" style="margin:0">${limOf(h)?`Registra con +1 ogni volta: la serie conta i giorni entro il limite di ${limOf(h)}.`:'Da evitare: registra con +1 ogni ricaduta. La serie conta i giorni senza.'} Tocca un giorno per correggerlo.</p>`:isTm(h)?'<p class="mutd" style="margin:0">Tocca un giorno per vederne le ore.</p>':q>1?'<p class="mutd" style="margin:0">Tocca un giorno per correggerlo, poi usa − e +1.</p>':''}
   <div class="hn"><label class="sr" for="hn-${esc(h.id)}">Nota di oggi</label><input id="hn-${esc(h.id)}" type="text" placeholder="Nota di oggi (come è andata?)" value="${esc((h.notes||{})[t]||'')}" data-hnote="${esc(h.id)}"></div>
