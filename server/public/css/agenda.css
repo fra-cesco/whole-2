@@ -119,3 +119,12 @@
 .hb-d>div{display:grid;gap:12px;min-width:0}
 .hb-d{margin-bottom:-10px}
 #h-list+.vac{margin-top:16px}
+/* riepilogo dell'anno in Cultura */
+.an-inv{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-left:4px solid var(--per);border-radius:16px;background:var(--card);padding:16px 18px;margin-bottom:20px}
+.an-inv h3{margin:0 0 4px}.an-inv p{margin:0;color:var(--mut)}.an-inv>div{flex:1 1 220px}
+#and p{margin:4px 0}#and .hist{margin-top:16px}#and .an-y{display:grid;gap:6px;font-size:14px;margin-top:10px}
+#and section{border-top:1px solid var(--line);margin-top:18px}#and section h3{margin-top:14px}
+.an-top{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.an-top li>b,.an-top li>span{display:block;font-size:14px;line-height:1.3;overflow-wrap:anywhere}.an-top .pst{margin-bottom:8px}
+.an-top.an-txt{grid-template-columns:1fr;gap:6px}.an-txt li{display:flex;justify-content:space-between;gap:12px}
+#and .fs-d dd span{white-space:nowrap}
