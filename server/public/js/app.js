@@ -31,7 +31,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();if(!ready)return;const l
  const old=state.edit&&items.get(state.edit);const o=readForm('f-',leaf,old);
  if(!o){$('f-msg').textContent='Compila almeno un campo di testo o un numero.';return}
  if(leaf==='farmaci'&&!old&&!o.dal){$('f-msg').textContent='Indica da quando prendi il farmaco: serve per calcolare bene l’aderenza.';$('f-dal')?.focus();return}
- HOOK[leaf]?.(o,old);const no=def.chk?.(o);if(no){$('f-msg').textContent=no;return}o.ts=old?.ts||Date.now();const id=state.edit||uid();state.edit=null;if(leaf==='casa'&&old?.ultima&&old.ultima!==o.ultima&&items.has('mv-'+id+'-'+old.ultima))del('mv-'+id+'-'+old.ultima);syncMv(id,o);put(id,o);POST[leaf]?.(id,o,old)});
+ HOOK[leaf]?.(o,old);const no=def.chk?.(o);if(no){$('f-msg').textContent=no;return}o.ts=old?.ts||Date.now();const id=state.edit||uid();state.edit=null;if(leaf==='casa'&&old?.ultima&&old.ultima!==o.ultima&&items.has('mv-'+id+'-'+old.ultima))del('mv-'+id+'-'+old.ultima);syncMv(id,o);rinomina(leaf,id,o,old);put(id,o);POST[leaf]?.(id,o,old)});
 $('f').addEventListener('click',e=>{if(e.target.id==='f-cancel'){state.edit=null;area()}});
 $('v-area').addEventListener('input',e=>{if(e.target.id==='gt-kg'||e.target.id==='gt-1rm')gymCalc();if(e.target.id==='af-p'){const v=calcV(e.target.value);$('af-r').textContent=v>0?'Potrai permettertelo: '+affordShort(v)+'.':''}});
 $('v-area').addEventListener('change',e=>{if(e.target.id==='gt-ex'){const o=e.target.selectedOptions[0];if(o&&o.dataset.orm){$('gt-1rm').value=Math.round(num(o.dataset.orm)*2)/2;gymCalc()}}});
@@ -97,3 +97,6 @@ $('qf').addEventListener('submit',e=>{e.preventDefault();if(!ready)return;const 
 // scheda di emergenza modificabile sul posto
 $('v-area').addEventListener('click',e=>{const id=e.target.id;if(id==='em-edit'){state.emEdit=true;area();$('em-sangue')?.focus();return}if(id==='em-cancel'){state.emEdit=false;area();return}
  if(id==='em-save'&&ready){const n={};for(const k of['sangue','allergie','condizioni','emerg'])n[k]=$('em-'+k).value.trim();cfg={...cfg,...n};state.emEdit=false;putCfg();area();toast('Scheda di emergenza salvata',false)}});
+// app rimasta aperta durante la notte: quando la si riprende, «oggi» deve essere oggi. Non si ridisegna mentre si scrive in un modulo
+let giorno=today();function nuovoGiorno(){if(document.hidden||!ready||today()===giorno||document.activeElement?.closest?.('form,dialog')||document.querySelector('dialog[open]'))return;giorno=today();jollyCache.clear();render()}
+document.addEventListener('visibilitychange',nuovoGiorno);setInterval(nuovoGiorno,60000);

@@ -4,7 +4,7 @@ const KB_OLD=new Set(['azioni','etf','obbligazioni','btp','altri','operazioni','
 const KB_IN=['Stipendio/Pensione','Interessi','Cashback','Rimborsi','Regali ricevuti'],KB_OUT=['Casa e utenze','Spesa alimentare','Abbonamenti','Trasporti','Salute','Svago','Commissioni e costi'];
 const KB_CMAP={'Casa':'Casa e utenze','Utenze':'Casa e utenze','Affitto':'Casa e utenze','Stipendio':'Stipendio/Pensione','Spesa':'Spesa alimentare','Alimentari':'Spesa alimentare','Spesa alimentare':'Spesa alimentare','Trasporti':'Trasporti','Auto':'Trasporti','Salute':'Salute','Svago':'Svago','Tempo libero':'Svago','Abbonamenti':'Abbonamenti','Commissioni e costi':'Commissioni e costi','Cashback':'Cashback','Rimborsi':'Rimborsi','Interessi':'Interessi','Dividendi':'Interessi','Regali ricevuti':'Regali ricevuti'};
 const kbDef=()=>({acc:[{id:'a1',name:'Banca',type:'corrente',bal:0,fee:{}},{id:'a2',name:'Portafoglio',type:'contanti',bal:0,fee:{}}],tx:[],rec:[],inv:[]});
-window.WHOLE={copy:(t,m)=>copyText(t,m),dl:(n,t,ty)=>dlFile(n,t,ty),ask:(m,o)=>ask(m,o),name:()=>Vault.me()?.name||''};
+window.WHOLE={accRen:(S,da,a)=>contoRinominato(S,da,a),copy:(t,m)=>copyText(t,m),dl:(n,t,ty)=>dlFile(n,t,ty),ask:(m,o)=>ask(m,o),name:()=>Vault.me()?.name||''};
 // lo stato della Finanza si accetta da un backup solo se ha la forma giusta: elenchi al loro posto, date e importi validi, identificativi semplici
 const kbStateOk=o=>isObj(o)&&Array.isArray(o.acc)&&o.acc.length>0&&Array.isArray(o.tx)&&['acc','tx','rec','inv','plan','ev','grp','lists','ch'].every(k=>o[k]===undefined||(Array.isArray(o[k])&&o[k].every(x=>isObj(x)&&/^[\w-]{1,120}$/.test(String(x.id)))))&&o.tx.every(t=>/^\d{4}-\d\d-\d\d$/.test(t.date)&&isFinite(t.amt));
 let kbApi=null,kbT=null,kbPrevLeaf='',KBC={r:null,s:null};
@@ -18,19 +18,23 @@ function kbMut(fn){const w=kbWin();if(w){if(fn(w.S)===false)return;w.save();try{
  const s=JSON.parse(JSON.stringify(kbS()||kbDef()));if(fn(s)===false)return;KBC={r:null,s:null};KV.setItem(KBK,JSON.stringify(s))}
 // i dati della Finanza sono cambiati fuori dal motore (backup ripristinato, altra scheda): il motore li rilegge
 function kbReload(){KBC={r:null,s:null};if(!kbApi)return;const r=kbLocal();try{kbApi.S=r?JSON.parse(r):kbDef();kbApi.ensure();kbApi.render()}catch(e){}}
-const kbAccId=(S,n)=>{const a=S.acc.find(a=>a.name===n&&!a.closed)||S.acc.find(a=>!a.closed)||S.acc[0];return a?.id};
-function kbCat(S,c,inc){S.cats=S.cats||[];S.icats=S.icats||[];const k=KB_CMAP[c]||c||(inc?'Rimborsi':'Altro');if(![...KB_IN,...KB_OUT,...S.cats,...S.icats].includes(k))(inc?S.icats:S.cats).push(k);return k}
+const kbAccId=(S,n)=>{const a=S.acc.find(a=>a.name===n&&!a.closed)||S.acc.find(a=>a.name===n)||S.acc.find(a=>!a.closed)||S.acc[0];return a?.id};
+function kbCat(S,c,inc){S.cats=S.cats||[];S.icats=S.icats||[];let k=KB_CMAP[c]||c||(inc?'Rimborsi':'Altro');for(let g=0;S.ren?.[k]&&g<10;g++)k=S.ren[k]; // categoria rinominata nella Finanza
+ if(![...KB_IN,...KB_OUT,...S.cats,...S.icats].includes(k))(inc?S.icats:S.cats).push(k);return k}
 const kbTxOf=(S,x,id)=>{const type=x.tipo==='Entrata'?'in':x.tipo==='Giroconto'?'tr':'out';const t={id,date:x.data||today(),type,amt:Math.round(num(x.imp)*100)/100,acc:kbAccId(S,x.conto),note:x.desc||x.cat||''};
  if(type==='tr'){t.to=kbAccId(S,x.verso);t.cat='Giroconto'}else t.cat=kbCat(S,x.cat,type==='in');return t};
 // le spese registrate nelle altre sezioni (casa, auto, viaggi, salute, studio, lavoro, regali…) finiscono tra i movimenti della Finanza
 const kbSig=x=>[x.data,x.tipo,x.imp,x.conto,x.verso,x.cat,x.desc].join('|');
+// voce già registrata: cambia solo ciò che è cambiato nella sezione, così conto e categoria corretti nella Finanza restano
+function kbDiff(S,sig,x,t){const v=String(sig||'').split('|');if(v.length!==7||v[1]!==String(x.tipo))return t;const n={...t},eq=(i,k)=>v[i]===String(x[k]??'');
+ if(eq(0,'data'))delete n.date;if(eq(2,'imp'))delete n.amt;if(eq(3,'conto'))delete n.acc;if(eq(4,'verso'))delete n.to;if(eq(5,'cat'))delete n.cat;if(eq(6,'desc')&&(x.desc||eq(5,'cat')))delete n.note;return n}
 function kbWant(){const w={};for(const x of of('movimenti')){if(!x.src)continue;const so=items.get(x.src);if(so?KB_OLD.has(so.leaf):!Sync.part())continue;w['w-'+x.id]=x}return w}
 function kbMirror(){if(!ready)return;const want=kbWant(),s=kbS()||{},seen=s.whole||{};let ch=false;
  for(const[id,x]of Object.entries(want))if(seen[id]!==kbSig(x)){ch=true;break}
  if(!ch)for(const id of Object.keys(seen))if(!want[id]){ch=true;break}
  if(!ch)return;
  kbMut(S=>{S.whole=S.whole||{};S.tx=S.tx||[];
-  for(const[id,x]of Object.entries(want)){const g=kbSig(x);if(S.whole[id]===g)continue;const t=kbTxOf(S,x,id);const i=S.tx.findIndex(y=>y.id===id);if(i>=0)S.tx[i]={...S.tx[i],...t};else S.tx.push(t);S.whole[id]=g}
+  for(const[id,x]of Object.entries(want)){const g=kbSig(x);if(S.whole[id]===g)continue;const t=kbTxOf(S,x,id);const i=S.tx.findIndex(y=>y.id===id);if(i>=0)S.tx[i]={...S.tx[i],...kbDiff(S,S.whole[id],x,t)};else S.tx.push(t);S.whole[id]=g}
   for(const id of Object.keys(S.whole))if(!want[id]){S.tx=S.tx.filter(y=>y.id!==id);delete S.whole[id]}})}
 let kbMT=null;const kbMirrorSoon=()=>{clearTimeout(kbMT);kbMT=setTimeout(kbMirror,250)};
 function kbAddTx(o){kbMut(S=>{S.tx=S.tx||[];S.tx.push(kbTxOf(S,o,'q'+uid()))})}
@@ -46,7 +50,7 @@ function kbImport(){let na=0,nt=0,nr=0;
   const FQ={Settimanale:'w',Mensile:'m',Trimestrale:'q',Annuale:'a'};
   for(const r of of('ricorrenti')){const id='wr-'+r.id;if(S.rec.some(x=>x.id===id))continue;let st;try{st=recDue(r)}catch(e){st=null}const gd=num(r.giorno);if(gd&&(!st||st<=today())){const t=today();const mk=m=>{const b=addM(t.slice(0,7)+'-01',m);const last=new Date(+b.slice(0,4),+b.slice(5,7),0).getDate();return b.slice(0,8)+p2(Math.min(gd,last))};st=mk(0);if(st<=t)st=mk(1)}if(!st||st<=today())st=addD(today(),1);
    const dir=r.tipo==='Entrata'?'in':'out';S.rec.push({id,name:r.desc||r.cat||'Ricorrente',kind:'',dir,amt:num(r.imp),acc:kbAccId(S,r.conto),cat:kbCat(S,r.cat,dir==='in'),freq:FQ[r.freq]||'m',start:st,n:0});nr++}});
- cfg={...cfg,kbImp:today()};putCfg();render();toast(`Importati in Finanza: ${na} conti, ${nt} movimenti e ${nr} ricorrenti`,false)}
+ cfg={...cfg,kbImp:today()};putCfg();render();toast(`Importati in Finanza: ${quanti(na,'conto','conti')}, ${quanti(nt,'movimento','movimenti')} e ${quanti(nr,'ricorrente','ricorrenti')}`,false)}
 // spese di un gruppo arrivate da altre persone: il motore registra la mia quota tra i movimenti, anche se la Finanza non è aperta
 let kbPT=null;function kbPend(){clearTimeout(kbPT);kbPT=setTimeout(()=>{if(!ready||!(kbS()?.grp||[]).some(g=>g.pend))return;if(kbApi)return kbApi.gPend();kbLoad(()=>{kbBoot(true);kbApi?.gPend()})},50)}
 let kbKo=false;
@@ -122,7 +126,9 @@ function kbNums(){const S=kbS();if(!S||!S.acc)return null;const t=today(),m=t.sl
 function kbDue(from,to){const S=kbS();if(!S)return[];const out=[];const iso=d=>ymd(d);
  for(const r of S.rec||[]){let n=r.n||0,g=0,d;const at=k=>{if(r.freq==='w'){const x=pd(r.start);x.setDate(x.getDate()+7*k);return iso(x)}return addM(r.start,k*({m:1,q:3,a:12}[r.freq]||1))};while((d=at(n))<=to&&g++<400){if(d>=from&&d>today())out.push([d,(r.dir==='in'?'Entrata: ':'Pagamento: ')+r.name+' '+eur2.format(+r.amt||0),'fin-cal']);n++}}
  for(const p of S.plan||[])if(p.due>=from&&p.due<=to)out.push([p.due,'Spesa prevista: '+p.name,'fin-cal']);
- for(const e of S.ev||[])if(!e.rep&&e.d>=from&&e.d<=to)out.push([e.d,e.t,'fin-cal']);
+ // eventi del calendario, anche quelli che si ripetono ogni settimana, mese o anno
+ for(const e of S.ev||[]){if(!e.d)continue;const at=k=>e.rep==='w'?addD(e.d,7*k):addM(e.d,k*(e.rep==='a'?12:1));let n=0,d;if(e.rep&&e.d<from)n=Math.max(0,Math.floor(daysBetween(e.d,from)/({w:7,a:366}[e.rep]||31)));
+  for(let g=0;(d=at(n))<=to&&g<400;g++,n++){if(d>=from&&(!e.rep||d>=today()))out.push([d,e.t,'fin-cal']);if(!e.rep)break}}
  return out}
 
 Object.assign(L,{'fin-home':{n:'Panoramica',custom:true,f:[]},'fin-tx':{n:'Movimenti',custom:true,f:[]},'fin-acc':{n:'Conti',custom:true,f:[]},'fin-cal':{n:'Calendario',custom:true,f:[]},'fin-app':{n:'Altro',custom:true,f:[]},'fin-inv':{n:'Investimenti',custom:true,f:[]}});

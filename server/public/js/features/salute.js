@@ -5,7 +5,7 @@ function moodDays(){const m={};for(const x of of('umore'))if(x.data&&num(x.umore
 function moodExtra(){const M=moodDays(),t=today(),y=yr();const ks=Object.keys(M);
  const pix=`<div class="pix" aria-label="Anno in pixel">${[...Array(12)].map((_,mi)=>`<div><span>${['G','F','M','A','M','G','L','A','S','O','N','D'][mi]}</span>${[...Array(31)].map((_,di)=>{const d=y+'-'+p2(mi+1)+'-'+p2(di+1);const ok=new Date(+y,mi,di+1).getMonth()===mi;if(!ok)return'<i class="x"></i>';const v=M[d];return`<i${v?` style="background:${MOODC[Math.round(v)]}"`:''} title="${fdate(d)}${v?': '+n1(v):''}"></i>`}).join('')}</div>`).join('')}</div>`;
  const a7=ks.filter(k=>k>=addD(t,-6)).map(k=>M[k]);
- return`<div class="sum"><div class="box"><h3>Umore medio 7 giorni</h3><p class="big">${a7.length?n1(avgOf(a7)):'–'} <small>su 5</small></p><p class="mutd">${ks.length} giorni registrati</p></div><div class="box wide"><h3>${y} in pixel</h3>${pix}</div>${corrBox()}</div>`}
+ return`<div class="sum"><div class="box"><h3>Umore medio 7 giorni</h3><p class="big">${a7.length?n1(avgOf(a7)):'–'} <small>su 5</small></p><p class="mutd">${quanti(ks.length,'giorno registrato','giorni registrati')}</p></div><div class="box wide"><h3>${y} in pixel</h3>${pix}</div>${corrBox()}</div>`}
 function corrBox(){const M=moodDays();const days=Object.keys(M);if(days.length<6)return'<div class="box wide"><h3>Cosa influisce sul tuo umore</h3><p class="mutd">Registra l’umore per almeno una settimana: WHOLE lo confronterà con sonno, allenamento, abitudini e i fattori che annoti.</p></div>';
  const sl={};for(const x of of('sonno')){const s=sleepOf(x);if(s&&x.data)sl[addD(x.data,1)]=s.sleep/60}
  const tr=new Set([...of('allenamento'),...of('serie')].map(x=>x.data));const F=[];

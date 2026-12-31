@@ -154,12 +154,13 @@ const Sync=(()=>{
 
  // ===== scambio con il server
  const sess=b64u(rnd(9)).replace(/-/g,'_');const drop401=new Map();
+ // orologio del dispositivo avanti: la risposta del server lo corregge (off), e anche l'ultima ora usata (lastT) va riportata indietro, se no il rifiuto si ripete per sempre
  async function exchange(r,soloLeggi){const K=await keys(r.rid,r.key),sh=shOf(r.rid),got=[];let since=sh.since,more=false,role=r.role;const D=r.role==='view'||soloLeggi?[]:dirty(r.rid).sort((a,b)=>ord(a[0])-ord(b[0])||a[1][1]-b[1][1]);let i=0;const F=D.length?FLAT[r.kind](r):null;
   const files=r.kind==='self';const g=r.kind==='grp'?grpOf(r):null;
   do{const puts=[],sent=[];let n=0;
    while(i<D.length&&puts.length<200&&n<2e6){const[k,s]=D[i++],isF=files&&k.startsWith('p/');let v=!s[0]?undefined:isF?await Vault.fileGet(k.slice(2)):F?.get(k);if(s[0]&&v===undefined)continue;
     if(g&&v&&(k[0]==='x'||k[0]==='s'))v={...v,by:g.me};const e=await enc(K,k,v,s[1],s[2]);if(e.v.length>1.79e6){s.length=3;continue}n+=e.v.length;puts.push(e);sent.push([k,s[1]])}
-   let o;try{o=await api(r,'sync',{since,puts,s:sess})}catch(e){if(e.code==='sync_clock'){const t=now();for(const[,s]of D)if(s[3]&&s[1]>t)s[1]=t;markSh(r.rid)}throw e}
+   let o;try{o=await api(r,'sync',{since,puts,s:sess})}catch(e){if(e.code==='sync_clock'){lastT=0;const t=now();for(const[,s]of D)if(s[3]&&s[1]>t)s[1]=t;markSh(r.rid)}throw e}
    for(const[k,t]of sent)if(sh.m[k]?.[1]===t)sh.m[k].length=3;if(sent.length)markSh(r.rid);
    got.push(...o.recs);since=o.seq;more=o.more;role=o.role}while(i<D.length||more);
   const L=[];for(let j=0;j<got.length;j+=300)L.push(...(await Promise.all(got.slice(j,j+300).map(x=>dec(K,x)))).filter(Boolean));
@@ -183,7 +184,7 @@ const Sync=(()=>{
     await take(q,await exchange(q));drop401.delete(r.rid);if(r.kind==='ct'&&room(r.rid))await stale(r)}catch(e){if(e.code==='sync_removed'||e.code==='sync_gone')lost(r,e.code);else{fail=e;if(r.kind==='ct')hot.add(r.rid)}}}
   if(rooms().some(r=>r.role!=='view'&&dirty(r.rid).length)&&!fail)again=true;
   if(fail){fails++;setInfo(fail.code==='sync_net'?'offline':fail.code==='sync_full'?'full':'err',fail.code)}else{fails=0;setInfo('ok')}
-  wsAll();if(fail)later(Math.min(300000,4000*2**Math.min(6,fails)))}
+  wsAll();if(fail)later(fail.code==='sync_clock'&&fails<3?200:Math.min(300000,4000*2**Math.min(6,fails)))}
  function run(){if(!leader||!on()||!rooms().length)return Promise.resolve();if(busy){again=true;return busy}clearTimeout(tm);tm=0;setInfo('busy');
   return busy=round().catch(e=>{console.warn('sync',e?.name);setInfo('err')}).finally(()=>{busy=null;if(again){again=false;later(300)}})}
  function later(ms){if(!leader||!rooms().length)return;clearTimeout(tm);tm=setTimeout(()=>{tm=0;run()},ms)}

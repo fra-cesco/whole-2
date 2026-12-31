@@ -2,9 +2,11 @@
 // ===== utilità
 const $=id=>document.getElementById(id);
 // versione che vede l'utente. Regola in CLAUDE.md, «Versioni»: qui e in package.json lo stesso numero
-const WVER='4.13.0';
+const WVER='5.0.0';
 for(const e of document.querySelectorAll('[data-ver]'))e.textContent=WVER;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// «1 esame», «2 esami»: numero e parola sempre d'accordo
+const quanti=(n,uno,tanti)=>n+' '+(+n===1?uno:tanti);
 const p2=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const today=()=>ymd(new Date());
