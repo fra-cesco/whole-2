@@ -71,7 +71,7 @@ async function bkImport(txt){const o=parseJ(txt);const bad=()=>bkMsg('Questo non
 async function bkApply(d,how){if(items.size)await Vault.snapPut(today()+' prima',bkObj());const E=new Map(bkEntries(d));const pin=C('pin',null);for(const[k,v]of SYV)E.set(k,v);
  if(how==='merge'){for(const[k,v]of items){if(k===KB_ITEM&&E.has(k))E.set(k,{...v,json:JSON.stringify(kbMerge(parseJ(v.json),parseJ(E.get(k).json))),ts:Date.now()});else E.set(k,v)}
   E.set('_scores',{...E.get('_scores'),...scores});E.set('_cfg',{...E.get('_cfg'),...cfg});E.set('_kv',{...E.get('_kv'),...kv})}
- else{const o={...E.get('_cfg'),lastBk:C('lastBk','')};if(pin)o.pin=pin;E.set('_cfg',o)}
+ else{const o={...E.get('_cfg'),lastBk:C('lastBk','')};if(pin)o.pin=pin;for(const k of Object.keys(cfg))if(k.startsWith('cons-'))o[k]=cfg[k];E.set('_cfg',o)} // i consensi già dati restano anche quando si sostituiscono i dati
  await bkPhotos(d);await Vault.replaceAll(E);storeFill(E);lvLoad();state.cmp='';state.edit=null;kbReload();jollyCache.clear();Sync.touch();render();accRender()}
 // Finanza: unisce gli elenchi per identificativo. Se quella di adesso è ancora vuota, prende quella del backup
 function kbMerge(a,b){if(!a)return b;if(!b)return a;const empty=!a.tx?.length&&!a.rec?.length&&!a.inv?.length&&(a.acc||[]).every(x=>!+x.bal);if(empty)return b;const o={...b,...a};
@@ -84,7 +84,7 @@ $('bk-go').addEventListener('click',()=>{const t=$('bk-txt').value.trim();if(!t)
 // ===== schermata
 const bkMsg=(t,bad)=>{$('bk-msg').textContent=t;$('bk-msg').classList.toggle('warn',!!bad)};
 const acMsg=(t,bad)=>{$('ac-msg').textContent=t;$('ac-msg').classList.toggle('warn',!!bad)};
-async function accRender(){if(!ready||$('v-acc').hidden)return;promRender();autoRender();syRender();const me=Vault.me();$('ac-title').textContent=me.name;$('ac-since').textContent='Account creato il '+fdate(ymd(new Date(me.created)))+' · '+(items.size===1?'1 voce salvata':items.size+' voci salvate')+' su questo dispositivo.';
+async function accRender(){if(!ready||$('v-acc').hidden)return;promRender();autoRender();syRender();consRender();const me=Vault.me();$('ac-title').textContent=me.name;$('ac-since').textContent='Account creato il '+fdate(ymd(new Date(me.created)))+' · '+(items.size===1?'1 voce salvata':items.size+' voci salvate')+' su questo dispositivo.';
  const n=bkNext();$('bk-state').textContent=bkWhen();$('bk-state').className='big2'+(bkDue()?' warn':'');$('bk-next').textContent=!n?'Nessun promemoria: lo fai tu quando vuoi.':bkDue()?'È ora di farne uno nuovo.':'Il prossimo è previsto per il '+fdate(n)+'.';
  if(document.activeElement!==$('bk-ev'))$('bk-ev').value=String(bkEvery());if(document.activeElement!==$('ac-name'))$('ac-name').value=me.name;
  $('pin-state').textContent=C('pin',null)?'Attivo: WHOLE chiede il PIN quando lo apri e quando torni dopo più di un minuto.':'Non attivo. Con il PIN chi prende in mano il tuo dispositivo sbloccato non vede i tuoi dati.';$('pin-off').hidden=!C('pin',null);$('pin-set').textContent=C('pin',null)?'Cambia PIN':'Attiva il PIN';
