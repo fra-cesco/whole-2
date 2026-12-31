@@ -20,7 +20,7 @@ const LEGALE=(()=>{
  const mail=T.email.includes('@')?`<a href="mailto:${T.email}">${T.email}</a>`:T.email;
  const tab=(cap,head,rows)=>`<table class="ltab"><caption>${cap}</caption><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>i?`<td data-h="${head[i]}">${c}</td>`:`<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
  const ul=a=>`<ul>${a.map(v=>`<li>${v}</li>`).join('')}</ul>`;
- const privacy={titolo:'Privacy policy',ver:'0.11',data:'30 dicembre 2026',sync:{ver:'0.12',data:'30 dicembre 2026'},html:(store,sy)=>`
+ const privacy={titolo:'Privacy policy',ver:'0.13',data:'31 dicembre 2026',sync:{ver:'0.14',data:'31 dicembre 2026'},html:(store,sy)=>`
 <p>Informativa sul trattamento dei dati personali per chi usa WHOLE, ai sensi degli articoli 13 e 14 del Regolamento (UE) 2016/679 («GDPR»).</p>
 <h2>In breve</h2>
 ${ul([sy?'Quello che scrivi in WHOLE resta sul tuo dispositivo, cifrato. <b>Una copia cifrata passa da un server solo se accendi la sincronizzazione o condividi un gruppo o un conto.</b> Chi ha creato l’app non ha la chiave per leggerla. Non sono cifrati pochi dati di widget e promemoria, se li attivi: vedi la sezione 2.':'Quello che scrivi in WHOLE <b>resta sul tuo dispositivo</b>, cifrato. Fanno eccezione pochi dati, se attivi i widget o un promemoria per Android: li trovi nella sezione 2. Chi ha creato l’app non lo riceve e non può leggerlo.',
@@ -35,25 +35,28 @@ ${ul([sy?'Quello che scrivi in WHOLE resta sul tuo dispositivo, cifrato. <b>Una 
 <p>${sy?`Questi dati vengono elaborati <b>sul tuo dispositivo</b>, per farti usare le funzioni che scegli. Il titolare non può leggerli. Ne conserva una copia cifrata solo se usi la sincronizzazione o la condivisione, spiegate nella sezione 3.`:`Questi dati vengono elaborati <b>solo sul tuo dispositivo</b>, per farti usare le funzioni che scegli. Il titolare non vi accede, non li riceve e non ne conserva copie.`} Tranne nome e password dell’account, che servono per entrare, sei tu a scegliere che cosa inserire.</p>
 ${tab('Dati inseriti, sezione per sezione',['Dove','Quali dati','A cosa servono'],[
  ['Account','Nome, password, codice di recupero, PIN facoltativo; versione dei termini accettata e data','Aprire i tuoi dati e proteggerli. Password e codice non vengono salvati; del PIN resta solo un’impronta cifrata'],
- ['Hub e abitudini','Voti ai vari ambiti della vita, note sul periodo, abitudini, registro giornaliero','Mostrare l’andamento nel tempo e le serie'],
+ ['Hub e abitudini','Voti ai vari ambiti della vita, note sul periodo, abitudini e loro registro giornaliero, routine','Mostrare l’andamento nel tempo e le serie'],
  ['Agenda','Cose da fare e sotto-attività, con data, ora, data limite, ripetizione, area e note, se le aggiungi','Elencare impegni e scadenze giorno per giorno'],
  ['Carriera','Esami, orari e tasse universitarie, candidature, colloqui, contatti di lavoro, retribuzione, buste paga, ore di lavoro e di studio, turni e giorni di lavoro, santo patrono e giorni di chiusura, ferie e assenze per malattia, curriculum','Medie, scadenze, calendario dei turni e riepiloghi di studio e lavoro'],
- ['Finanza','Conti, saldi, movimenti (anche spese sanitarie, se le registri), foto degli scontrini, investimenti, debiti, spese di gruppo, immobili, veicoli, garanzie','Bilancio, patrimonio, scadenze e spese detraibili'],
+ ['Finanza','Conti, saldi, movimenti (anche spese sanitarie, se le registri), foto degli scontrini, budget e obiettivi, investimenti, debiti, spese di gruppo, immobili, veicoli, garanzie','Bilancio, patrimonio, scadenze e spese detraibili'],
  ...(store?[
-  ['Salute · benessere','Umore; diario del ciclo, solo se lo attivi: date e flusso, sintomi, temperatura, test di ovulazione e di gravidanza, rapporti, contraccettivo','Diario personale e previsioni indicative']]:[
-  ['Salute · clinica','Visite, farmaci, valori degli esami, pressione, glicemia, vaccini, sintomi, umore, medici; gruppo sanguigno, allergie, condizioni note e contatto di emergenza','Diario personale, promemoria e scheda di emergenza'],
-  ['Salute · ciclo','Date e flusso, sintomi, temperatura, test di ovulazione e di gravidanza, rapporti, contraccettivo','Diario del ciclo e previsioni indicative']]),
- ['Salute · corpo','Allenamenti, alimentazione, peso e misure, sonno','Andamento, obiettivi e riepiloghi'],
- ['Persona','Libri, film, musica, corsi, viaggi, prenotazioni, documenti e loro scadenze; nomi, recapiti, compleanni e note su familiari, amici, partner; regali e prestiti','Liste, ricordi, promemoria e contatti']])}
+  ['Salute · benessere','Umore; diario del ciclo, solo se lo attivi: date e flusso, sintomi, temperatura, test di ovulazione e di gravidanza, attività sessuale con o senza protezione, contraccettivo','Diario personale e previsioni indicative']]:[
+  ['Salute · clinica','Visite, farmaci (dosi, giorni, orari e scorte), valori degli esami, pressione, glicemia, vaccini, sintomi, umore, medici; gruppo sanguigno, allergie, condizioni note e contatto di emergenza','Diario personale, promemoria e scheda di emergenza'],
+  ['Salute · ciclo','Date e flusso, sintomi, temperatura, test di ovulazione e di gravidanza, attività sessuale con o senza protezione, contraccettivo','Diario del ciclo e previsioni indicative']]),
+ ['Salute · corpo','Allenamenti e schede, alimentazione, peso e misure, sonno; se vuoi, il sesso da usare per gli standard di forza','Andamento, obiettivi e riepiloghi'],
+ ['Persona','Libri, film, serie TV, musica ed eventi, con copertine, voti e recensioni; corsi, viaggi, prenotazioni, documenti e loro scadenze; nomi, recapiti, compleanni e note su familiari, amici, partner; regali e prestiti','Liste, ricordi, promemoria e contatti']])}
 <h3>Dati sulla salute e sulla vita sessuale</h3>
 <p>La sezione Salute, diario del ciclo compreso, e le spese sanitarie possono contenere dati particolarmente delicati, protetti dall’articolo 9 del GDPR. Sono facoltative: se non le compili, il resto dell’app funziona lo stesso. ${sy?`Il titolare non può leggerli e non li usa per pubblicità, marketing o ricerca. L’area Salute entra nella copia sincronizzata solo con il tuo consenso esplicito, separato dagli altri.`:`Il titolare non li riceve, quindi non può usarli per pubblicità, marketing o ricerca né comunicarli ad altri.`}</p>
+<p>L’attività sessuale si vede solo nel diario del ciclo. Non compare in agenda, promemoria, widget o nel riepilogo per il ginecologo. È però compresa nei backup e nel file leggibile, se li salvi.</p>
 ${store?'<p>Questa versione non ha sezioni per visite, farmaci, esami o vaccini. Se ripristini un backup che contiene questi dati, l’app non li mostra, ma restano cifrati nel suo archivio e nei backup successivi. Per toglierli dal dispositivo elimina l’account.</p>\n':''}<h3>Dati di altre persone</h3>
 <p>Puoi annotare informazioni su altre persone, per esempio il compleanno di un amico o ${store?'le idee regalo per un familiare':'i farmaci di un familiare'}. ${sy?`Anche questi dati restano sul tuo dispositivo, salvo che tu usi la sincronizzazione o la condivisione. Inserisci`:`Anche questi dati restano solo sul tuo dispositivo. Inserisci`} solo quello che ti serve e pensaci bene prima di esportarlo o condividerlo. Se usi WHOLE fuori dall’ambito personale o domestico, per esempio per i tuoi clienti, sei tu a dover rispettare le norme sulla privacy verso quelle persone.</p>
+<h3>File che importi</h3>
+<p>Backup, estratti conto, liste di film e immagini vengono letti sul tuo dispositivo. Titoli e copertine non vengono cercati online.</p>
 <h3>Permessi del telefono</h3>
 <p>L’app installata può chiederti questi permessi. Sono facoltativi e puoi toglierli dalle impostazioni del telefono.</p>
 ${ul(['<b>Fotocamera</b> (solo iPhone): per fotografare uno scontrino o una copertina. L’immagine resta nell’app, cifrata.',
  '<b>Face ID o impronta:</b> per sbloccare l’app. Il controllo lo fa il telefono: WHOLE riceve solo l’esito, mai il volto o l’impronta.',
- '<b>Notifiche:</b> create sul telefono, senza passare da un server. Dicono solo quante cose hai in agenda o quale sezione ti sei dimenticato di compilare, mai che cosa hai scritto.',
+ '<b>Notifiche:</b> create sul telefono, senza passare da un server. Dicono solo quante cose hai in agenda o quale sezione ti sei dimenticato di compilare, mai che cosa hai scritto. Se crei un’automazione con Comandi Rapidi di Apple, l’avviso ti ricorda solo di registrare, per esempio, un pagamento: WHOLE non riceve importi, negozi o altri dati da Apple Pay, dalla banca o dall’orologio.',
  '<b>Archivio</b> (solo fino ad Android 10): per salvare backup ed esportazioni.'])}
 <h3>Promemoria e widget</h3>
 <p>Queste funzioni dell’app installata sono facoltative. Per funzionare anche ad app chiusa salvano alcuni dati <b>non cifrati</b> nello spazio privato dell’app. Il titolare non li riceve.</p>
@@ -66,7 +69,7 @@ ${ul(['<b>Promemoria del sonno «Quando riprendo il telefono»</b> (solo Android
 <p>${sy?`Sono gli unici dati che possono arrivare al titolare. Non comprendono mai, in forma leggibile, ciò che hai scritto nell’app, a meno che tu non lo inserisca in un messaggio.`:`Sono gli unici dati che possono arrivare al titolare. Non comprendono mai ciò che hai scritto nell’app, a meno che tu non lo inserisca in un messaggio.`}</p>
 ${tab('Dati ricevuti, scopo e base giuridica',['Quando','Quali dati','Perché e con quale base giuridica','Per quanto tempo'],[
  ['Scrivi al titolare','Indirizzo email, nome e contenuto del messaggio','Risponderti: richiesta che arriva da te (art. 6, par. 1, lett. b). Se eserciti un diritto: obbligo di legge (lett. c)','12 mesi dall’ultima risposta. Le richieste sui diritti fino a 5 anni, per poter dimostrare di aver risposto'],
- ['Apri la versione web o questa pagina su internet','Indirizzo IP, data e ora, tipo di browser, file richiesti. Li registra il fornitore di hosting','Consegnare le pagine e proteggerle da abusi: legittimo interesse (lett. f)',T.hostingLog],
+ ['Apri la versione web o questa pagina su internet',`Indirizzo IP, data e ora, tipo di browser, file richiesti. ${sy?'Li tratta':'Li registra'} il fornitore di hosting`,'Consegnare le pagine e proteggerle da abusi: legittimo interesse (lett. f)',sy?'WHOLE non tiene registri degli accessi. Cloudflare segue i tempi della propria informativa':T.hostingLog],
  ['Scarichi l’app da uno store o lasci una recensione','Numeri complessivi di download; rapporti sugli errori, se hai scelto di condividerli nelle impostazioni del telefono; recensione e nome pubblico','Capire se l’app funziona e rispondere alle recensioni: legittimo interesse (lett. f)','Secondo le regole dello store; il titolare non ne crea archivi propri']])}
 <p>Per i dati della sezione 2 la base giuridica è fornirti le funzioni che hai chiesto (art. 6, par. 1, lett. b). ${sy?`L’elaborazione avviene sul dispositivo, sotto il tuo controllo. Per la sincronizzazione vale quanto scritto qui sotto.`:`L’elaborazione avviene sul dispositivo, sotto il tuo controllo.`}</p>
 <p>Quando la base è il legittimo interesse puoi opporti: vedi la sezione 9.</p>
@@ -85,7 +88,7 @@ ${tab('Che cosa c’è sul server',['Che cosa','In quale forma','Per quanto temp
 <p><b>Se condividi.</b> Chi inviti in un gruppo vede e modifica nomi, spese e pagamenti del gruppo. Chi inviti in un conto ne vede nome, saldo e movimenti, e può modificarli solo se glielo permetti. Se togli l’accesso, quella persona non riceve più niente ma può conservare ciò che ha già ricevuto.</p>
 `:''}<h2>4. Chi altro può trattare i dati</h2>
 ${ul([`<b>Apple e Google</b>, che gestiscono App Store e Google Play. Trattano i dati del tuo account e dei download come titolari autonomi: ${x('https://www.apple.com/it/legal/privacy/','privacy di Apple')}, ${x('https://policies.google.com/privacy?hl=it','privacy di Google')}.`,
- `<b>Hosting</b> della versione web e di questa pagina: ${T.hosting}. Non riceve i dati che scrivi nell’app.`,
+ `<b>Hosting</b> della versione web e di questa pagina: ${sy?'Cloudflare, Inc. (Stati Uniti), lo stesso fornitore del server di sincronizzazione':T.hosting}. ${sy?'Nelle pagine non ci sono':'Non riceve'} i dati che scrivi nell’app.`,
  `<b>Casella email</b> usata per risponderti: ${T.posta}.`,...(sy?[
  `<b>Cloudflare, Inc.</b> (Stati Uniti), che ospita il server di sincronizzazione come responsabile del trattamento e conserva solo dati cifrati e dati tecnici: ${x('https://www.cloudflare.com/privacypolicy/','privacy di Cloudflare')}, ${x('https://www.cloudflare.com/gdpr/subprocessors/','elenco dei suoi fornitori')}.`,
  '<b>Le persone che inviti</b> in un gruppo o in un conto condiviso, per i soli dati di quel gruppo o conto.']:[])])}
