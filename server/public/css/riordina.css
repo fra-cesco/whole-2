@@ -1,0 +1,76 @@
+/* WHOLE 3.0 · un solo spazio tra i riquadri (--gap) in ogni schermata, e modalità «Riordina» (js/ui/riordina.js) */
+:root{--gap:16px}
+/* ===== spazi: li dà solo il contenitore, mai il margine del riquadro, così restano uguali anche dopo uno spostamento */
+.pzs,.ppz{display:flex;flex-direction:column;gap:var(--gap)}
+.pz{min-width:0}
+.pz:not(.pz-g){display:flex;flex-direction:column;gap:var(--gap)}
+.pz.pz-g{gap:var(--gap);margin:0;align-items:stretch}
+.pz>*,.ppz>*{margin:0!important;min-width:0}
+.pz>:empty,.pz>[hidden]{display:none!important}
+.pz-g>:not(.box,.card-ph),.pz-g>.card-ph.wide{flex-basis:100%}
+.pz:not(:has(>:not(:empty,[hidden]))){display:none}
+#v-area .leaf,#v-ag .leaf,#v-hab .leaf{gap:var(--gap)}
+.leaf:not(:has(>.pz>:not(:empty,[hidden]))){display:none}
+/* colonna vuota: l'altra usa tutta la larghezza */
+.leaf:has(>.pz:not(:has(>:not(:empty,[hidden])))){grid-template-columns:minmax(0,1fr)}
+@media(max-width:820px){.leaf.prima>#z-l:has(>#f:only-child){order:1}}
+#v-area .tabs2{margin-bottom:var(--gap)}
+.sum,.hbs,.ro-g,.pp-g,.debl,.hv-rts,.hv-grid2,.hevy,.hv-live,.accg,.hz,.cards,.ara,.ag-side{gap:var(--gap)!important}
+.sum:not(.pz),.wl,.hv-grid2{margin-bottom:var(--gap)}
+.hv-ex,.hv-card,.hv-wn{margin-bottom:var(--gap)!important}
+.pp-lk+.pp-inv{margin-top:var(--gap)}
+#h-list+.vac,#h-new{margin:0}#h-w{display:grid;gap:var(--gap);justify-items:start}#h-w>*{min-width:0}#h-list{width:100%}
+.gyb{display:grid;gap:8px;align-content:start}
+/* il modulo a tutta larghezza usa più colonne */
+.pz-g>form{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:end}
+.pz-g>form>:is(h3,.row,p,fieldset,.tg-pick,.ag-more,.cvf,details,button){grid-column:1/-1}
+/* Hub: fasce senza spazio proprio, divise da --gap */
+#v-hub:not([hidden]){display:flex;flex-direction:column;gap:var(--gap)}
+#v-hub>.band{padding-block:0;width:100%}#v-hub>.cards{width:100%;box-sizing:border-box}
+#v-hub :is(.hub,.hub2){gap:var(--gap)}
+#v-hub .wrap .wrap{max-width:none}
+html:not(.sorting) #v-hub>:is(.band,.cards):not(:has([data-h]:not([hidden]))){display:none}
+.hz:not(:has(>:not([hidden]))){display:none}
+:is(.hub,.hub2):has(>.hz:not(:has(>:not([hidden])))){grid-template-columns:minmax(0,1fr)}
+main{overflow-x:clip}
+#apre{position:relative;container-type:inline-size;padding-block:clamp(20px,3vw,40px)}
+#hz-t>#apre{background:none}
+#hz-t>#apre::before{content:"";position:absolute;z-index:-1;inset:0 -100vmax;background:linear-gradient(180deg,var(--bg),var(--luce) 62%,var(--bg))}
+#hz-t{isolation:isolate}
+:is(.hz:not(#hz-t),.cards)>#apre,#apre.lift{border-radius:24px;padding:20px;background:linear-gradient(180deg,var(--card),var(--luce))}
+.apg{grid-template-columns:minmax(0,1fr)!important}
+@container(min-width:760px){.apg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
+/* ===== mentre si trascina: le zone vuote diventano visibili */
+html.sorting :is(.pz,.hz):not(:has(>:not(:empty,[hidden]))){display:flex!important;min-height:72px;border:1px dashed color-mix(in srgb,var(--ink) 22%,transparent);border-radius:20px}
+html.sorting .leaf:not([hidden]){display:grid}
+html.sorting :is(.tabs,.tabs2,.hv-nav){-webkit-mask:none;mask:none;scroll-snap-type:none}
+main .pz>.lift:not(.box,form,details){background:var(--bg);border-radius:12px;box-shadow:0 0 0 12px var(--bg),0 26px 48px -4px color-mix(in srgb,var(--ink) 40%,transparent)}
+nav .lift{z-index:30;background:var(--card)!important;box-shadow:0 10px 26px -8px color-mix(in srgb,var(--ink) 45%,transparent)}
+nav .card-ph{opacity:.35;border:1px dashed currentColor;border-radius:14px}
+main :is(.tabs,.tabs2,.hv-nav)>.card-ph{border-radius:12px}
+main #f>label.lift,main #hf>label.lift,main :is(#f,#hf)>fieldset.lift{background:var(--card);border-radius:8px;box-shadow:0 0 0 8px var(--card),0 14px 30px -2px color-mix(in srgb,var(--ink) 40%,transparent)}
+/* ===== modalità «Riordina» */
+.ab-ri{margin-inline-start:0!important}
+[data-riord][aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}
+#rio{position:fixed;z-index:25;left:50%;translate:-50% 0;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 24px));box-sizing:border-box;display:grid;gap:10px;padding:12px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:0 20px 50px -14px color-mix(in srgb,var(--ink) 45%,transparent)}
+#rio[hidden]{display:none}#rio p{margin:0;font-size:14px;line-height:1.35}#rio>div{display:flex;gap:8px}#rio .btn{flex:1;min-height:44px}
+@media(min-width:1024px){#rio{bottom:24px;left:calc(50% + 124px)}}
+html.riord #fab{display:none}
+html.riord main{padding-bottom:180px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.riord main :is(input,select,textarea,a:not(.card,.ar),button:not(.tabs *,.tabs2 *,.hv-nav *,.dh,[data-mod])){pointer-events:none}
+html.riord main :is(.pz>*,.ppz>*,#v-hub [data-h],.box,.grp,.accg>.panel,.hb,.pp,.debc,.ro,.hv-rt){outline:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);outline-offset:3px}
+html.riord main :is(#kb-wrap,.card-ph){outline:none}
+html.riord #fin [id^="p-"]>.card:not(.fc){outline:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);outline-offset:-4px;position:relative}
+html.riord main :is(.pz>*,.ppz>*,#v-hub [data-h],.box,.grp,.accg>.panel,.hb,.pp,.debc,.ro,.hv-rt):not(.lift){position:relative}
+html.riord main :is(.card,.ar,.tabs button,.tabs2 button,.hv-nav button,.kpis>div,dl>div,.sl,[data-mod]),html.riord nav a{cursor:grab}
+html.riord main :is(#f,#hf)>:is(label,fieldset){border-radius:8px;outline:1px dashed color-mix(in srgb,var(--ink) 20%,transparent);outline-offset:2px;cursor:grab}
+.grip{position:absolute;z-index:4;top:2px;right:2px;width:44px;height:44px;display:grid;place-items:center;touch-action:none;cursor:grab;border-radius:50%}
+.grip i{width:32px;height:32px;border-radius:50%;background:light-dark(#fff,#2b2a36);position:relative;box-shadow:0 0 0 1px var(--line)}
+.grip i::after{content:"";position:absolute;inset:9px 8px;background:repeating-linear-gradient(180deg,light-dark(#1d1b28,#f2f1f7) 0 2px,transparent 2px 6px)}
+#a-cfg details.cfg{margin:0!important}
+#sliders>.grp>.grip{right:34px}
+html.riord main #kb-wrap{outline:none!important}
+/* riquadri che hanno bisogno di più spazio degli altri, anche quando finiscono in una colonna stretta */
+.pz-g>:is(.cy-hero,.cy-cal){flex-basis:420px}
+.cy-hero{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+html.riord #fin #p-rec{position:relative}.grip{opacity:1!important}

@@ -79,11 +79,11 @@ EXTRA.ferie=()=>{const g=oreGiorno(),y=yr(),box=(lab,tipi,anno,res)=>{const s=fe
 
 // ===== eventi
 // ridisegna solo i riquadri in alto, così quello che stai scrivendo nel modulo resta; il fuoco torna sul comando usato
-function turRidis(sel){const l=curLeaf();$('a-extra').innerHTML=EXTRA[l](l);if(sel)document.querySelector('#a-extra '+sel)?.focus({preventScroll:true})}
-$('a-extra').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ready)return;const D=b.dataset;
+function turRidis(sel){const l=curLeaf();extra(EXTRA[l](l));if(sel)document.querySelector('#v-area '+sel)?.focus({preventScroll:true})}
+$('v-area').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ready)return;const D=b.dataset;
  if(D.tum!==undefined){state.tuM=D.tum==='0'?mo():addM((state.tuM||mo())+'-01',+D.tum).slice(0,7);state.tuD=D.tum==='0'?today():'';turRidis(D.tum==='0'?`[data-tud="${today()}"]`:`[data-tum="${D.tum}"]`)}
  else if(D.tud){state.tuD=state.tuD===D.tud?'':D.tud;turRidis(`[data-tud="${D.tud}"]`)}
- else if(D.tus){const d=state.tuD,R=turIdx().reg.get(d)||[];if(R.length>1)return;const{id,...o}=R[0]||{id:'tu-'+d,leaf:'turni',data:d,ts:Date.now()};if(turKey(o.tipo)!==turKey(D.tus)){delete o.dalle;delete o.alle;delete o.pausa}put(id,{...o,tipo:D.tus});document.querySelector(`#a-extra [data-tus="${CSS.escape(D.tus)}"]`)?.focus({preventScroll:true})}
+ else if(D.tus){const d=state.tuD,R=turIdx().reg.get(d)||[];if(R.length>1)return;const{id,...o}=R[0]||{id:'tu-'+d,leaf:'turni',data:d,ts:Date.now()};if(turKey(o.tipo)!==turKey(D.tus)){delete o.dalle;delete o.alle;delete o.pausa}put(id,{...o,tipo:D.tus});document.querySelector(`#v-area [data-tus="${CSS.escape(D.tus)}"]`)?.focus({preventScroll:true})}
  else if(D.tux){last={id:D.tux,obj:items.get(D.tux)};del(D.tux);toast('Turno del giorno tolto',true)}
  else if(D.tuf)feriePrendi([{dal:state.tuD,al:state.tuD,n:1}],'');
  else if(D.tugo)go(D.tugo);
@@ -92,5 +92,5 @@ $('a-extra').addEventListener('click',e=>{const b=e.target.closest('button');if(
  else if(D.tua!==undefined){const q=$('f-seq'),S=turSeq(q.value);if(D.tua)S.push(D.tua);else S.pop();q.value=S.join(', ');toast(S.length?`Sequenza di ${gg(S.length)}: ${S.map(s=>turTipo(s)?.sigla||s).join(' ')}`:'Sequenza vuota',false)}
  else if(D.pok!==undefined){const w=PO[+D.pok];if(!w)return;if(state.poMax!==undefined)state.poMax=Math.max(0,state.poMax-w.k);feriePrendi(ferieBuchi(w.buchi[0].dal,w.buchi.at(-1).al),'Ponte: '+poNome(w))}
  else if(D.pov){const x=items.get(D.pov);if(x)feriePrendi(ferieBuchi(x.dal,x.al&&x.al>x.dal?x.al:x.dal),'Viaggio: '+(x.nome||x.dest||''))}});
-$('a-extra').addEventListener('change',e=>{if(e.target.id==='po-y'){state.poY=e.target.value;delete state.poMax;turRidis('#po-y')}else if(e.target.id==='po-n'){if(e.target.value.trim()==='')delete state.poMax;else state.poMax=Math.max(0,Math.min(60,Math.floor(calcV(e.target.value))));turRidis('')}});
-$('a-extra').addEventListener('toggle',e=>{if(e.target.matches('.poc'))state.poC=e.target.open;if(e.target.matches('.poa'))state.poA=e.target.open},true);
+$('v-area').addEventListener('change',e=>{if(e.target.id==='po-y'){state.poY=e.target.value;delete state.poMax;turRidis('#po-y')}else if(e.target.id==='po-n'){if(e.target.value.trim()==='')delete state.poMax;else state.poMax=Math.max(0,Math.min(60,Math.floor(calcV(e.target.value))));turRidis('')}});
+$('v-area').addEventListener('toggle',e=>{if(e.target.matches('.poc'))state.poC=e.target.open;if(e.target.matches('.poa'))state.poA=e.target.open},true);

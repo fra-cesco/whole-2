@@ -54,8 +54,8 @@ function kbImport(){let na=0,nt=0,nr=0;
 // spese di un gruppo arrivate da altre persone: il motore registra la mia quota tra i movimenti, anche se la Finanza non è aperta
 let kbPT=null;function kbPend(){clearTimeout(kbPT);kbPT=setTimeout(()=>{if(!ready||!(kbS()?.grp||[]).some(g=>g.pend))return;if(kbApi)return kbApi.gPend();kbLoad(()=>{kbBoot(true);kbApi?.gPend()})},50)}
 let kbKo=false;
-function kbBoot(bg){if(kbApi||kbKo)return;let wrap=$('kb-wrap');if(!wrap){wrap=document.createElement('div');wrap.id='kb-wrap';wrap.hidden=!!bg;$('a-extra').after(wrap)}
- try{kbApi=finBoot(wrap)}catch(e){kbKo=true;console.warn('finanza',e);wrap.innerHTML='<p class="note" role="alert">La Finanza non si è aperta: forse i file dell’app su questo dispositivo sono incompleti. I tuoi dati sono al sicuro.<br><small>Dettaglio: '+esc(String(e?.message||e).slice(0,160))+'</small></p><p><button type="button" class="btn" data-appfix>Ripara e riapri</button></p>';return}
+function kbBoot(bg){if(kbApi||kbKo)return;let wrap=$('kb-wrap');if(!wrap){wrap=document.createElement('div');wrap.id='kb-wrap';wrap.hidden=!!bg;$('z-b').append(wrap)}
+ try{kbApi=finBoot(wrap);$('p-tx').append($('p-rec'))}catch(e){kbKo=true;console.warn('finanza',e);wrap.innerHTML='<p class="note" role="alert">La Finanza non si è aperta: forse i file dell’app su questo dispositivo sono incompleti. I tuoi dati sono al sicuro.<br><small>Dettaglio: '+esc(String(e?.message||e).slice(0,160))+'</small></p><p><button type="button" class="btn" data-appfix>Ripara e riapri</button></p>';return}
  kbNumWatch(wrap);
  kbApi.onNav(t=>{kbTop();try{kbOnTab(t)}catch(e){}});kbApi.onSave(()=>{kbSave();kbRefreshSoon()});if(!bg)kbGoTab();kbMirror();kbApi.gPend()}
 // riquadro con l'app: il motore (≈270 KB) si scarica solo la prima volta che si apre la Finanza
@@ -66,7 +66,7 @@ function kbLoad(cb){const wrap=$('kb-wrap');if(wrap&&!wrap.firstChild)wrap.inner
  kbLoading.then(()=>{if(wrap)wrap.querySelector('.note')?.remove();cb()},()=>{kbLoading=null;if(wrap)wrap.innerHTML='<p class="note" role="alert">Non riesco a caricare la Finanza. Controlla la connessione e riapri la sezione.</p>'})}
 function kbShow(leaf){const on=!!FIN_TAB[leaf];let wrap=$('kb-wrap');
  if(!on){if(wrap)wrap.hidden=true;kbPrevLeaf='';return}
- if(!wrap){wrap=document.createElement('div');wrap.id='kb-wrap';$('a-extra').after(wrap)}
+ if(!wrap){wrap=document.createElement('div');wrap.id='kb-wrap';$('z-b').append(wrap)}
  wrap.hidden=false;
  if(!kbApi){if(typeof finBoot!=='function'){kbLoad(()=>{const cur=state.area?.k==='finanza'&&!$('v-area').hidden&&curLeaf();if(cur&&FIN_TAB[cur])kbShow(cur)});return}
    kbBoot();if(!kbApi)return}
@@ -89,7 +89,7 @@ function kbNumWatch(root){const fix=n=>{if(n.nodeType!==1)return;if(n.matches('i
 let kbRT=null;const kbRefreshSoon=()=>{clearTimeout(kbRT);kbRT=setTimeout(kbRefresh,120)};
 function kbRefresh(){if(!state.area||state.area.k!=='finanza'||$('v-area').hidden)return;KBC={r:null,s:null};const leaf=curLeaf();
  $('a-kpis').innerHTML=kpis('finanza').map(([l,v])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
- const ex=$('a-extra'),f=EXTRA[leaf]||EXTRA[curSub().k];if(ex&&f&&!ex.contains(document.activeElement))ex.innerHTML=f(leaf)}
+ const f=EXTRA[leaf]||EXTRA[curSub().k];if(f&&!document.activeElement?.closest('[data-gx]'))extra(f(leaf))}
 // ===== Finanza nel documento: porta la sezione in vista quando cambia scheda
 function kbTop(){const wr=$('kb-wrap');if(!wr||document.body.classList.contains('sheet'))return;const t=wr.getBoundingClientRect().top;const off=(document.querySelector('.appbar')?.offsetHeight||0)+8;if(t<off)scrollBy(0,t-off)}
 function kbGoTab(){const w=kbWin();if(!w)return;const want=FIN_TAB[kbPrevLeaf]||'home';if(w.tab!==want&&!(want==='tx'&&w.tab==='rec')){w.tab=want;try{w.render()}catch(e){}}}
