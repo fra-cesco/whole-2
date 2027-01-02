@@ -75,7 +75,9 @@ function prpHub(){const y=yr(),V=prpAll(y).filter(p=>!p.via),su=V.filter(p=>!prp
  $('pp-h').innerHTML=su.slice(0,5).map(p=>{const s=prpSt(p),h=prpAbit(p);return`<li style="--c:${prpCol(p)}"><p><b>${esc(p.testo)}</b><span class="mutd">${s.n!==undefined?`${prpNum(p,s.v)} di ${prpNum(p,s.n)} ${esc(prpU(p,s.n))}`:h?quanti(prpVolte(h,y),'volta','volte'):p.entro?'entro il '+fshort(p.entro):'in corso'}</span></p>${s.n!==undefined?prpBar(s,p.testo):''}</li>`}).join('')
   +(su.length>5?`<li class="mutd">e altri ${su.length-5}</li>`:'')+(n?`<li class="mutd">${n===1?'1 già raggiunto':n+' già raggiunti'}</li>`:'')||`<li class="mutd">Ancora nessuno. Puoi cominciare in qualsiasi momento dell’anno.</li>`;
  $('pp-h-a').textContent=V.length?'Tutti i propositi →':'Aggiungi un proposito →';
- $('pp-inv').hidden=!iy;if(iy)$('pp-inv').innerHTML=`<div class="wrap"><div class="pp-inv"><div><h2>Buoni propositi per il ${iy}</h2><p>Scegli poche cose che contano. WHOLE ti mostra come vanno, usando anche quello che già registri.</p></div><div class="row"><button type="button" class="btn" data-ppv="${iy}">Scegli i propositi</button><button type="button" class="btn ghost" data-ppn="${iy}">Non ora</button></div></div></div>`}
+ // in alto c'è sempre un accesso: l'invito grande finché l'anno è vuoto, poi una riga che apre la sezione
+ const lk=!iy||V.length?`<a class="pp-lk" href="#propositi"><span><b>Buoni propositi ${y}</b><span class="mutd">${V.length?(n?`Raggiunti: ${n} di ${V.length}`:quanti(V.length,'proposito in corso','propositi in corso')):'Ancora nessuno: aggiungi il primo'}</span></span><span aria-hidden="true">→</span></a>`:'';
+ $('pp-inv').hidden=false;$('pp-inv').innerHTML=`<div class="wrap">${lk}${iy?`<div class="pp-inv"><div><h2>Buoni propositi per il ${iy}</h2><p>Scegli poche cose che contano. WHOLE ti mostra come vanno, usando anche quello che già registri.</p></div><div class="row"><button type="button" class="btn" data-ppv="${iy}">Scegli i propositi</button><button type="button" class="btn ghost" data-ppn="${iy}">Non ora</button></div></div>`:''}</div>`}
 
 // ===== finestra
 let PRP={id:'',y:''};
