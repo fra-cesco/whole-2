@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="css/propositi.css">
 <link rel="stylesheet" href="css/turni.css">
 <link rel="stylesheet" href="css/debiti.css">
+<link rel="stylesheet" href="css/riordina.css">
 <script src="js/core/stack.js"></script>
 <script src="js/core/bp.js"></script>
 <script src="js/core/pwa.js"></script>
@@ -41,11 +42,13 @@
 <div id="bkbar" hidden role="status"><p><b>È ora del backup.</b> I dati sono solo su questo dispositivo: salvane una copia.</p><div class="row"><button type="button" class="btn sm" id="bkbar-go">Salva adesso</button><button type="button" class="btn ghost sm" id="bkbar-no">Più tardi</button></div></div>
 <div id="legbar" hidden role="status"><p><b>Termini e condizioni di WHOLE.</b> C’è una versione da leggere: spiega le regole per usare l’app.</p><div class="row"><button type="button" class="btn sm" id="legbar-go">Leggi</button><button type="button" class="btn ghost sm" id="legbar-ok">Accetto</button></div></div>
 <section id="v-hub">
- <div class="band" id="apre"><div class="wrap apg">
+ <div class="band" id="hz-tb"><div class="wrap hz" id="hz-t">
+ <div id="apre" data-h="apre"><div class="apg">
   <div class="apm"><svg id="apre-s" viewBox="-48 -48 96 96" role="img" aria-label="I tuoi quattro cerchi"></svg><h1 id="apre-t">La tua vita, in ordine</h1><p id="apre-p"></p><button class="btn" type="button" id="apre-b">Dai i primi voti</button></div>
   <div class="ara" id="apre-a"></div>
  </div></div>
- <div class="band" id="pp-inv" hidden></div>
+ <div id="pp-inv" data-h="invito" hidden></div>
+ </div></div>
  <div class="band"><div class="wrap hub">
   <div class="hz" id="hz-a">
    <div data-h="ruota">
@@ -106,17 +109,19 @@
  </div></div>
  <div class="band"><div class="wrap">
   <div class="tabs2" id="a-leaves" role="toolbar"></div>
-  <div id="a-cfg"></div>
-  <div id="a-extra"></div>
+  <div class="pzs">
+  <div class="sum pz pz-g" id="a-extra"><div id="a-cfg"></div></div>
   <div class="leaf">
-   <form id="f" autocomplete="off"></form>
-   <div>
+   <div class="pz" id="z-l"><form id="f" autocomplete="off"></form></div>
+   <div class="pz" id="z-r"><div id="l-w">
     <div class="listhead"><h2 id="l-title"></h2><input id="q" type="search" placeholder="Cerca" aria-label="Cerca"></div>
     <div class="tools" id="tools"></div>
     <div class="out" id="out" hidden></div>
     <div class="chips" id="chips"></div>
     <div id="list"></div>
-   </div>
+   </div></div>
+  </div>
+  <div class="sum pz pz-g" id="z-b"></div>
   </div>
   <div id="a-priv" hidden><p class="fpriv">I dati restano su questo dispositivo. <a href="privacy.html" data-legale="privacy">Privacy policy</a></p></div>
  </div></div>
@@ -127,10 +132,14 @@
   <p class="lead">Le tue cose da fare insieme alle scadenze di tutte le sezioni.</p>
   <div class="kpis" id="ag-kpis"></div>
  </div></div>
- <div class="band"><div class="wrap leaf">
-  <div class="ag-side"><form id="agf" autocomplete="off" novalidate></form>
+ <div class="band"><div class="wrap pzs">
+  <div class="sum pz pz-g" id="ag-t"></div>
+  <div class="leaf">
+  <div class="ag-side pz" id="ag-l"><form id="agf" autocomplete="off" novalidate></form>
    <details class="vac" id="ag-cal"><summary>Calendario del mese</summary><div id="ag-m"></div></details></div>
-  <div><div class="chips" id="ag-chips" role="group" aria-label="Che cosa mostrare"></div><div id="ag-list"></div></div>
+  <div class="pz" id="ag-r"><div id="ag-w"><div class="chips" id="ag-chips" role="group" aria-label="Che cosa mostrare"></div><div id="ag-list"></div></div></div>
+  </div>
+  <div class="sum pz pz-g" id="ag-b"></div>
  </div></div>
 </section>
 <section id="v-hab" hidden>
@@ -139,9 +148,13 @@
   <p class="lead">Tocca un giorno per segnarlo: un tocco lo completa (o aggiunge 1 se l’abitudine ha una quantità), il successivo lo segna come saltato senza rompere la serie, il terzo lo azzera.</p>
   <div class="kpis" id="h-kpis"></div>
  </div></div>
- <div class="band"><div class="wrap" id="h-rout"></div><div class="wrap leaf">
-  <form id="hf" autocomplete="off"></form>
-  <div><button type="button" class="btn ghost" id="h-new" hidden>Nuova abitudine</button><div class="hbs" id="h-list"></div><details class="vac" id="vac"><summary>Modalità vacanza</summary><p class="mutd" style="margin:6px 0 10px">Nei giorni di vacanza nessuna abitudine è dovuta: le serie restano intatte e la costanza non scende.</p><div class="two"><label for="vac-dal">Dal<input id="vac-dal" type="date"></label><label for="vac-al">Al<input id="vac-al" type="date"></label></div><div class="row" style="margin-top:8px"><button class="btn ghost sm" type="button" id="vac-off">Togli la vacanza</button></div></details></div>
+ <div class="band"><div class="wrap pzs">
+  <div class="sum pz pz-g" id="hb-t"><div id="h-rout"></div></div>
+  <div class="leaf">
+  <div class="pz" id="hb-l"><form id="hf" autocomplete="off"></form></div>
+  <div class="pz" id="hb-r"><div id="h-w"><button type="button" class="btn ghost" id="h-new" hidden>Nuova abitudine</button><div class="hbs" id="h-list"></div></div><details class="vac" id="vac"><summary>Modalità vacanza</summary><p class="mutd" style="margin:6px 0 10px">Nei giorni di vacanza nessuna abitudine è dovuta: le serie restano intatte e la costanza non scende.</p><div class="two"><label for="vac-dal">Dal<input id="vac-dal" type="date"></label><label for="vac-al">Al<input id="vac-al" type="date"></label></div><div class="row" style="margin-top:8px"><button class="btn ghost sm" type="button" id="vac-off">Togli la vacanza</button></div></details></div>
+  </div>
+  <div class="sum pz pz-g" id="hb-b"></div>
  </div></div>
 </section>
 <section id="v-pr" hidden>
@@ -150,8 +163,8 @@
   <p class="lead">Poche cose che contano, e un modo semplice per vedere come vanno.</p>
   <div class="kpis" id="pp-kpis"></div>
  </div></div>
- <div class="band"><div class="wrap">
-  <div class="pp-t"><button type="button" class="btn" id="pp-new">Nuovo proposito</button><div class="chips" id="pp-y" role="group" aria-label="Anno"></div></div>
+ <div class="band"><div class="wrap ppz">
+  <div class="pp-t" id="pp-t0"><button type="button" class="btn" id="pp-new">Nuovo proposito</button><div class="chips" id="pp-y" role="group" aria-label="Anno"></div></div>
   <div id="pp-list"></div>
  </div></div>
 </section>
@@ -241,6 +254,7 @@
 <script src="js/ui/hub.js"></script>
 <script src="js/ui/marchio.js"></script>
 <script src="js/ui/cardsort.js"></script>
+<script src="js/ui/riordina.js"></script>
 <script src="js/ui/cover.js"></script>
 <script src="js/ui/area.js"></script>
 <script src="js/features/salute.js"></script>

@@ -1,5 +1,9 @@
 // WHOLE 3.0 · js/ui/area.js
 // ===== area
+// riquadri di una sezione: diventano elementi singoli della pagina (pz), così ognuno si sposta dove si vuole. Modulo, elenco e impostazioni non si ricreano
+function extra(html){document.querySelectorAll('#v-area [data-gx]').forEach(e=>e.remove());const t=document.createElement('template');t.innerHTML=html;
+ const flat=n=>[...n.children].flatMap(e=>{if(!e.matches('.sum,.cy-top,.cy-ins'))return[e];const k=flat(e);if(e.matches('.gym'))k.forEach(x=>x.classList.add('gyb'));return k});
+ const L=flat(t.content);L.forEach((e,i)=>{e.dataset.gx='1';e.gn=i});$('a-extra').prepend(...L);covLoad($('a-extra'))}
 function curSub(){const a=state.area;if(!a.subs.find(s=>s.k===state.sub[a.k]))state.sub[a.k]=a.subs[0].k;return a.subs.find(s=>s.k===state.sub[a.k])}
 const vis=l=>!(L[l].opt&&C(L[l].opt,'No')!=='Sì');
 function curLeaf(){const s=curSub();const ls=s.l.filter(vis);if(!ls.includes(state.leaf[s.k]))state.leaf[s.k]=ls[0];return state.leaf[s.k]}
@@ -11,7 +15,7 @@ function area(){
  $('a-subs').innerHTML=a.subs.map(s=>`<button type="button" data-sub="${s.k}" aria-pressed="${s.k===sub.k}">${s.n}</button>`).join('');
  $('a-leaves').innerHTML=sub.l.filter(vis).map(l=>`<button type="button" data-l="${l}" aria-pressed="${l===leaf}">${L[l].n}${L[l].custom?'':`<small>${of(l).length}</small>`}</button>`).join('');
  $('a-cfg').innerHTML=sub.cfg?`<details class="cfg" id="cfgd"${state.cfgOpen?' open':''}><summary>Impostazioni di ${esc(sub.n)}</summary><div class="cfgform">${sub.cfg.map(([k,l,t,o,d])=>{const dv=t==='s'?d:o;const v=k==='goalLibri'?goalCult('libri'):k==='goalFilm'?goalCult('film'):C(k,dv);return t==='s'?`<label for="c-${k}">${l}<select id="c-${k}" data-c="${k}">${o.map(x=>{const[a,b]=Array.isArray(x)?x:[x,x];return`<option value="${esc(a)}"${String(a)===String(v)?' selected':''}>${esc(b)}</option>`}).join('')}</select></label>`:`<label for="c-${k}">${l}<input id="c-${k}" data-c="${k}" type="${t==='h'?'time':'text'}"${t==='n'?' inputmode="decimal" autocomplete="off"':''} value="${esc(t==='n'?String(v??'').replace('.',','):v)}"></label>`}).join('')}</div></details>`:'';
- $('a-extra').innerHTML=(EXTRA[leaf]||EXTRA[sub.k]||(()=>''))(leaf);covLoad($('a-extra'));kbShow(leaf);
+ extra((EXTRA[leaf]||EXTRA[sub.k]||(()=>''))(leaf));kbShow(leaf);
  $('l-title').textContent=def.n;
  $('tools').innerHTML=(TOOLS[leaf]||[]).map(([l],i)=>`<button class="btn ghost sm" type="button" data-t="${i}">${l}</button>`).join('')+(of(leaf).length?`<button class="btn ghost sm" type="button" data-csv="1">Esporta CSV</button>`:'');
  document.querySelector('#v-area .leaf').hidden=!!def.custom;$('a-priv').hidden=!def.custom;if(def.custom){$('tools').innerHTML='';return}form(leaf,def);$('f').hidden=leaf==='routine'&&!HV.rtx;if($('f').hidden)$('a-priv').hidden=false;list(leaf,def)}

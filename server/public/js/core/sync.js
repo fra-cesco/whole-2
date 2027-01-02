@@ -49,7 +49,7 @@ const Sync=(()=>{
 
  // ===== che cosa si scambia. Ogni voce ha un nome: i/ voci delle sezioni, l/ giorni delle abitudini, s/ voti, c/ impostazioni, f… Finanza, y/ stanze, p/ foto
  const SALUTE=new Set(['clinica','farmaci','valori','pressione','glicemia','vaccini','sintomi','umore','ciclo','ciclo-giorni','medici','workout','allenamento','serie','routine','esercizi','alimentazione','ricette','alimenti','peso','sonno','acqua','digiuni']);
- const SCFG=new Set(['sangue','allergie','condizioni','emerg','ciclo','cobj','cdef','luteale','sesso','kcal','gP','gC','gG','gFib','gSale','acqua','ritmo','fastGoal','fastStart','oreGoal','svGoal','sr','trainer','fx']);
+ const SCFG=new Set(['sangue','allergie','condizioni','emerg','ciclo','cobj','cdef','luteale','sesso','kcal','gP','gC','gG','gFib','gSale','acqua','ritmo','fastGoal','fastStart','oreGoal','svGoal','sr','trainer','fx','ordSal']);
  const LCFG=new Set(['pin','codeOk','lastBk','bkLater','bkEvery','recent']); // valgono solo per questo dispositivo
  const FL=['acc','tx','rec','inv','plan','ev','ch'],FM=['logos','bud','pmem','lhist','whole','hist','cico','ren'],FX=new Set([...FL,...FM,'grp','lists','lastAcc','cfInit']);
  const BADK=/^(__proto__|constructor|prototype)$/;

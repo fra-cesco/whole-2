@@ -18,7 +18,7 @@ html #fin{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adju
 #fin #fnav button .ic{font-size:17px;line-height:1.1}
 #fin #fnav button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
 #fin #fnav .plus{flex:none;width:50px;height:50px;border-radius:50%;background:var(--hero);color:var(--heroink);font-size:28px;font-weight:400;padding:0;justify-content:center}
-#fin .card{background:var(--surf);border:0;box-shadow:0 1px 2px rgba(20,32,27,.06);border-radius:24px;padding:18px;margin-bottom:14px}
+#fin .card{background:var(--surf);border:0;box-shadow:0 1px 2px rgba(20,32,27,.06);border-radius:24px;padding:18px;margin-bottom:var(--gap,16px)}
 #fin button{font:inherit;touch-action:manipulation;cursor:pointer;border:1px solid var(--line);border:1.5px solid color-mix(in srgb,var(--acc) 38%,transparent);background:var(--chip);color:var(--ink);border-radius:999px;padding:9px 15px}
 #fin button[aria-pressed="true"]{background:var(--hero);color:var(--heroink);border-color:var(--hero);font-weight:700}
 #fin button:focus-visible,#fin input:focus-visible,#fin select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
