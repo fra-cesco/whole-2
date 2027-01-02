@@ -21,6 +21,9 @@
 #pp-inv{padding-bottom:0}
 .pp-inv{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:18px 20px;box-shadow:var(--sh)}
 .pp-inv p{margin:0;color:var(--mut)}.pp-inv>div:first-child{flex:1 1 240px}
+.pp-lk{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:12px 20px;box-shadow:var(--sh);color:var(--ink);text-decoration:none}
+.pp-lk>span:first-child{display:grid;gap:2px;min-width:0}
+.pp-lk+.pp-inv{margin-top:12px}
 #pp-m:empty{display:none}
 .pp-inv h2{margin:0 0 6px;font-size:24px}
 .pp-h{list-style:none;margin:0;padding:0;display:grid;gap:14px}
