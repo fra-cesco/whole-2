@@ -113,6 +113,8 @@ EXTRA['fin-inv']=()=>{const K=kbNums()||{liq:0,ex:0,inv:0,cost:0,ren:0,npos:0};c
  return`<div class="sum" style="margin-bottom:12px">${imp}<div class="box"><h3>Portafoglio</h3><p class="big">${eur.format(K.inv)}</p>${K.cost?`<p>${pl(g)} <span class="mutd">${pct(g/K.cost*100)} su ${eur.format(K.cost)} investiti</span></p>`:''}<p class="mutd">${K.npos?`${K.npos} ${K.npos===1?'posizione':'posizioni'}`:'Nessuna posizione: aggiungila con «+ Nuovo» qui sotto'}${K.ren?` · rendita stimata ${eur.format(K.ren)} l’anno netti`:''}</p></div>
  <div class="box"><h3>Patrimonio netto</h3><p class="big">${eur.format(patrimonio())}</p><dl><div><dt>Liquidità</dt><dd>${eur.format(K.liq)}</dd></div>${K.ex?`<div><dt>Conti fuori dalla liquidità</dt><dd>${eur.format(K.ex)}</dd></div>`:''}<div><dt>Investimenti</dt><dd>${eur.format(K.inv)}</dd></div>${imm?`<div><dt>Immobili</dt><dd>${eur.format(imm)}</dd></div>`:''}${vei?`<div><dt>Veicoli</dt><dd>${eur.format(vei)}</dd></div>`:''}${deb?`<div><dt>Debiti</dt><dd class="neg">−${eur.format(deb)}</dd></div>`:''}</dl></div></div>`};
 document.addEventListener('click',e=>{if(e.target.id==='kb-impinv')kbImportInv()});
+// entrate, uscite e investito di un mese («2027-01») o di un anno («2027»), come nel Riepilogo della Finanza
+function kbFlow(p){const S=kbS(),t=today();let i=0,o=0,v=0;for(const x of S?.tx||[]){if(!x.date.startsWith(p)||x.date>t)continue;if(x.cat==='Investimenti'||x.cat==='Spiccioli investiti'){v+=x.type==='out'?x.amt:x.type==='in'?-x.amt:0;continue}if(x.type==='in')i+=x.amt;else if(x.type==='out')o+=x.amt}return{i,o,v}}
 // numeri della Finanza per la ruota, l'hub e l'agenda
 function kbNums(){const S=kbS();if(!S||!S.acc)return null;const t=today(),m=t.slice(0,7);const bOf=a=>{let b=+a.bal||0;for(const x of S.tx||[]){if(x.date>t)continue;if(x.type==='in'&&x.acc===a.id)b+=x.amt;else if(x.type==='out'&&x.acc===a.id)b-=x.amt;else if(x.type==='tr'){if(x.acc===a.id)b-=x.amt;if(x.to===a.id)b+=x.amt}}return b};const out=a=>!!(a.fee?.noliq||(a.gid&&(S.grp||[]).some(g=>g.id===a.gid&&g.noliq)));
  // quote già comprese nel saldo del conto: tolte dalla sua liquidità, contano tra gli investimenti
@@ -120,8 +122,8 @@ function kbNums(){const S=kbS();if(!S||!S.acc)return null;const t=today(),m=t.sl
  const liq=S.acc.reduce((s,a)=>s+(out(a)?0:lb(a)),0),ex=S.acc.reduce((s,a)=>s+(out(a)?lb(a):0),0);
  const inv=(S.inv||[]).reduce((s,i)=>s+(+i.qty||0)*(+i.px||0),0),cost=(S.inv||[]).reduce((s,i)=>s+(+i.qty||0)*(+i.cost||0),0);
  // rendita annua netta stimata: cedole e dividendi delle posizioni a distribuzione (aliquota × valore, meno la ritenuta)
- const ren=(S.inv||[]).reduce((s,i)=>i.dv&&+i.dy>0?s+(+i.qty||0)*(+i.px||0)*(+i.dy)/100*(1-(i.dt==null?26:+i.dt)/100):s,0);const isI=c=>c==='Investimenti'||c==='Spiccioli investiti';
- const fl=p=>{let i=0,o=0,v=0;for(const x of S.tx||[]){if(x.date.slice(0,7)!==p||x.date>t)continue;if(isI(x.cat)){v+=x.type==='out'?x.amt:x.type==='in'?-x.amt:0;continue}if(x.type==='in')i+=x.amt;else if(x.type==='out')o+=x.amt}return{i,o,v}};
+ const ren=(S.inv||[]).reduce((s,i)=>i.dv&&+i.dy>0?s+(+i.qty||0)*(+i.px||0)*(+i.dy)/100*(1-(i.dt==null?26:+i.dt)/100):s,0);
+ const fl=kbFlow;
  const pm=addM(t.slice(0,7)+'-01',-1).slice(0,7);return{liq,ex,inv,cost,ren,npos:(S.inv||[]).filter(i=>(+i.qty||0)>0).length,m:fl(m),p:fl(pm)}}
 function kbDue(from,to){const S=kbS();if(!S)return[];const out=[];const iso=d=>ymd(d);
  for(const r of S.rec||[]){let n=r.n||0,g=0,d;const at=k=>{if(r.freq==='w'){const x=pd(r.start);x.setDate(x.getDate()+7*k);return iso(x)}return addM(r.start,k*({m:1,q:3,a:12}[r.freq]||1))};while((d=at(n))<=to&&g++<400){if(d>=from&&d>today())out.push([d,(r.dir==='in'?'Entrata: ':'Pagamento: ')+r.name+' '+eur2.format(+r.amt||0),'fin-cal']);n++}}

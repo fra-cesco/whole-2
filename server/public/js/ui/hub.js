@@ -49,7 +49,7 @@ function sliders(){
 function cards(){if(cardDrag){cardDrag.stale=true;return}for(const a of A){let e=hubEl(a.k);if(!e){e=document.createElement('a');e.className='card';e.href='#'+a.k;e.dataset.h=a.k;e.draggable=false;e.style.setProperty('--c',a.c);$('cards').append(e)}
   e.innerHTML=`<h3>${a.n} →</h3><dl>${kpis(a.k).map(([l,v])=>`<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`}
  hubPlace()}
-function hub(){wheel();sliders();rvRender();bkRender();cards();renderAgenda();habToday();
+function hub(){wheel();sliders();rvRender();bkRender();cards();renderAgenda();habToday();prpHub();
  const qn=$('qa-conto');if(document.activeElement!==qn){const v=qn.value;qn.innerHTML=conti().map(c=>`<option${c===v?' selected':''}>${esc(c)}</option>`).join('')}
  const qc=$('qa-cat');if(document.activeElement!==qc){const v=qc.value;qc.innerHTML=kbCats().map(c=>`<option${c===v?' selected':''}>${esc(c)}</option>`).join('')}}
 

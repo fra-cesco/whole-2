@@ -10,7 +10,7 @@ function area(){
  $('a-kpis').innerHTML=kpis(a.k).map(([l,v])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
  $('a-subs').innerHTML=a.subs.map(s=>`<button type="button" data-sub="${s.k}" aria-pressed="${s.k===sub.k}">${s.n}</button>`).join('');
  $('a-leaves').innerHTML=sub.l.filter(vis).map(l=>`<button type="button" data-l="${l}" aria-pressed="${l===leaf}">${L[l].n}${L[l].custom?'':`<small>${of(l).length}</small>`}</button>`).join('');
- $('a-cfg').innerHTML=sub.cfg?`<details class="cfg" id="cfgd"${state.cfgOpen?' open':''}><summary>Impostazioni di ${esc(sub.n)}</summary><div class="cfgform">${sub.cfg.map(([k,l,t,o,d])=>{const dv=t==='s'?d:o;const v=C(k,dv);return t==='s'?`<label for="c-${k}">${l}<select id="c-${k}" data-c="${k}">${o.map(x=>{const[a,b]=Array.isArray(x)?x:[x,x];return`<option value="${esc(a)}"${String(a)===String(v)?' selected':''}>${esc(b)}</option>`}).join('')}</select></label>`:`<label for="c-${k}">${l}<input id="c-${k}" data-c="${k}" type="${t==='h'?'time':'text'}"${t==='n'?' inputmode="decimal" autocomplete="off"':''} value="${esc(t==='n'?String(v??'').replace('.',','):v)}"></label>`}).join('')}</div></details>`:'';
+ $('a-cfg').innerHTML=sub.cfg?`<details class="cfg" id="cfgd"${state.cfgOpen?' open':''}><summary>Impostazioni di ${esc(sub.n)}</summary><div class="cfgform">${sub.cfg.map(([k,l,t,o,d])=>{const dv=t==='s'?d:o;const v=k==='goalLibri'?goalCult('libri'):k==='goalFilm'?goalCult('film'):C(k,dv);return t==='s'?`<label for="c-${k}">${l}<select id="c-${k}" data-c="${k}">${o.map(x=>{const[a,b]=Array.isArray(x)?x:[x,x];return`<option value="${esc(a)}"${String(a)===String(v)?' selected':''}>${esc(b)}</option>`}).join('')}</select></label>`:`<label for="c-${k}">${l}<input id="c-${k}" data-c="${k}" type="${t==='h'?'time':'text'}"${t==='n'?' inputmode="decimal" autocomplete="off"':''} value="${esc(t==='n'?String(v??'').replace('.',','):v)}"></label>`}).join('')}</div></details>`:'';
  $('a-extra').innerHTML=(EXTRA[leaf]||EXTRA[sub.k]||(()=>''))(leaf);covLoad($('a-extra'));kbShow(leaf);
  $('l-title').textContent=def.n;
  $('tools').innerHTML=(TOOLS[leaf]||[]).map(([l],i)=>`<button class="btn ghost sm" type="button" data-t="${i}">${l}</button>`).join('')+(of(leaf).length?`<button class="btn ghost sm" type="button" data-csv="1">Esporta CSV</button>`:'');
@@ -87,7 +87,7 @@ function mediaStats(leaf){const M=MEDIA[leaf],all=of(leaf),done=all.filter(x=>st
  const thisY=done.filter(x=>inY(x[M.dk])).length,rated=done.filter(x=>num(x.voto)>0);
  const avg=rated.length?rated.reduce((s,x)=>s+num(x.voto),0)/rated.length:0;
  const hist=[1,2,3,4,5,6,7,8,9,10].map(i=>rated.filter(x=>Math.round(num(x.voto)*2)===i).length),mx=Math.max(1,...hist);
- const goal=leaf==='libri'?num(C('goalLibri',12)):leaf==='film'?num(C('goalFilm',50)):0;
+ const goal=goalCult(leaf);
  const pages=leaf==='libri'?done.filter(x=>inY(x.al)).reduce((s,x)=>s+num(x.pag),0):0;
  const dnf=leaf==='libri'?all.filter(x=>x.stato==='Abbandonato').length:leaf==='film'?all.filter(x=>x.stato==='Non finito').length:0;
  return`<div class="sum"><div class="box"><h3>${leaf==='libri'?'Letti':leaf==='film'?'Visti':leaf==='serietv'?'Finite':'Ascoltati'} nel ${y}</h3><p class="big">${thisY}${goal?` <small>di ${goal}</small>`:''}</p>${goal?`<div class="prog" style="margin-top:8px"><span style="width:${Math.min(100,thisY/goal*100)}%"></span></div><p class="mutd" style="margin-top:6px">${dnf?`${dnf} ${leaf==='libri'?'abbandonati':'non finiti'}, esclusi dal conteggio`:'Solo quelli finiti contano'}</p>`:''}</div>

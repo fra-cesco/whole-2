@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="css/sync.css">
 <link rel="stylesheet" href="css/marchio.css">
 <link rel="stylesheet" href="css/agenda.css">
+<link rel="stylesheet" href="css/propositi.css">
 <link rel="stylesheet" href="css/turni.css">
 <link rel="stylesheet" href="css/debiti.css">
 <script src="js/core/stack.js"></script>
@@ -44,6 +45,7 @@
   <div class="apm"><svg id="apre-s" viewBox="-48 -48 96 96" role="img" aria-label="I tuoi quattro cerchi"></svg><h1 id="apre-t">La tua vita, in ordine</h1><p id="apre-p"></p><button class="btn" type="button" id="apre-b">Dai i primi voti</button></div>
   <div class="ara" id="apre-a"></div>
  </div></div>
+ <div class="band" id="pp-inv" hidden></div>
  <div class="band"><div class="wrap hub">
   <div class="hz" id="hz-a">
    <div data-h="ruota">
@@ -75,6 +77,7 @@
   </div></div>
   <div class="hz" id="hz-d">
    <div class="panel" data-h="oggi" style="--c:var(--hab)"><h3>Abitudini di oggi</h3><ul class="htoday" id="h-today"></ul><a href="#abitudini" style="color:inherit;font-weight:600">Tutte le abitudini →</a></div>
+   <div class="panel" data-h="propositi"><h3 id="pp-h-t">Buoni propositi</h3><ul class="pp-h" id="pp-h"></ul><a href="#propositi" id="pp-h-a" style="color:inherit;font-weight:600">Tutti i propositi →</a></div>
    <form id="qa" data-h="movimento" style="--c:var(--fin)" autocomplete="off">
     <h3>Movimento veloce</h3>
     <div class="two"><label for="qa-imp">Importo (€)<input id="qa-imp" type="text" inputmode="decimal" placeholder="es. 12,50 o 10+2,5"></label>
@@ -139,6 +142,17 @@
  <div class="band"><div class="wrap" id="h-rout"></div><div class="wrap leaf">
   <form id="hf" autocomplete="off"></form>
   <div><button type="button" class="btn ghost" id="h-new" hidden>Nuova abitudine</button><div class="hbs" id="h-list"></div><details class="vac" id="vac"><summary>Modalità vacanza</summary><p class="mutd" style="margin:6px 0 10px">Nei giorni di vacanza nessuna abitudine è dovuta: le serie restano intatte e la costanza non scende.</p><div class="two"><label for="vac-dal">Dal<input id="vac-dal" type="date"></label><label for="vac-al">Al<input id="vac-al" type="date"></label></div><div class="row" style="margin-top:8px"><button class="btn ghost sm" type="button" id="vac-off">Togli la vacanza</button></div></details></div>
+ </div></div>
+</section>
+<section id="v-pr" hidden>
+ <div class="head band"><div class="wrap">
+  <h1>Buoni propositi</h1>
+  <p class="lead">Poche cose che contano, e un modo semplice per vedere come vanno.</p>
+  <div class="kpis" id="pp-kpis"></div>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="pp-t"><button type="button" class="btn" id="pp-new">Nuovo proposito</button><div class="chips" id="pp-y" role="group" aria-label="Anno"></div></div>
+  <div id="pp-list"></div>
  </div></div>
 </section>
 <section id="v-acc" hidden>
@@ -246,6 +260,7 @@
 <script src="js/features/detrazioni.js"></script>
 <script src="js/features/abitudini.js"></script>
 <script src="js/features/abitudini-routine.js"></script>
+<script src="js/features/propositi.js"></script>
 <script src="js/features/agenda.js"></script>
 <script src="js/app.js"></script>
 <script src="js/ui/account.js"></script>

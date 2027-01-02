@@ -46,6 +46,7 @@ function agRow([d,tx,l,id],full){const t=today(),x=l==='todo'&&items.get(id),lat
  if(x){const s=todoSu(x),k=s?[]:todoFigli(id),kf=k.filter(c=>c.fatta).length,li=agLim(x,d),
    inf=[s&&'In: '+esc(items.get(s).cosa),k.length&&`${kf} di ${k.length} fatte`,...(full?[x.ripeti&&(L.todo.f.find(f=>f[0]==='ripeti')[3].find(r=>r[0]===x.ripeti)||[])[1],A.find(a=>a.k===todoArea(x))?.n,x.note].filter(Boolean).map(esc):[])].filter(Boolean).join(' · ');
   return`<li class="ag-t${late?' late':''}${x.fatta?' fatta':''}${d?'':' sd'}">${w}<div style="--ac:${agCol(todoArea(x))}">${agCk(x,id)}<div class="ag-b"><a href="#agenda" data-todo-e="${esc(id)}">${x.imp?'<b class="ag-imp">Importante</b> ':''}${esc(tx)}</a>${li?' '+li:''}${inf?`<p class="mutd">${inf}</p>`:''}${full&&!s?agDentro(id,x):''}</div>${full?agX(x,id):''}</div></li>`}
+ if(l==='propositi')return`<li>${w}<a href="#propositi"><i style="background:${agCol(items.get(id)?.area)}"></i>${esc(tx)}</a></li>`;
  const s=leafArea(l);return`<li class="${late?'late':''}">${w}${s?`<a href="#${s.a.k}" data-go="${esc(l)}"><i style="background:${s.a.c}"></i>${esc(tx)}</a>`:`<a href="${l==='_ruota'?'#hub':'#account'}"${l==='_ruota'?' data-jump="ruota"':''}><i style="background:var(--ink)"></i>${esc(tx)}</a>`}</li>`}
 const agTodo=x=>[x.fatta||todoGiorno(x),todoTit(x),'todo',x.id];
 
@@ -66,7 +67,7 @@ function agForm(){const x=state.agE&&items.get(state.agE),v=x||{data:state.agD||
 function agEdit(id){state.agE=id;if(location.hash!=='#agenda'){location.hash='agenda';return}agForm();$('agf').scrollIntoView({block:'center'});$('ag-cosa').focus({preventScroll:true})}
 
 function agMonth(){const m=state.agM||(state.agM=mo()),a=m+'-01',z=addD(addM(a,1),-1),t=today(),per={},UM=umoreGiorni();
- for(const[d,,l,id]of agenda(a,z))(per[d]=per[d]||[]).push(l==='todo'?agCol(todoArea(items.get(id))):leafArea(l)?.a.c||'var(--ink)');
+ for(const[d,,l,id]of agenda(a,z))(per[d]=per[d]||[]).push(l==='todo'?agCol(todoArea(items.get(id))):l==='propositi'?agCol(items.get(id)?.area):leafArea(l)?.a.c||'var(--ink)');
  const n=daysBetween(a,z)+1,off=(pd(a).getDay()+6)%7;
  $('ag-m').innerHTML=`<div class="agm-h"><button type="button" class="btn ghost sm" data-agm="-1" aria-label="Mese precedente">‹</button><b aria-live="polite">${esc(pd(a).toLocaleDateString('it-IT',{month:'long',year:'numeric'}))}</b><button type="button" class="btn ghost sm" data-agm="1" aria-label="Mese successivo">›</button></div>
  <div class="agm${Object.keys(UM).some(d=>d.startsWith(m))?' um':''}">${WD.map(w=>`<span aria-hidden="true">${w[0].toUpperCase()}</span>`).join('')}${'<i></i>'.repeat(off)}${[...Array(n)].map((_,i)=>{const d=addD(a,i),c=per[d]||[],inf=agInfo(d),fes=inf.some(v=>v.k==='festivo'),tu=inf.filter(v=>v.k!=='festivo'),wd=(off+i)%7,um=UM[d];
