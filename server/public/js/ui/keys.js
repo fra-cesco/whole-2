@@ -6,7 +6,7 @@ const MAC=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
 const MOD=MAC?'⌘':'Ctrl';
 const typing=t=>t.closest?.('input,textarea,select,[contenteditable]');
 // --- voci della palette: hub, abitudini, aree, sotto-aree e sezioni
-const entries=()=>[{t:'Hub',d:'Ruota della vita',go:()=>location.hash=''},{t:'Agenda',d:'Cose da fare, scadenze e calendario',go:()=>location.hash='agenda'},{t:'Abitudini',d:'Habit tracker',go:()=>location.hash='abitudini'},{t:'Account e backup',d:'Copia dei dati, password, PIN',go:()=>location.hash='account'},{t:'Privacy policy',d:'Come vengono trattati i tuoi dati',go:()=>legApri('privacy')},{t:'Termini e condizioni',d:'Le regole per usare WHOLE',go:()=>legApri('termini')},
+const entries=()=>[{t:'Hub',d:'Ruota della vita',go:()=>location.hash=''},{t:'Agenda',d:'Cose da fare, scadenze e calendario',go:()=>location.hash='agenda'},{t:'Abitudini',d:'Habit tracker',go:()=>location.hash='abitudini'},{t:'Buoni propositi',d:'Che cosa vuoi fare quest’anno',go:()=>location.hash='propositi'},{t:'Account e backup',d:'Copia dei dati, password, PIN',go:()=>location.hash='account'},{t:'Privacy policy',d:'Come vengono trattati i tuoi dati',go:()=>legApri('privacy')},{t:'Termini e condizioni',d:'Le regole per usare WHOLE',go:()=>legApri('termini')},
  ...A.flatMap(a=>[{t:a.n,d:'Area',go:()=>location.hash=a.k},...a.subs.flatMap(s=>s.l.filter(l=>L[l]&&!L[l].custom).map(l=>({t:L[l].n,d:a.n+' · '+s.n,go:()=>go(l)})))])];
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 let sel=0,shown=[];

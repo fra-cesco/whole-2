@@ -133,7 +133,7 @@ function habs(){const H=habits().filter(h=>!h.arch),t=today();
   ${h.pausa&&h.pausa>=t?`<p class="mutd" style="margin:0">In pausa fino al ${fdate(h.pausa)}: nessun giorno conta.</p>`:''}
   ${/min/i.test(h.unita||'')&&!h.neg&&!isTm(h)?`<button class="btn ghost sm hb-tm" type="button" data-htimer="${esc(h.id)}">${HT.id===h.id?'■ '+fmtS((Date.now()-HT.st)/1000):'▶ Timer'}</button>`:''}
   <details class="hb-d" data-hmore="${esc(h.id)}"${HAP.has(h.id)?' open':''}><summary>Altro<span class="sr"> su ${esc(h.nome)}</span></summary><div>
-  ${h.nota?`<p class="mutd" style="margin:0">${esc(h.nota)}</p>`:''}
+  ${h.nota?`<p class="mutd" style="margin:0">${esc(h.nota)}</p>`:''}${prpDi(h.id)?`<p class="mutd" style="margin:0">Per il tuo proposito: <a class="glink" href="#propositi">${esc(prpDi(h.id).testo)}</a></p>`:''}
   ${isMed(h)?medTrend(h):isCnt(h)?hTrend(h):''}
   ${!s.cur&&totDone(h)&&!(h.pausa&&h.pausa>=t)?`<p style="margin:0">Nessun problema se hai saltato qualche giorno: riparti da oggi. Finora l’hai fatta <b>${quanti(totDone(h),'volta','volte')}</b> e la forza dell’abitudine non riparte da zero.</p>`:''}
   <dl><div><dt>Forza dell’abitudine</dt><dd>${pct(strength(h))}</dd></div><div><dt>Serie in corso</dt><dd>${s.cur} ${s.u}</dd></div><div><dt>Record</dt><dd>${s.best} ${s.u}</dd></div><div><dt>Costanza 30 giorni</dt><dd>${pct(r)}</dd></div><div><dt>Volte in totale</dt><dd>${totDone(h)}</dd></div>${num(h.jolly)&&h.freq!=='sett'?`<div><dt>Giorni jolly</dt><dd>${num(h.jolly)} a settimana</dd></div>`:''}</dl>

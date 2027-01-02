@@ -7,7 +7,7 @@
 let cardDrag=null;
 const HZ=['hz-a','hz-b','cards','hz-c','hz-d'];
 const hubDef=()=>{const o=C('cardOrd',[]),i=k=>{const n=Array.isArray(o)?o.indexOf(k):-1;return n<0?A.length:n};
- return[['ruota','storico'],['voti'],A.map(a=>a.k).sort((a,b)=>i(a)-i(b)),['agenda'],['oggi','movimento','backup']]};
+ return[['ruota','storico'],['voti'],A.map(a=>a.k).sort((a,b)=>i(a)-i(b)),['agenda'],['oggi','propositi','movimento','backup']]};
 // disposizione salvata: solo riquadri conosciuti, una volta sola; quelli che mancano tornano nella loro zona di partenza
 const hubList=()=>{const def=hubDef(),all=def.flat(),o=C('hubOrd',null),seen=new Set();
  const L=HZ.map((z,n)=>(Array.isArray(o?.[n])?o[n]:[]).filter(k=>all.includes(k)&&!seen.has(k)&&seen.add(k)));

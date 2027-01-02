@@ -1,6 +1,6 @@
 // WHOLE 3.0 · js/app.js
 // ===== render
-function render(){if(!ready)return;debMigra();kbMirrorSoon();if(state.acc)accRender();else if(state.hab)habs();else if(state.ag)agView();else if(state.area)area();else hub();statusTxt();bkBar()}
+function render(){if(!ready)return;debMigra();kbMirrorSoon();if(state.acc)accRender();else if(state.hab)habs();else if(state.ag)agView();else if(state.pr)prpView();else if(state.area)area();else hub();statusTxt();bkBar()}
 function statusTxt(){$('status').textContent=saveState==='full'?'Attenzione: lo spazio è finito e le ultime modifiche non sono salvate. Fai un backup e libera memoria.':saveState==='err'?'Attenzione: non riesco a salvare le ultime modifiche. Fai un backup.':Sync.self()?'I dati sono salvati su questo dispositivo e sui tuoi altri dispositivi collegati. Sul server passano solo cifrati.':'I dati sono salvati solo su questo dispositivo, cifrati con il tuo account.'}
 
 // ===== eventi
@@ -12,7 +12,7 @@ $('agenda').addEventListener('click',e=>{const a=e.target.closest('[data-go]');i
 $('a-subs').addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b)return;state.sub[state.area.k]=b.dataset.sub;reset();area()});
 $('a-leaves').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;state.leaf[curSub().k]=b.dataset.l;reset();area()});
 function reset(){state.edit=null;state.q='';state.tag='';$('q').value='';$('out').hidden=true}
-$('a-cfg').addEventListener('change',e=>{const k=e.target.dataset.c;if(!k)return;if(k==='durata'){const od=num(C('durata','3'))||3;if(num(C('cfuTot',180))===od*60)cfg={...cfg,cfuTot:num(e.target.value)*60}}cfg={...cfg,[k]:e.target.inputMode==='decimal'?(e.target.value.trim()===''?'':String(num(e.target.value))):e.target.value};state.cfgOpen=true;putCfg();area()});
+$('a-cfg').addEventListener('change',e=>{const k=e.target.dataset.c;if(!k)return;if(k==='durata'){const od=num(C('durata','3'))||3;if(num(C('cfuTot',180))===od*60)cfg={...cfg,cfuTot:num(e.target.value)*60}}cfg={...cfg,[k]:e.target.inputMode==='decimal'?(e.target.value.trim()===''?'':String(num(e.target.value))):e.target.value};state.cfgOpen=true;putCfg();goalSet(k,cfg[k]);area()});
 $('a-cfg').addEventListener('toggle',e=>{state.cfgOpen=e.target.open},true);
 $('q').addEventListener('input',e=>{state.q=e.target.value;list(curLeaf(),L[curLeaf()])});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-tag]');if(!b)return;state.tag=b.dataset.tag;list(curLeaf(),L[curLeaf()])});
@@ -62,7 +62,7 @@ async function dlFile(name,text,type){if(dlHost){const h=await dlHost;if(!h){toa
   try{await h.save({filename:name,data:text});return true}catch(e){toast(DLERR[e?.code]||'Il file non si può salvare qui: usa «Copia il backup come testo».',false);return false}}
  const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}
 // CSV della sezione
-function csvLeaf(leaf){const def=L[leaf],rows=of(leaf).sort((a,b)=>String(b.data||b.dal||'').localeCompare(String(a.data||a.dal||'')));const q=v=>{v=String(v??'');return/[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function csvLeaf(leaf){const def=L[leaf],rows=of(leaf).map(def.csv||(x=>x)).sort((a,b)=>String(b.data||b.dal||'').localeCompare(String(a.data||a.dal||'')));const q=v=>{v=String(v??'');return/[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  const F=def.f.filter(f=>f[2]!=='p');const head=F.map(f=>f[1]);const body=rows.map(x=>F.map(f=>{let v=x[f[0]];if(!has(v))return'';if(leaf==='todo'&&f[0]==='su')v=items.get(v)?.cosa||'';if(f[2]==='c')return v?'sì':'';if(f[2]==='m'||f[2]==='n')return String(v).replace('.',',');return v}));
  return'\ufeff'+[head,...body].map(r=>r.map(q).join(';')).join('\r\n')}
 $('tools').addEventListener('click',e=>{if(e.target.closest('[data-csv]')){const l=curLeaf();dlFile('whole-'+l+'-'+today()+'.csv',csvLeaf(l),'text/csv').then(ok=>ok&&toast(`CSV di ${L[l].n} salvato`))}});
@@ -81,7 +81,7 @@ function qfRender(leaf){const def=L[leaf];$('qf-leaf').value=leaf;
 function qOpen(){if(!ready)return;const sel=$('qf-leaf');if(!sel.options.length)sel.innerHTML='<optgroup label="Agenda"><option value="todo">Cose da fare</option></optgroup>'+A.map(a=>`<optgroup label="${esc(a.n)}">`+a.subs.flatMap(s=>s.l.filter(l=>!L[l].custom&&!L[l].noq).map(l=>`<option value="${l}">${esc(s.n)} · ${esc(L[l].n)}</option>`)).join('')+'</optgroup>').join('');
  const rc=tags(C('recent',''));let l=state.area?curLeaf():state.ag?'todo':rc.find(x=>L[x]&&!L[x].noq)||'umore';if(![...sel.options].some(o=>o.value===l))l='umore'; // le sezioni con una schermata propria (Finanza, Allenati) non hanno questo modulo
  $('qf-msg').textContent='';qfRender(l);$('qd').showModal();$('qf-fields').querySelector('input:not([type=date]):not([type=checkbox]),textarea,select')?.focus()}
-$('fab').addEventListener('click',()=>{const w=kbWin(),wr=$('kb-wrap');if(w&&wr&&!wr.hidden&&!$('v-area').hidden){try{w.render();w.openSheet('c-tx');setTimeout(()=>{try{$('mAmt').focus()}catch(e){}},80)}catch(e){qOpen()}return}qOpen()});
+$('fab').addEventListener('click',()=>{if(state.pr&&ready){if(prpY()<yr())state.prY='';render();return prpForm('')}const w=kbWin(),wr=$('kb-wrap');if(w&&wr&&!wr.hidden&&!$('v-area').hidden){try{w.render();w.openSheet('c-tx');setTimeout(()=>{try{$('mAmt').focus()}catch(e){}},80)}catch(e){qOpen()}return}qOpen()});
 document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='n'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('qd').open&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();qOpen()}});
 $('qf-leaf').addEventListener('change',e=>{qfRender(e.target.value);$('qf-msg').textContent=''});
 $('qd-rec').addEventListener('click',e=>{const b=e.target.closest('[data-ql]');if(b){qfRender(b.dataset.ql);$('qf-msg').textContent=''}});
